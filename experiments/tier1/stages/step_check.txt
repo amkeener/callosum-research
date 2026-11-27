@@ -1,0 +1,4 @@
+# 2026-10-26 phase 1b, step 10: untrained step bridge on the real models, data v4. Do the step states reach
+# the aligned reader (units from the offset-1 latent, tens from the offset-2 latent) and does G0 hold? ~0.05 GPU-h.
+data configs/data/tier1_v4.yaml
+cmd mkdir -p ./scratch/tier1/step_probe && nice -n 19 python3 scripts/dl385/_step_bridge_check.py --config configs/tier1/c3step-tier1-k1.yaml --fit-rows 800 --limit 1000 --device cuda --json ./scratch/tier1/step_probe/step_bridge_check.json > ./scratch/logs/tier1-step-bridge-check.out 2>&1

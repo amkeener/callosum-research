@@ -1,0 +1,15 @@
+# Tier 2 specialist A2 (Andrew 2026-10-29, the confirmation set): A's recipe on corpus A plus the 400 fresh people's
+# facts (a_train_fresh / a_inline_train_fresh; callosum.data.tier2.generate_confirm), so the fix arm's confirmatory
+# split (joint_fresh_key) has people A knows and no design decision has seen. Same early stop (held-out phrasing
+# recall 0.95 on the original people); a_id_test_fresh checks the fresh people reached the same recall.
+run: spec-a2-tier2
+condition: specialist-a2
+target: full
+models: {a: Qwen/Qwen3-0.6B}
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier2
+train_files: [a_train, a_inline_train, a_train_fresh, a_inline_train_fresh]
+eval_files: [a_id_test, a_inline_test, a_id_test_fresh]
+early_stop: {file: a_id_test, accuracy: 0.95}
+train: {epochs: 30, batch: 128, lr: 1.0e-5, warmup_frac: 0.01, eval_steps: 500, eval_rows: 1000,
+        save_steps: 1000, fp16: false, budget_gpu_hours: 2.5, eval_batch: 512}

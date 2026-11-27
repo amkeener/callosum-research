@@ -1,0 +1,4 @@
+# 2026-10-26 closure_3 remainder: C1 budget (ii) only. The first attempt died at step ~5760 when the NVMe filled
+# (checkpoint-6000 truncated, dropped); this resumes from checkpoint-5000 with train_seconds restored, so the 1.60 GPU-h
+# budget is still measured from step 0. No re-eval of c1 s42-44 (closure_3 already re-evaluated them on relaunch).
+train configs/tier1/c1b-tier1-lora.yaml 42 --budget-gpu-hours 1.60

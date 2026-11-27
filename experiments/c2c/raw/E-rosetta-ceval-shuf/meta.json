@@ -1,0 +1,21 @@
+{
+  "receiver": "Qwen/Qwen3-0.6B",
+  "sharer": "Qwen/Qwen2.5-0.5B-Instruct",
+  "source_shuffle": "prev",
+  "approach": "E",
+  "mode": "rosetta",
+  "dataset": "ceval",
+  "tag": "shuf",
+  "seed": null,
+  "answer_method": "generate",
+  "include_response": false,
+  "limit": null,
+  "checkpoint": "$HOME/.cache/huggingface/hub/models--nics-efc--C2C_Fuser/snapshots/f01fc3258b305e280e04c7238f4f2cf31b7dc70d/qwen3_0.6b+qwen2.5_0.5b_Fuser/final",
+  "max_new_tokens": 64,
+  "use_template": true,
+  "config_path": "./scratch/c2c/eval/E-rosetta-ceval-shuf/config.yaml",
+  "started": 1792314111,
+  "finished": 1792320339,
+  "elapsed_s": 6228,
+  "rc": 0
+}

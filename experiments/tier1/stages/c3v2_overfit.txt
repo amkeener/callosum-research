@@ -1,0 +1,4 @@
+# 2026-10-25 diagnostic: can the span-masked interpolating bridge (recipe v2) overfit 32 joint rows at
+# lr 1e-3 (the additive standardised one reached loss 0.0000 in 110 steps)? Runs under the chain so
+# the card is claimed from L32. Output: $CALLOSUM_SCRATCH/logs/tier1-c3v2-overfit.out
+cmd nice -n 19 python3 scripts/dl385/_bridge_overfit.py 1e-3 200 32 configs/tier1/c3v2-tier1-k16.yaml cuda > ./scratch/logs/tier1-c3v2-overfit.out 2>&1

@@ -1,0 +1,9 @@
+# 2026-10-26 phase-1 closure, chain 3 (plan-adw-phase1-closure-g1 steps 5-6 merged). C1 = LoRA r256 on Qwen3-1.7B over
+# a_train + b_train + joint_train at matched GPU-hours: a 20-step memory probe, budget (i) = C3's 0.43 GPU-h s42-44,
+# budget (ii) = C3 + specialist A + B = 1.60 GPU-h s42 (c1b). c7v3long is dropped: c7v3 at matched data (0.54 GPU-h)
+# already exceeds C3's 0.43 GPU-h. ~3.1 GPU-h. L32-full is on hold; this chain requests/releases around it.
+cmd nice -n 19 python3 -m callosum.train.loop --config configs/tier1/c1-tier1-lora.yaml --seed 42 --out ./scratch/tier1/runs/c1-tier1-lora-s42-probe --max-steps 20 > ./scratch/logs/tier1-closure3-c1probe.out 2>&1
+train configs/tier1/c1-tier1-lora.yaml 42 --budget-gpu-hours 0.43
+train configs/tier1/c1-tier1-lora.yaml 43 --budget-gpu-hours 0.43
+train configs/tier1/c1-tier1-lora.yaml 44 --budget-gpu-hours 0.43
+train configs/tier1/c1b-tier1-lora.yaml 42 --budget-gpu-hours 1.60

@@ -1,0 +1,15 @@
+# Tier 2 A2 seed check (calib.txt part 3; split out after the disk guard stopped calib at preflight 2026-10-29 20:06)
+# (3) specialist variance: a second A2 (seed 1), the confirmation arms and C6-tau repeated on it
+train configs/tier2/specialist_a2.yaml 1
+eval spec-a2-tier2-s1 --files a_id_test_fresh a_id_test a_inline_test
+train configs/tier2/c3softt05a2s1-tier2.yaml 0
+train configs/tier2/c3argmaxa2s1-tier2.yaml 0
+eval c3softt05a2s1-tier2-s0 --files joint_fresh_key confab_fresh
+eval c3argmaxa2s1-tier2-s0 --files joint_fresh_key confab_fresh
+cmd nice -n 10 python3 -m callosum.eval.confabulation --run ./scratch/tier2/runs/c3softt05a2s1-tier2-s0 --files confab_fresh joint_fresh_key --ref-file b_id_test > ./scratch/logs/tier2-confab-c3softt05a2s1.out 2>&1
+cmd nice -n 10 python3 -m callosum.eval.confabulation --run ./scratch/tier2/runs/c3argmaxa2s1-tier2-s0 --files confab_fresh joint_fresh_key --ref-file b_id_test > ./scratch/logs/tier2-confab-c3argmaxa2s1.out 2>&1
+cmd nice -n 10 python3 scripts/dl385/_tier2_a_conf.py ./scratch/tier2/runs/c3argmaxa2s1-tier2-s0 > ./scratch/logs/tier2-aconf-a2s1.out 2>&1
+cmd nice -n 10 python3 scripts/dl385/_tier2_risk_coverage.py --soft c3soft-t0.5-a2s1 --argmax c3argmax-a2s1 --json ./scratch/tier2/risk_coverage_a2s1.json > ./scratch/logs/tier2-risk-coverage-a2s1.out 2>&1
+# T = 1 on the second A2 too (the T sweep showed soft ties C6-tau at T = 1 on confab_fresh)
+cmd nice -n 10 python3 -m callosum.eval.confabulation --run ./scratch/tier2/runs/c3softt05a2s1-tier2-s0 --head-temp 1 --files confab_fresh joint_fresh_key --ref-file b_id_test > ./scratch/logs/tier2-confab-c3soft-t1-a2s1.out 2>&1
+cmd for f in confab_fresh joint_fresh_key; do nice -n 10 python3 scripts/dl385/_tier2_risk_coverage.py --files $f --soft c3soft-t0.5-a2s1-t1 --argmax c3argmax-a2s1 --n-boot 300 --json ./scratch/tier2/risk_coverage_a2s1_t1_$f.json || exit 1; done > ./scratch/logs/tier2-risk-coverage-a2s1-t1.out 2>&1

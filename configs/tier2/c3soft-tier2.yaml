@@ -1,0 +1,22 @@
+# Tier 2 fix arm, training-free (Andrew 2026-10-29; README "C3 fix arm"): the soft-token channel. A2 takes 4 name
+# steps after the phrase; at each aligned span token A's OWN output head (untrained; temperature chosen on val
+# people) gives a distribution over the name tokens (eos = leading), and B2's input embedding at that position is
+# replaced by the mixture of B2's token embeddings under that softmax (C3-soft; CIPHER).
+# The pre-name span tokens leave B2's attention through the hide bias held at g = 1. epochs 0: nothing trains (the
+# run dir is the untrained bridge, so every eval tool applies); write gate held at 1.
+run: c3soft-tier2
+condition: c3soft
+target: bridge
+models: {a: "${CALLOSUM_SCRATCH}/tier2/runs/spec-a2-tier2-s0/final", b: "${CALLOSUM_SCRATCH}/tier2/runs/spec-b2-tier2-s0/final"}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier2
+train_files: [joint_train]
+eval_files: [joint_val_key]
+shuffle_writer: false
+bus: {k: 1, d_bus: 512, n_heads: 8, mode: wide, write: codebook, corr_cap: 0.0, read: aligned, gate: signed,
+      writer_steps: 4, step_vocab: names, tap_fracs: [0.5], taps: {a: [27], b: [-1]}, head: a_unembed,
+      head_write: soft, codebook: embed, hide: lead, gate_ctx: true, force_gate: 1.0, force_hide: 1.0}
+aux: {kind: digit_ce, codebook_rows: 12792, weight: 1.0, ce_weight: 1.0, teacher_force_epochs: 0}
+train: {epochs: 0, batch: 128, lr: 1.0e-3, warmup_frac: 0.03, eval_steps: 0, eval_rows: 500,
+        save_steps: 0, eval_batch: 512}

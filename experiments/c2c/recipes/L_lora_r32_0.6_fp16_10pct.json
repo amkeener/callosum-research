@@ -1,0 +1,56 @@
+{
+    "_note": "Matched-LoRA control: receiver only, rank 32 on all seven linears = 20.2M trainable params; fp16 base, fp32 adapters (peft autocast), GradScaler from the fp16 patch.",
+    "model": {
+        "baseline_model": "Qwen/Qwen3-0.6B"
+    },
+    "training": {
+        "learning_rate": 0.0001,
+        "weight_decay": 0.01,
+        "num_epochs": 1,
+        "max_length": 2048,
+        "device": "cuda",
+        "scheduler_type": "linear",
+        "warmup_ratio": 0.1,
+        "max_grad_norm": 1.0,
+        "gradient_accumulation_steps": 256,
+        "per_device_train_batch_size": 1,
+        "num_processes": 1,
+        "seed": 42,
+        "lora": {
+            "r": 32,
+            "lora_alpha": 64,
+            "target_modules": [
+                "q_proj",
+                "v_proj",
+                "k_proj",
+                "o_proj",
+                "gate_proj",
+                "up_proj",
+                "down_proj"
+            ],
+            "lora_dropout": 0.1,
+            "bias": "none",
+            "task_type": "CAUSAL_LM"
+        }
+    },
+    "output": {
+        "output_dir": "./scratch/c2c/ckpt/PLACEHOLDER",
+        "save_steps": 100,
+        "eval_steps": 50,
+        "wandb_config": {
+            "project": "callosum-c2c",
+            "mode": "disabled",
+            "entity": null,
+            "run_name": "L_lora_r32_0.6_fp16_10pct"
+        }
+    },
+    "data": {
+        "type": "OpenHermesChatDataset",
+        "kwargs": {
+            "split": "train",
+            "max_word_count": 2048,
+            "num_samples": 50000
+        },
+        "train_ratio": 0.99
+    }
+}

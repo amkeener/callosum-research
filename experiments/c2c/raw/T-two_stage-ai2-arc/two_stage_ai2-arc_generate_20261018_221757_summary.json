@@ -1,0 +1,20 @@
+{
+  "model": "two_stage",
+  "dataset": "ai2-arc",
+  "answer_method": "generate",
+  "overall_accuracy": 0.4756521739130435,
+  "subjects": {
+    "SPLIT_0_OF_1": 0.4756521739130435
+  },
+  "length_statistics": {
+    "subjects": {
+      "SPLIT_0_OF_1": {
+        "avg_input_length": 129.31739130434784,
+        "avg_gen_length": 64.79826086956521,
+        "avg_length_ratio": 0.5130890656885966,
+        "accuracy": 0.4756521739130435,
+        "total_samples": 1150
+      }
+    }
+  }
+}

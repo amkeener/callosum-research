@@ -1,0 +1,23 @@
+# Tier 2 calibration follow-ups (Andrew 2026-10-29, after the fix arm confirmed). Eval-only first, then one more A2.
+# (1) C6-tau: A2's own confidence per row (T = 1 run), then risk-coverage curves (soft / argmax by B2 margin; C6-tau
+#     = argmax answers gated by A2 confidence) on confab_fresh and joint_fresh_key.
+cmd mkdir -p ./scratch/tier2/a_conf && nice -n 10 python3 scripts/dl385/_tier2_a_conf.py ./scratch/tier2/runs/c3argmax-tier2-s0 > ./scratch/logs/tier2-aconf.out 2>&1
+cmd nice -n 10 python3 scripts/dl385/_tier2_risk_coverage.py --json ./scratch/tier2/risk_coverage.json > ./scratch/logs/tier2-risk-coverage.out 2>&1
+# (2) temperature curve, POST HOC on the confirmation split (T = 0.5 was fixed on val before; labelled as such);
+#     accuracy on val for the new low values. 0.5 is the confirmation arm itself (c3softt05).
+eval c3soft-tier2-s0 --head-temp 0.1 --files joint_val_key
+eval c3soft-tier2-s0 --head-temp 0.2 --files joint_val_key
+eval c3soft-tier2-s0 --head-temp 0.3 --files joint_val_key
+cmd for t in 0.1 0.2 0.3 0.7 1 1.5 2; do nice -n 10 python3 -m callosum.eval.confabulation --run ./scratch/tier2/runs/c3soft-tier2-s0 --head-temp $t --files confab_fresh joint_fresh_key --ref-file b_id_test || exit 1; done > ./scratch/logs/tier2-confab-tsweep.out 2>&1
+cmd for t in 0.1 0.2 0.3 0.7 1 1.5 2; do nice -n 10 python3 scripts/dl385/_tier2_risk_coverage.py --files confab_fresh --soft c3soft-t$t --n-boot 200 --json ./scratch/tier2/risk_coverage_t$t.json || exit 1; done > ./scratch/logs/tier2-risk-coverage-tsweep.out 2>&1
+# (3) specialist variance: a second A2 (seed 1), the confirmation arms and C6-tau repeated on it
+train configs/tier2/specialist_a2.yaml 1
+eval spec-a2-tier2-s1 --files a_id_test_fresh a_id_test a_inline_test
+train configs/tier2/c3softt05a2s1-tier2.yaml 0
+train configs/tier2/c3argmaxa2s1-tier2.yaml 0
+eval c3softt05a2s1-tier2-s0 --files joint_fresh_key confab_fresh
+eval c3argmaxa2s1-tier2-s0 --files joint_fresh_key confab_fresh
+cmd nice -n 10 python3 -m callosum.eval.confabulation --run ./scratch/tier2/runs/c3softt05a2s1-tier2-s0 --files confab_fresh joint_fresh_key --ref-file b_id_test > ./scratch/logs/tier2-confab-c3softt05a2s1.out 2>&1
+cmd nice -n 10 python3 -m callosum.eval.confabulation --run ./scratch/tier2/runs/c3argmaxa2s1-tier2-s0 --files confab_fresh joint_fresh_key --ref-file b_id_test > ./scratch/logs/tier2-confab-c3argmaxa2s1.out 2>&1
+cmd nice -n 10 python3 scripts/dl385/_tier2_a_conf.py ./scratch/tier2/runs/c3argmaxa2s1-tier2-s0 > ./scratch/logs/tier2-aconf-a2s1.out 2>&1
+cmd nice -n 10 python3 scripts/dl385/_tier2_risk_coverage.py --soft c3soft-t0.5-a2s1 --argmax c3argmax-a2s1 --json ./scratch/tier2/risk_coverage_a2s1.json > ./scratch/logs/tier2-risk-coverage-a2s1.out 2>&1

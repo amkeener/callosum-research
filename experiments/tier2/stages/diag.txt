@@ -1,0 +1,28 @@
+# Tier 2 diagnosis before the C3 fix arm (Andrew 2026-10-29; H3 held). Eval only, ~0.5-1 GPU-h.
+# (1) Patch ladder on names: B's exact literal-run states vs the codebook (class means, true tokens) written into the
+# span at the embeddings and blocks 0 / 1 / 2 / 3 / 7, with the leading span tokens padded, kept or dropped.
+cmd mkdir -p ./scratch/tier2/diag && nice -n 10 python3 scripts/dl385/_tier2_patch_ladder.py ./scratch/tier2/runs/spec-b-tier2-s0/final --file joint_ood_key --limit 1000 --json ./scratch/tier2/diag/ladder_ood.json > ./scratch/logs/tier2-diag-ladder.out 2>&1
+# (2) The learned head's accuracy, train people vs held-out people, final and every saved checkpoint of c3step s42.
+cmd nice -n 10 python3 scripts/dl385/_tier2_head_acc.py ./scratch/tier2/runs/c3step-tier2-k1-s42 --json ./scratch/tier2/diag/head_acc.jsonl > ./scratch/logs/tier2-diag-head.out 2>&1
+cmd for c in 500 1000 1500; do nice -n 10 python3 scripts/dl385/_tier2_head_acc.py ./scratch/tier2/runs/c3step-tier2-k1-s42 --checkpoint $c --files joint_val_key joint_ood_key --json ./scratch/tier2/diag/head_acc.jsonl >> ./scratch/logs/tier2-diag-head.out 2>&1 || exit 1; done
+# (3) B alone on the distractor splits (the interference baseline); what the shuffled control and C3 write there.
+model ./scratch/tier2/runs/spec-b-tier2-s0/final b-alone --data data/tier2 --files dis_test_matched dis_test_mismatched b_id_test
+cmd for r in c3shufstep-tier2-k1-s42 c3step-tier2-k1-s42; do nice -n 10 python3 scripts/dl385/_tier2_gate_readout.py ./scratch/tier2/runs/$r --json ./scratch/tier2/diag/gates_c3.jsonl || exit 1; done > ./scratch/logs/tier2-diag-gates.out 2>&1
+# (4) Validation-people checkpoint selection after the fact for the five C3 seeds (no select_file in c3step's config;
+# saved checkpoints 500 / 1000 / 1500 + final = the last step): every checkpoint on val, ood and id; the report
+# picks by joint_val_key only.
+eval c3step-tier2-k1-s42 --checkpoint 500 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s42 --checkpoint 1000 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s42 --checkpoint 1500 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s43 --checkpoint 500 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s43 --checkpoint 1000 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s43 --checkpoint 1500 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s44 --checkpoint 500 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s44 --checkpoint 1000 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s44 --checkpoint 1500 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s45 --checkpoint 500 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s45 --checkpoint 1000 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s45 --checkpoint 1500 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s46 --checkpoint 500 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s46 --checkpoint 1000 --files joint_val_key joint_ood_key joint_id_test
+eval c3step-tier2-k1-s46 --checkpoint 1500 --files joint_val_key joint_ood_key joint_id_test

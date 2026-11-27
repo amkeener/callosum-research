@@ -1,0 +1,5 @@
+# Tier 2 step 14: H2 wide arm c3wide (checkpoint selected on joint_val_key) three seeds. c4 is staged separately,
+# only if c3wide lands inside or above C3's seed range on joint_ood_key.
+train configs/tier2/c3wide-tier2-k1.yaml 42
+train configs/tier2/c3wide-tier2-k1.yaml 43
+train configs/tier2/c3wide-tier2-k1.yaml 44

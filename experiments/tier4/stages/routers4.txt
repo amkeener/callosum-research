@@ -1,0 +1,7 @@
+# Tier 4 step 10: routers (plan "Routing"). N = 2 and 4 one seed, N = 8 three seeds. Their GPU-h completes S(N) =
+# specialists + router(N), which sets the 1.7B generalists' matched budgets.
+train configs/tier4/router_n2.yaml 42
+train configs/tier4/router_n4.yaml 42
+train configs/tier4/router_n8.yaml 42
+train configs/tier4/router_n8.yaml 43
+train configs/tier4/router_n8.yaml 44

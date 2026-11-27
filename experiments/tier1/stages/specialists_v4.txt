@@ -1,0 +1,7 @@
+# Deviation 7 (data v4): A is skipped (final/ exists; its data is unchanged) and re-evaluated on the new splits, B retrains, then C6 baselines.
+train configs/tier1/specialist_a.yaml 0
+train configs/tier1/specialist_b.yaml 0
+cmd python3 -m callosum.eval.text_channel --mode c6o --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final
+cmd python3 -m callosum.eval.text_channel --mode c6s --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-tier1-s0/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final
+cmd python3 -m callosum.eval.text_channel --mode c6b --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-tier1-s0/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final
+cmd python3 -m callosum.eval.text_channel --mode c6a --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-tier1-s0/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final

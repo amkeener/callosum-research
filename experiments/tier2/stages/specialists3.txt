@@ -1,0 +1,9 @@
+# Tier 2 specialist B3 (plan-adw-tier2-roundtrip-b3 steps 3-5): one retrain carrying chair, B inline recall, conflict
+# and mascot facts. The data stage regenerates data/tier2 with the b3 block (every earlier file byte-identical:
+# manifest check against the committed manifest).
+train configs/tier2/specialist_b3.yaml 0
+# gate: B's own task, unknown answers, chair / inline / mascot recall, conflict values; leakage: B3 alone on
+# joint_fresh_key (B2: 0.003), on the round trip (hop 3: floor) and on confab_fresh
+eval spec-b3-tier2-s0 --files b_id_test b_unknown_test b3_chair_test b3_inline_test b3_mascot_test b3_conflict_test joint_fresh_key confab_fresh rt_test
+# A2 alone on the round trip (hop 2: floor)
+eval spec-a2-tier2-s0 --files rt_test

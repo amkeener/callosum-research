@@ -1,0 +1,17 @@
+# Tier 3 step 0 fix (Ender 2026-10-30): one learned "blank" placeholder embedding, repeated over the 196 slots, trained
+# alone on hub-owned text rows (hub_conflict / irrelevant: B3 questions; the image is held out by m = g = 0), hub and
+# bridge frozen. 196 untrained <|image_pad|> slots took the hub from 0.81 to 0.02 on its own questions; this run should
+# bring the slotted hub back near the plain hub (pre-registration: experiments/tier3/README.md). The gated arms (C3,
+# C3-shuf, C5) load its blank frozen (vision.blank = this run's vision.pt). C8 overwrites its slots: unaffected.
+run: blank-tier3
+condition: blank
+target: vision
+models: {hub: "${CALLOSUM_SCRATCH}/tier2/runs/spec-b3r-tier2-s0/final"}
+reader: hub
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier3
+train_files: [hub_conflict_train, irrelevant_train]
+eval_files: [hub_conflict_val, irrelevant_val]
+vision: {kind: gated, blank: learn, force_write: 0.0, force_hide: 0.0}
+train: {epochs: 2, batch: 32, lr: 1.0e-3, warmup_frac: 0.03, weight_decay: 0.0, eval_steps: 50, eval_rows: 300,
+        save_steps: 100, eval_batch: 64, select_file: irrelevant_val, budget_gpu_hours: 0.3}

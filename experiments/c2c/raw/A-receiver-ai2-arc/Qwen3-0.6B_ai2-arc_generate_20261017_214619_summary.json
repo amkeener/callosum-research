@@ -1,0 +1,20 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "dataset": "ai2-arc",
+  "answer_method": "generate",
+  "overall_accuracy": 0.3991304347826087,
+  "subjects": {
+    "SPLIT_0_OF_1": 0.3991304347826087
+  },
+  "length_statistics": {
+    "subjects": {
+      "SPLIT_0_OF_1": {
+        "avg_input_length": 141.31739130434784,
+        "avg_gen_length": 10.908695652173913,
+        "avg_length_ratio": 0.07861666826822099,
+        "accuracy": 0.3991304347826087,
+        "total_samples": 1150
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+# Smoke for the continuous-step fix (2026-10-28): c3ctf with teacher forcing off after ~50 steps and 120 steps in
+# all, batch 32, so the switch-off that killed c3ctf s42 (non-finite within 20 steps) is crossed in ~4 minutes.
+# Not a result; the arm is configs/tier1/c3ctf-tier1-k1.yaml.
+run: c3ctf-smoke-tier1-k1
+condition: c3ctf-smoke
+target: bridge
+reader: b
+models:
+  a: $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0-v4data/final
+  b: $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier1_v4
+train_files: [joint_train]
+eval_files: [joint_id_test, joint_ood_key]
+bus: {k: 1, d_bus: 512, n_heads: 8, mode: wide, write: codebook, corr_cap: 0.0, read: aligned,
+      writer_steps: 1, step_mode: continuous,
+      taps: {a: [27, 26, 25], b: [3, 7, 14]}}
+aux: {kind: digit_ce, codebook_rows: 800, weight: 1.0, ce_weight: 1.0, teacher_force_epochs: 0.04}
+train: {epochs: 1, batch: 32, lr: 1.0e-3, warmup_frac: 0.1, max_len: 128, max_steps: 120, log_steps: 10,
+        eval_steps: 120, eval_rows: 128, save_steps: 100000}

@@ -1,0 +1,2 @@
+# Phase 1 step 13, G0(b): full C3 k=16 run on two untrained base Qwen3-0.6B (plumbing, not G1).
+train configs/tier1/c3-tier1-k16-base.yaml 42

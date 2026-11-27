@@ -1,0 +1,18 @@
+# Tier 4 domain update (plan-adw-phase4-tier4 step 14, "Break-even" b): specialist D0 retrained on the v2 corpus
+# (data/tier4_v2, d0v2_*: 10 % of D0's facts have a new object; configs/data/tier4_v2.yaml) with specialist_d0.yaml's
+# B3r recipe unchanged: Qwen3-0.6B full fine-tune from the base model (a retrain, which is the update cost the plan
+# measures), pure fp32 (never bf16), lr 5e-5, batch 128, early stop when d0v2_inline_test >= 0.95 AND
+# d0v2_id_test >= 0.85, cap 0.6 GPU-h, the same three eval files so the quick evals cost what spec-d0's did. Final only
+# (save_steps 0). Its summary.json gpu_hours is the specialist term of b (scripts/dl385/_tier4_upgrade_b.py); the
+# upgrade4 stage file evaluates final/ on d0v2_changed_test and d0v2_unchanged_test.
+run: spec-d0v2-tier4
+condition: specialist-d0v2
+target: full
+models: {d0: Qwen/Qwen3-0.6B}
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier4_v2
+train_files: [d0v2_train, d0v2_unknown_train]
+eval_files: [d0v2_inline_test, d0v2_id_test, d0v2_unknown_test]
+early_stop: {all: [{file: d0v2_inline_test, accuracy: 0.95}, {file: d0v2_id_test, accuracy: 0.85}]}
+train: {epochs: 20, batch: 128, lr: 5.0e-5, warmup_frac: 0.01, eval_steps: 100, eval_rows: 1000,
+        save_steps: 0, fp16: false, budget_gpu_hours: 0.6, eval_batch: 512}

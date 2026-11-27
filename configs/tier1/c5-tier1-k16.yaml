@@ -1,0 +1,13 @@
+# C5 no inhibition: gate fixed at 1, output projection zero-init
+run: c5-tier1-k16
+condition: c5
+target: bridge
+models: {a: "${CALLOSUM_SCRATCH}/tier1/runs/spec-a-inline-tier1-s0/final", b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [joint_train]
+eval_files: [joint_id_test, joint_ood_key]
+shuffle_writer: false
+bus: {k: 16, d_bus: 512, n_heads: 8, mode: nogate, tap_fracs: [0.25, 0.5, 0.75], taps: {a: [27, 26, 25]}}
+train: {epochs: 3, batch: 128, lr: 1.0e-4, warmup_frac: 0.03, eval_steps: 500, eval_rows: 500,
+        save_steps: 500}

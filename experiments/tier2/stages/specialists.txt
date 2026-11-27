@@ -1,0 +1,6 @@
+# Tier 2 phase A step 4 (plan-adw-phase2-tier2-data): specialists A and B (Qwen3-0.6B full FT, fp32, lr 1e-5,
+# early stop 0.95 / 0.90 on held-out phrasing recall, 2.5 GPU-h caps). Each run's eval covers every tier 2 test
+# split: B alone on the joint splits is C2 and the B-side confabulation baseline; A alone on confab_test is
+# the A-side one. Run with: chain.sh --tier 2 --stages experiments/tier2/stages/specialists.txt
+train configs/tier2/specialist_a.yaml 0
+train configs/tier2/specialist_b.yaml 0

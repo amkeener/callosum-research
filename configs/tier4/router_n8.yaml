@@ -1,0 +1,21 @@
+# Tier 4 router, N = 8 (plan-adw-phase4-tier4, Routing): Qwen3-0.6B full fine-tune on the specialists' recipe
+# (pure fp32 as the specialists, lr 5e-5, batch 128), 5 epochs, capped at 0.7031 GPU-h.
+# 2026-11-01: the fp16 + GradScaler run (s42) reached 1.0 on router_test at step 3500 of 4880 and then went
+# non-finite (loss nan from step 3440, scale -> 0; the N = 2 and 4 routers finished clean). It is retrained pure fp32,
+# never bf16 (Turing). budget_gpu_hours = the 0.7031 GPU-h the fp16 run cost, which is the router(8) term already
+# inside S(8) = 2.1074 that set the N = 8 generalists' budgets: S(8) stays the measured number, the router gets exactly
+# the compute it was charged (about 2.4 epochs at fp32 speed; fp16 was at 0.9975 by epoch 2.5).
+# Target = the owner's domain token
+# "<d0>".."<d7>" or "none" for a name no domain of the N-world knows; rows: one phrasing per fact of the N-world,
+# every hop of n8_joint_train (hop 1 = the question, later hops = the rewritten question), unknown-train names.
+# One router per N, so S(N) is honest; seeds per the stage file (three at N = 8). router_test is logged, never selected on.
+run: router-n8-tier4
+condition: router-n8
+target: full
+models: {r: Qwen/Qwen3-0.6B}
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier4
+train_files: [n8_router_train]
+eval_files: [n8_router_test]
+train: {epochs: 5, batch: 128, lr: 5.0e-5, warmup_frac: 0.01, eval_steps: 500, eval_rows: 2000,
+        save_steps: 0, fp16: false, budget_gpu_hours: 0.7031, eval_batch: 512}

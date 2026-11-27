@@ -1,0 +1,18 @@
+# H3 balanced arm (Ender 2026-10-31): h3shuf with joint : distractor rows at ~1 : 1 (dis_train listed three times:
+# 12,792 joint vs 12,000 dis; each dis row seen 3x as often). Gate unchanged: tests the 3 : 1 imbalance only.
+run: h3shufbal-tier2
+condition: h3shufbal
+target: bridge
+models: {a: "${CALLOSUM_SCRATCH}/tier2/runs/spec-a2-tier2-s0/final", b: "${CALLOSUM_SCRATCH}/tier2/runs/spec-b2-tier2-s0/final"}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier2
+train_files: [joint_train, dis_train, dis_train, dis_train]
+eval_files: [joint_val_key, dis_test_matched, dis_test_mismatched]
+shuffle_writer: true
+bus: {k: 1, d_bus: 512, n_heads: 8, mode: wide, write: codebook, corr_cap: 0.0, read: aligned, gate: signed,
+      writer_steps: 4, step_vocab: names, tap_fracs: [0.5], taps: {a: [27], b: [-1]}, head: a_unembed,
+      head_write: soft, head_temp: 0.5, codebook: embed, hide: lead, gate_ctx: true, head_train: false}
+aux: {kind: digit_ce, codebook_rows: 12792, weight: 0.0, ce_weight: 1.0, teacher_force_epochs: 0}
+train: {epochs: 3, batch: 128, lr: 1.0e-3, warmup_frac: 0.03, eval_steps: 100, eval_rows: 500,
+        save_steps: 0, eval_batch: 512, select_file: joint_val_key, budget_gpu_hours: 1.0}

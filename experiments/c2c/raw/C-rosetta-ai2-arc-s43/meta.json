@@ -1,0 +1,21 @@
+{
+  "receiver": "Qwen/Qwen3-0.6B",
+  "sharer": "Qwen/Qwen2.5-0.5B-Instruct",
+  "source_shuffle": "none",
+  "approach": "C",
+  "mode": "rosetta",
+  "dataset": "ai2-arc",
+  "tag": "s43",
+  "seed": 43,
+  "answer_method": "generate",
+  "include_response": false,
+  "limit": null,
+  "checkpoint": "./scratch/c2c/ckpt/C2C_0.6+0.5_fp16_10pct-s43/final",
+  "max_new_tokens": 64,
+  "use_template": true,
+  "config_path": "./scratch/c2c/eval/C-rosetta-ai2-arc-s43/config.yaml",
+  "started": 1792479562,
+  "finished": 1792480108,
+  "elapsed_s": 546,
+  "rc": 0
+}

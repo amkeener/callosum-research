@@ -1,0 +1,4 @@
+# 2026-10-28 14:10 UTC: the two s42 runs step_cont2 skipped (their raw-feed final/ existed; dirs moved to *-rawfeed*).
+# Shuffled control and seed 42 of (b) under bus.step_feed_norm: embed. ~2.4 GPU-h.
+train configs/tier1/c3shufctf-tier1-k1.yaml 42
+train configs/tier1/c3ctf-tier1-k1.yaml 42

@@ -1,0 +1,11 @@
+# Tier 3 C8 gate on the tightened bar (Ender 2026-10-30): vqa_attr_test (1,283 attribute queries on held-out scenes)
+# built first, then C7 s42 and C8-LLaVA s42 on the 4-epoch schedule (2-epoch runs kept as *-2ep-s42), each evaluated on
+# it, then the gate: point estimate >= +0.15 and the 95 % scene-bootstrap interval of C8 - C7 excluding 0. Independent
+# of the blank placeholder (C8 overwrites its slots); the C3 lines need both.
+cmd python3 scripts/dl385/_tier3_attr_rows.py --data data/tier3 --min-rows 1000
+cmd for r in c7-tier3-lora-s42 c8llava-tier3-s42; do d=./scratch/tier3/runs; [ -d $d/$r ] && [ ! -e $d/${r%-s42}-2ep-s42 ] && mv $d/$r $d/${r%-s42}-2ep-s42; true; done
+train configs/tier3/c7-tier3-lora.yaml 42
+eval c7-tier3-lora-s42 --files blind_test vqa_attr_test
+train configs/tier3/c8llava-tier3.yaml 42
+eval c8llava-tier3-s42 --files vqa_attr_test
+cmd python3 scripts/dl385/_tier3_c8_gate.py --run ./scratch/tier3/runs/c8llava-tier3-s42 --results ./scratch/tier3/results.jsonl --blind c7 --family file --test-file vqa_attr_test --data data/tier3 --preds ./scratch/tier3/preds --plateau-mode means --plateau 0.01

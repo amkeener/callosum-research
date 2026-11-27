@@ -1,0 +1,16 @@
+# 2026-10-25 v7 arms, resumed after the first C3 (unbounded correction) overflowed fp16 at step ~600 with
+# joint_ood_key 0.284 at step 500 (shuffled 0.062, training-free pipeline 0.745). Correction now bounded
+# (CORR_CAP tanh). First: per-slot forced-write evals on the aux-only check (all three taps forced gave
+# 0.13; is writing at blocks 7 / 14 what breaks it?). Then shuffled (rerun on the bounded form), C3, C7,
+# the two end-loss arms, the two-stage arm, eval-time shuffle and probes on C3. ~3 GPU-h.
+cmd nice -n 19 python3 scripts/dl385/_forced_write_eval.py ./scratch/tier1/runs/c3cbaux-tier1-k3-s42 --slots 0 --device cuda > ./scratch/logs/tier1-v7-cbaux-forced-s0.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_forced_write_eval.py ./scratch/tier1/runs/c3cbaux-tier1-k3-s42 --slots 0 1 --device cuda > ./scratch/logs/tier1-v7-cbaux-forced-s01.out 2>&1
+train configs/tier1/c3shufv4-tier1-k3.yaml 42
+train configs/tier1/c3v4-tier1-k3.yaml 42
+train configs/tier1/c7v3-tier1-lora.yaml 42
+train configs/tier1/c3v4e-tier1-k3.yaml 42
+train configs/tier1/c3v2-tier1-k16.yaml 42
+train configs/tier1/c3v4st-tier1-k3.yaml 42
+eval c3v4-tier1-k3-s42 --eval-shuffle
+cmd nice -n 19 python3 scripts/dl385/_bridged_probe.py ./scratch/tier1/runs/c3v4-tier1-k3-s42 --files joint_id_test joint_ood_key --device cuda > ./scratch/logs/tier1-v7-c3v4-probe.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_forced_write_eval.py ./scratch/tier1/runs/c3v4-tier1-k3-s42 --slots 0 --device cuda > ./scratch/logs/tier1-v7-c3v4-forced-s0.out 2>&1

@@ -1,0 +1,15 @@
+# Tier 4 step 8: composition landmarks, eval only, oracle routing (plan "Arms", "Pre-registration" P0), run with
+#   bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/landmarks4.txt
+# Per N, one call of scripts/dl385/_tier4_compose.py (callosum.eval.chain) on joint_test2 and joint_test3:
+#   c6o   the true intermediates as text into the final-hop specialist (writers also run on the true forms: their
+#         per-hop step accuracy is the "writer" field of the summary)
+#   c2    the final-hop specialist alone on the original question
+#   shuf  C6 with every handoff deranged across rows
+#   c6, c3argmax  the composed text path and its embedding twin (tier 2's F1 check: row agreement in the json)
+# --gate applies P0 on joint_test2 and exits 4 on a miss (the chain stops): C2 <= 0.02, shuffled <= 0.02,
+# c6o >= 0.9 x the mean final-hop specialist recall (d{k}_id_test, weighted by the rows' final-hop owners).
+# Writer gate (inline_test >= 0.95) was checked by specialists4. Outputs: $CALLOSUM_SCRATCH/tier4/compose/.
+cmd python3 -m pytest -q tests/test_tier4_chain.py tests/test_tier4_compose.py
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm c6o c2 shuf c6 c3argmax --files n2_joint_test2 n2_joint_test3 --gate --json ./scratch/tier4/compose/landmarks_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm c6o c2 shuf c6 c3argmax --files n4_joint_test2 n4_joint_test3 --gate --json ./scratch/tier4/compose/landmarks_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c6o c2 shuf c6 c3argmax --files n8_joint_test2 n8_joint_test3 --gate --json ./scratch/tier4/compose/landmarks_n8.json

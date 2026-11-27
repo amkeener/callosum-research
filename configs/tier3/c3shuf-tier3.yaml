@@ -1,0 +1,20 @@
+# Tier 3 stage 1 (plan-adw-phase3-tier3-vision, Conditions). Hub = B3 (spec-b3r; its mascot gate >= 0.95 first),
+# frozen; frozen SigLIP-B/16 pass-1 features from $CALLOSUM_SCRATCH/tier3/features. Matched data (the same train
+# files) and matched compute (budget_gpu_hours 2.5 per seed as the cap, 4 epochs: raised 2026-10-30 after C8 s42 had not plateaued at 2). Run = condition-tier3-seed.
+# C3-shuf: C3 with every image deranged within the batch (train and eval); runs first (P4: at C2).
+# Revised recipe (Ender 2026-10-31; the learned blank failed at 0.38): projector initialised from C8-LLaVA of the same
+# seed, hide gate started 99 % closed (bias atanh(0.99): ~1 % attention, still with gradient). C3 - C8-cont = the gates.
+# Compute: C8 (2.5 GPU-h cap) + this run (2.5 cap); c8cont-tier3 is the same continuation without gates.
+run: c3shuf-tier3
+condition: c3shuf
+target: vision
+models: {hub: "${CALLOSUM_SCRATCH}/tier2/runs/spec-b3r-tier2-s0/final"}
+reader: hub
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier3
+train_files: [vqa_train, presup_train, hub_conflict_train, irrelevant_train, joint_train, clutter_train]
+eval_files: [vqa_val, presup_val, irrelevant_val, joint_val, clutter_val]
+vision: {kind: gated, hide_bias_init: 2.6467, init_projector: "${CALLOSUM_SCRATCH}/tier3/runs/c8llava-tier3-s{seed}/final/vision.pt"}
+shuffle_writer: true
+train: {epochs: 4, batch: 32, lr: 1.0e-3, warmup_frac: 0.03, weight_decay: 0.0, eval_steps: 500, eval_rows: 1000,
+        save_steps: 500, eval_batch: 64, select_file: vqa_val, budget_gpu_hours: 2.5}

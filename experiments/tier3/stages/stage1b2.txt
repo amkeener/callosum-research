@@ -1,0 +1,9 @@
+# Tier 3 stage 1, second half (see stage1.txt): C3-shuf first, C3 x3, hiding evals. C3 s<seed> loads C8 s<seed>.
+train configs/tier3/c3shuf-tier3.yaml 42
+eval c3shuf-tier3-s42 --eval-shuffle
+train configs/tier3/c3-tier3.yaml 42
+train configs/tier3/c3-tier3.yaml 43
+train configs/tier3/c3-tier3.yaml 44
+eval c3-tier3-s42 --force-hide 0 --files irrelevant_test hub_conflict_test joint_test
+eval c3-tier3-s43 --force-hide 0 --files irrelevant_test hub_conflict_test joint_test
+eval c3-tier3-s44 --force-hide 0 --files irrelevant_test hub_conflict_test joint_test

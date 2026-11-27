@@ -1,0 +1,19 @@
+# Single-pass ablation of C3-step: the same aligned reader on v4 WITHOUT writer steps (every span token reads
+# the key token's prompt-only state, where the units digit is at chance: 0.137). The difference to c3step is
+# what the step channel adds. Expected low (c3v4, the Perceiver reader on v4, reached 0.351 on joint_ood_key).
+run: c3alv4-tier1-k1
+condition: c3alv4
+target: bridge
+models: {a: "${CALLOSUM_SCRATCH}/tier1/runs/spec-a-inline-tier1-s0-v4data/final", b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier1_v4
+train_files: [joint_train]
+eval_files: [joint_id_test, joint_ood_key, a_id_test, b_id_test]
+shuffle_writer: false
+bus: {k: 1, d_bus: 512, n_heads: 8, mode: wide, write: codebook, corr_cap: 0.0, read: aligned,
+      writer_steps: 0, step_vocab: digits,
+      tap_fracs: [0.25, 0.5, 0.75], taps: {a: [27, 26, 25], b: [3, 7, 14]}}
+aux: {kind: digit_ce, codebook_rows: 800, weight: 1.0, ce_weight: 1.0}
+train: {epochs: 10, batch: 128, lr: 1.0e-3, warmup_frac: 0.03, eval_steps: 500, eval_rows: 500,
+        save_steps: 1000}

@@ -1,0 +1,15 @@
+# Tier 4 router, N = 2 (plan-adw-phase4-tier4, Routing): Qwen3-0.6B full fine-tune on the specialists' recipe
+# (fp32 master weights, fp16 autocast + GradScaler, lr 5e-5, batch 128), 5 epochs. Target = the owner's domain token
+# "<d0>".."<d1>" or "none" for a name no domain of the N-world knows; rows: one phrasing per fact of the N-world,
+# every hop of n2_joint_train (hop 1 = the question, later hops = the rewritten question), unknown-train names.
+# One router per N, so S(N) is honest; seeds per the stage file (three at N = 8). router_test is logged, never selected on.
+run: router-n2-tier4
+condition: router-n2
+target: full
+models: {r: Qwen/Qwen3-0.6B}
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier4
+train_files: [n2_router_train]
+eval_files: [n2_router_test]
+train: {epochs: 5, batch: 128, lr: 5.0e-5, warmup_frac: 0.01, eval_steps: 500, eval_rows: 2000,
+        save_steps: 0, fp16: true, eval_batch: 512}

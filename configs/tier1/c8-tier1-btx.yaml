@@ -1,0 +1,15 @@
+# C8 (plan deviation 8; plan-adw-phase1-closure-g1 step 8): BTX merge of specialists A and B. Per layer the two
+# MLPs are the experts, the non-MLP weights are averaged, and only the token-level routers (2 x d per layer,
+# zero-init = uniform mix) train on joint_train. One network, no bridge; the router reaches A's knowledge only
+# through A's MLPs, so joint_ood_key stays informative. Post-G1 baseline, one seed.
+run: c8-tier1-btx
+condition: c8
+target: router
+models: {a: "${CALLOSUM_SCRATCH}/tier1/runs/spec-a-inline-tier1-s0/final", b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+reader: b
+btx_shared: avg
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [joint_train]
+eval_files: [joint_id_test, joint_ood_key, a_id_test, b_id_test]
+train: {epochs: 10, batch: 128, lr: 1.0e-3, warmup_frac: 0.03, eval_steps: 500, eval_rows: 500,
+        save_steps: 1000}

@@ -1,0 +1,3 @@
+# Step-18 diagnostic (Andrew, 2026-10-25): C3 k=16 and C7 at 20 epochs, seed 42.
+train configs/tier1/c3long-tier1-k16.yaml 42
+train configs/tier1/c7long-tier1-lora.yaml 42

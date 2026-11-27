@@ -1,0 +1,15 @@
+# C1 generalist at matched GPU-hours (plan-adw-phase1-closure-g1): LoRA r=256 on every projection of Qwen3-1.7B
+# over A + B + joint train. Full fine-tuning the 1.7B does not fit the 24 GB card at batch 128 (weights + grads +
+# 8-bit Adam + activations) and the 0.6B full FT failed to memorise at lr 1e-4; one network still sees every
+# key and every example with 4x the largest bridge's trainable count, so it remains "one big model does it".
+# Budget on the command line: --budget-gpu-hours (i) = final C3's training hours, (ii) = C3 + specialist A + B.
+run: c1-tier1-lora
+condition: c1
+target: lora
+models: {g: Qwen/Qwen3-1.7B}
+tokenizer: Qwen/Qwen3-1.7B
+train_files: [a_train, b_train, joint_train]
+eval_files: [joint_id_test, joint_ood_key, a_id_test, b_id_test]
+lora: {rank: 256, alpha_ratio: 2.0}
+train: {epochs: 20, batch: 64, lr: 2.0e-4, warmup_frac: 0.02, eval_steps: 1000, eval_rows: 500,
+        save_steps: 1000}

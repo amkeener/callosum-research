@@ -1,0 +1,11 @@
+# G0(b) plumbing run: C3 k=16 on two untrained base Qwen3-0.6B (no specialists); not used for G1.
+run: c3-tier1-k16-base
+condition: g0b
+target: bridge
+models: {a: Qwen/Qwen3-0.6B, b: Qwen/Qwen3-0.6B}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [joint_train]
+eval_files: [joint_id_test]
+bus: {k: 16, d_bus: 512, n_heads: 8, mode: narrow}
+train: {epochs: 3, batch: 128, lr: 1.0e-4, eval_steps: 500, eval_rows: 500, save_steps: 500}

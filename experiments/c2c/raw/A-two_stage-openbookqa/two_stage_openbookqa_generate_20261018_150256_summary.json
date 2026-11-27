@@ -1,0 +1,20 @@
+{
+  "model": "two_stage",
+  "dataset": "openbookqa",
+  "answer_method": "generate",
+  "overall_accuracy": 0.388,
+  "subjects": {
+    "SPLIT_0_OF_1": 0.388
+  },
+  "length_statistics": {
+    "subjects": {
+      "SPLIT_0_OF_1": {
+        "avg_input_length": 105.926,
+        "avg_gen_length": 70.072,
+        "avg_length_ratio": 0.6674546348721102,
+        "accuracy": 0.388,
+        "total_samples": 500
+      }
+    }
+  }
+}

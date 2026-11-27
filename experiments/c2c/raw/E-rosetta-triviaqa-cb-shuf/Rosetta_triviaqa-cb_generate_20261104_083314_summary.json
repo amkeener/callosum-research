@@ -1,0 +1,20 @@
+{
+  "model": "Rosetta",
+  "dataset": "triviaqa-cb",
+  "answer_method": "generate",
+  "overall_accuracy": 0.07790905037895675,
+  "subjects": {
+    "triviaqa-cb": 0.07790905037895675
+  },
+  "length_statistics": {
+    "subjects": {
+      "triviaqa-cb": {
+        "avg_input_length": 193.11530316540347,
+        "avg_gen_length": 10.046700847079803,
+        "avg_length_ratio": 0.05196437814577502,
+        "accuracy": 0.07790905037895675,
+        "total_samples": 17944
+      }
+    }
+  }
+}

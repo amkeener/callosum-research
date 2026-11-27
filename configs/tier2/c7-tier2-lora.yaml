@@ -1,0 +1,15 @@
+# Tier 2 C7 (plan step 13): LoRA on specialist B, rank matched to C3's trainable count in B's loss path (the
+# tier 2 step bridge, head over the entity tokens), trained on joint_train. As tier 1, C7 can only memorise
+# seen people's chains; joint_ood_key (held-out people) is where it cannot score without A.
+run: c7-tier2-lora
+condition: c7
+target: lora
+models: {b: "${CALLOSUM_SCRATCH}/tier2/runs/spec-b-tier2-s0/final"}
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier2
+train_files: [joint_train]
+eval_files: [joint_val_key, joint_id_test, b_id_test]
+lora: {rank: match, alpha_ratio: 2.0, match_bus: {k: 1, d_bus: 512, n_heads: 8, mode: wide, write: codebook,
+       corr_cap: 0.0, read: aligned, gate: signed, writer_steps: 4, step_vocab: names}}
+train: {epochs: 20, batch: 128, lr: 3.0e-4, warmup_frac: 0.03, eval_steps: 200, eval_rows: 500,
+        save_steps: 500, eval_batch: 512, select_file: joint_val_key, budget_gpu_hours: 1.0}

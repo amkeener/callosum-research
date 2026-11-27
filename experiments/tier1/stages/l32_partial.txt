@@ -1,0 +1,4 @@
+# Partial-data eval of L32-full (2026-10-24, Andrew): checkpoint-178 = 45.6k samples (the 10 % L32
+# run saw 49k; LR here is mid-schedule, not decayed). Merge the adapter, receiver-mode eval.
+cmd $CALLOSUM_SCRATCH/c2c-venv/bin/python experiments/c2c/merge_lora.py $CALLOSUM_SCRATCH/c2c/ckpt/L_lora_r32_0.6_fp16_full-s42/checkpoint-178
+cmd bash experiments/c2c/eval_released.sh --approach L --modes receiver --datasets mmlu-redux,openbookqa,ai2-arc --receiver $CALLOSUM_SCRATCH/c2c/ckpt/L_lora_r32_0.6_fp16_full-s42/checkpoint-178/merged-Qwen3-0.6B --tag r32full-step178 --seed 42

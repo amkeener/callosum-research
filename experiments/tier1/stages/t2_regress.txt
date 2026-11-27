@@ -1,0 +1,6 @@
+# 2026-10-29, tier 2 plan step 6 check: the tier 2 code changes (codebook n_slot_ids x n_classes, grouped lookup for
+# large class sets, tier 2 encode path, dynamic step alignment, names vocabulary) leave tier 1 untouched. c3steptf s42
+# re-evaluated at batch 128 (the cached step path) must give the same predictions, row for row, as the step_cache
+# check on 83a3dbd (evalbatch_preds-128: joint_ood_key 0.531, joint_id_test 0.697). Side files only.
+cmd nice -n 10 python3 -m callosum.eval.tier1_eval --run ./scratch/tier1/runs/c3steptf-tier1-k1-s42 --files joint_ood_key joint_id_test --batch 128 --results ./scratch/tier1/t2_regress.jsonl --preds-dir ./scratch/tier1/t2_regress_preds > ./scratch/logs/tier1-t2-regress.out 2>&1
+cmd python3 -c "import json,sys; a=[json.loads(l) for l in open('./scratch/tier1/evalbatch_preds-128/c3steptf-k1-s42-joint_ood_key.jsonl')]+[json.loads(l) for l in open('./scratch/tier1/evalbatch_preds-128/c3steptf-k1-s42-joint_id_test.jsonl')]; b=[json.loads(l) for l in open('./scratch/tier1/t2_regress_preds/c3steptf-k1-s42-joint_ood_key.jsonl')]+[json.loads(l) for l in open('./scratch/tier1/t2_regress_preds/c3steptf-k1-s42-joint_id_test.jsonl')]; d=sum(x!=y for x,y in zip(a,b)); print('rows', len(a), len(b), 'differ', d); sys.exit(1 if d or len(a)!=len(b) else 0)"

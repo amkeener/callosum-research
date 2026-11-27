@@ -1,0 +1,8 @@
+# 2026-10-26 phase-1 closure, chain 1 (plan-adw-phase1-closure-g1 step 3): the aligned linear digit reader.
+# Shuffled control first, then c3al, then the two-stage variant; the codebook-write check and the bridged
+# probe on c3al. ~1.3 GPU-h. L32-full is on hold (preempt.sh hold); this chain requests/releases around it.
+train configs/tier1/c3shufal-tier1-k1.yaml 42
+train configs/tier1/c3al-tier1-k1.yaml 42
+train configs/tier1/c3alst-tier1-k1.yaml 42
+cmd nice -n 19 python3 scripts/dl385/_codebook_write_check.py ./scratch/tier1/runs/c3al-tier1-k1-s42 --slots 0 --device cuda > ./scratch/logs/tier1-closure1-cbcheck-c3al.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_bridged_probe.py ./scratch/tier1/runs/c3al-tier1-k1-s42 --files joint_id_test joint_ood_key --device cuda > ./scratch/logs/tier1-closure1-probe-c3al.out 2>&1

@@ -1,0 +1,8 @@
+# Tier 4 step 8 rerun, 3-hop rows only, after the hop-2 writer prompt fix (2026-11-01: landmarks4's joint_test3 c6 /
+# c3argmax / shuf rows wrote an empty hop-2 name, 0.000-0.006; c6o's final-hop accuracy stands, its writer field
+# does not). No --gate: P0 is on joint_test2, which passed. Overwrites nothing: landmarks3_n{N}.json.
+#   bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/landmarks4_3hop.txt
+cmd python3 -m pytest -q tests/test_tier4_chain.py tests/test_tier4_compose.py
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm c6o shuf c6 c3argmax --files n2_joint_test3 --json ./scratch/tier4/compose/landmarks3_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm c6o shuf c6 c3argmax --files n4_joint_test3 --json ./scratch/tier4/compose/landmarks3_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c6o shuf c6 c3argmax --files n8_joint_test3 --json ./scratch/tier4/compose/landmarks3_n8.json

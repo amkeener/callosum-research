@@ -1,0 +1,15 @@
+# C1 recipe diagnostic, control (2026-10-27): the closure lr itself, a_train only. The three lower lrs all memorised
+# the table by step 750-1000 (lr 1e-4: a_id_test 1.0 at 750 = 6 epochs; 5e-5: 1.0 at 750; 2e-5: 0.998 at 1000), so
+# the diagnostic as run cannot separate "lr 2e-4 is on the long plateau" from "the a + b + joint mix (a_train 8 % of
+# rows) delays memorisation past 4.7 epochs". This arm answers the first: a_id_test >= 0.95 by step 1000 means the
+# lr was never the problem and the rerun at 1e-4 tests the mix; a plateau means the lr was.
+run: c1memo-lr2e4-tier1-lora
+condition: c1memo-lr2e4
+target: lora
+models: {g: Qwen/Qwen3-1.7B}
+tokenizer: Qwen/Qwen3-1.7B
+train_files: [a_train]
+eval_files: [a_id_test]
+lora: {rank: 256, alpha_ratio: 2.0}
+train: {epochs: 8, batch: 64, lr: 2.0e-4, warmup_frac: 0.02, eval_steps: 250, eval_rows: 500,
+        save_steps: 100000}

@@ -1,0 +1,20 @@
+# 2026-10-28, after Andrew's review. In this order (one chain so the order is deterministic):
+# (b) continuous writer steps (gates tier 2): shuffled control, then five seeds   ~5 GPU-h
+# C7 at budget (ii)                                                                 1.6 GPU-h
+# teacher forcing for one epoch, five seeds                                         ~4 GPU-h
+# text-channel landmarks on the v4 held-out-template split (flag 1)                 minutes
+data configs/data/tier1_v4.yaml
+train configs/tier1/c3shufctf-tier1-k1.yaml 42
+train configs/tier1/c3ctf-tier1-k1.yaml 42
+train configs/tier1/c3ctf-tier1-k1.yaml 43
+train configs/tier1/c3ctf-tier1-k1.yaml 44
+train configs/tier1/c3ctf-tier1-k1.yaml 45
+train configs/tier1/c3ctf-tier1-k1.yaml 46
+train configs/tier1/c7vb-tier1-lora.yaml 42 --budget-gpu-hours 1.60
+train configs/tier1/c3steptf1-tier1-k1.yaml 42
+train configs/tier1/c3steptf1-tier1-k1.yaml 43
+train configs/tier1/c3steptf1-tier1-k1.yaml 44
+train configs/tier1/c3steptf1-tier1-k1.yaml 45
+train configs/tier1/c3steptf1-tier1-k1.yaml 46
+cmd python3 -m callosum.eval.text_channel --mode c6o --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final --data data/tier1_v4 --files joint_ood_template joint_ood_key
+cmd python3 -m callosum.eval.text_channel --mode c6s --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0-v4data/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final --data data/tier1_v4 --files joint_ood_template joint_ood_key

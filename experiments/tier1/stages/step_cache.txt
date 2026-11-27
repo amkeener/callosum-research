@@ -1,0 +1,8 @@
+# 2026-10-28: GPU check of the KV-cached token steps and the eval batch size (efficiency pass). ~0.2 GPU-h.
+# 1. fp16 equivalence + speed, cached vs reference, T = 1 and T = 4 (tier 2's step count), 1024 held-out rows.
+# 2. step_check with the cached path (now default): must reproduce units 0.908 / tens 0.893 through the bus.
+# 3. eval batch: c3steptf s42 re-evaluated at 128 and 512 into a side file (not results.jsonl); same accuracy, time.
+data configs/data/tier1_v4.yaml
+cmd nice -n 10 python3 scripts/dl385/_step_cache_check.py --device cuda --rows 1024 --batch 128 --steps 1 4 > ./scratch/logs/tier1-step-cache-check.out 2>&1
+cmd mkdir -p ./scratch/tier1/step_probe && nice -n 10 python3 scripts/dl385/_step_bridge_check.py --config configs/tier1/c3step-tier1-k1.yaml --fit-rows 800 --limit 1000 --device cuda --json ./scratch/tier1/step_probe/step_bridge_check-cached.json > ./scratch/logs/tier1-step-bridge-check-cached.out 2>&1
+cmd bash -c 'for b in 128 512; do /usr/bin/time -f "batch $b wall %e s" nice -n 10 python3 -m callosum.eval.tier1_eval --run $CALLOSUM_SCRATCH/tier1/runs/c3steptf-tier1-k1-s42 --files joint_ood_key joint_id_test --batch $b --results $CALLOSUM_SCRATCH/tier1/evalbatch_check.jsonl --preds-dir $CALLOSUM_SCRATCH/tier1/evalbatch_preds-$b; done' > ./scratch/logs/tier1-evalbatch-check.out 2>&1

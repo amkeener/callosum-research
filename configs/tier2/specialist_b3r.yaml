@@ -1,0 +1,20 @@
+# B3 retrain (2026-10-30 standing rules): B3's corpus (all six train files interleaved; rows are shuffled across
+# files each epoch), lr 5e-5 (<= 1e-4), early stop only when mascot >= 0.95 AND chair >= 0.95 AND b_id_test >= 0.672
+# (B2 0.692 - 0.02). B3 at lr 1e-5 memorised mascots on the train phrasings (1.0) but plateaued at 0.61 on the held-out
+# phrasing. Original B3 header:
+# Tier 2 specialist B3 (Andrew 2026-10-29; plan-adw-tier2-roundtrip-b3): B2's recipe and corpus plus chair facts
+# (org -> A-person; the round trip's hop 2), B inline recall for the chair phrase (B as a writer), conflict facts on
+# A's train people (mutual inhibition: employer A-owned, home city B-owned, strong / weak), and mascots (org -> CLEVR
+# object; the tier 3 hub). Gate before use: b_id_test at B2's 0.692 +- 0.02, b_unknown_test near 0.237, mascot
+# recall >= 0.95 on the held-out phrasing; then the one-way regression (soft / argmax / C6-tau) against B2.
+run: spec-b3r-tier2
+condition: specialist-b3r
+target: full
+models: {b: Qwen/Qwen3-0.6B}
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier2
+train_files: [b_train, b_unknown_train, b3_chair_train, b3_inline_train, b3_conflict_train, b3_mascot_train]
+eval_files: [b_id_test, b3_mascot_test, b3_chair_test, b_unknown_test]
+early_stop: {all: [{file: b3_mascot_test, accuracy: 0.95}, {file: b3_chair_test, accuracy: 0.95}, {file: b_id_test, accuracy: 0.672}]}
+train: {epochs: 40, batch: 128, lr: 5.0e-5, warmup_frac: 0.01, eval_steps: 500, eval_rows: 1000,
+        save_steps: 1000, fp16: false, budget_gpu_hours: 3.5, eval_batch: 512}

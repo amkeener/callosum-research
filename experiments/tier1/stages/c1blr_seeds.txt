@@ -1,0 +1,4 @@
+# 2026-10-27 c1blr s42 (C1 at lr 1e-4, budget (ii) 1.60 GPU-h) scored joint_ood_key 0.7965 > C3's 0.731: load-bearing,
+# so the project's three-seed minimum applies. 2 x 1.60 GPU-h.
+train configs/tier1/c1blr-tier1-lora.yaml 43 --budget-gpu-hours 1.60
+train configs/tier1/c1blr-tier1-lora.yaml 44 --budget-gpu-hours 1.60

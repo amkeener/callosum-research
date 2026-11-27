@@ -1,0 +1,8 @@
+# 2026-10-25 data v7 (single-digit values, plan-03 deviation 9): retrain A-inline and B, then the C6
+# baselines (c6o first: B's arithmetic over 0-9 operands changes the answer distribution). ~1 GPU-h.
+train configs/tier1/specialist_a_inline.yaml 0
+train configs/tier1/specialist_b.yaml 0
+cmd python3 -m callosum.eval.text_channel --mode c6o --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final
+cmd python3 -m callosum.eval.text_channel --mode c6s --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final
+cmd python3 -m callosum.eval.text_channel --mode c6b --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final
+cmd python3 -m callosum.eval.text_channel --mode c6a --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final

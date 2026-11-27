@@ -1,0 +1,6 @@
+# 2026-10-25 diagnostic: the v2 bridge overfits 32 joint rows to loss 0.004 in 190 steps but sits at the
+# shuffled floor (1.3) on 40k rows. Where does content learning stop? 256 / 1024 / 4096 rows, batch 128,
+# lr 1e-3, 400 steps each (200 / 50 / 12.5 epochs). Outputs: $CALLOSUM_SCRATCH/logs/tier1-c3v2-ladder-<rows>.out
+cmd nice -n 19 python3 scripts/dl385/_bridge_overfit.py 1e-3 400 256 configs/tier1/c3v2-tier1-k16.yaml cuda 128 > ./scratch/logs/tier1-c3v2-ladder-256.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_bridge_overfit.py 1e-3 400 1024 configs/tier1/c3v2-tier1-k16.yaml cuda 128 > ./scratch/logs/tier1-c3v2-ladder-1024.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_bridge_overfit.py 1e-3 400 4096 configs/tier1/c3v2-tier1-k16.yaml cuda 128 > ./scratch/logs/tier1-c3v2-ladder-4096.out 2>&1

@@ -1,0 +1,4 @@
+# 4B calibration (descriptive): split out of rest4b.txt, whose running chain did not see the appended lines.
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot4b-n8-tier4-s42 --n 8 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/c1calib_4b_n8_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot4b-n8-tier4-s42 --n 8 --sub gpuh-2.1074 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/c1calib_4b_gpuh_n8_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot4b-n8-tier4-s42 --n 8 --T-from ./scratch/tier4/compose_u/T_n8.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_4b_n8_s42.json

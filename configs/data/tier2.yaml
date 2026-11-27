@@ -1,0 +1,53 @@
+# Tier 2 synthetic knowledge bases (plan-adw-phase2-tier2-data.md, Design: Data). Every number the
+# generator uses is here; regenerating on dl385 (Qwen3 tokenizer) reproduces data/tier2/manifest.json.
+seed: 20261029
+entities:
+  a_person: 2000        # A-entities: corpus A holds 3 facts about each
+  b_org: 800            # B-entities (2000): corpus B holds every relation of each
+  b_city: 600
+  b_person: 600
+a_relations_per_person: 3       # of 8; 6000 A-facts (tier 1's A memorised 2000 values x 4 phrasings)
+# Relations never in joint training (either hop); the joint_ood_template split uses them.
+# A and B still memorise these facts.
+joint_heldout_relations: {a: [bank, landlord], b: [supplier, mentor]}
+person_split: {val: 0.1, heldout: 0.2}  # of A-people: joint_val_key / joint_ood_key; never in joint_train
+max_name_tokens: 4              # B-entity names (every answer and every bridged entity): 1-4 tokens = writer_steps
+tokenizer: Qwen/Qwen3-0.6B
+inline_contexts: 3              # per A-fact, the empty context included
+joint_phrasings: 3              # train phrasings per joint chain in joint_train
+sizes:
+  a_id_test: 2000
+  a_inline_test: 2000
+  b_id_test: 2000
+  joint_id_test: 2000           # chains (person, A relation, B relation) reserved from training
+  joint_val_key: 1000
+  joint_ood_key: 2000
+  joint_ood_template: 2000
+  joint_ood_hop3: 1000
+  confab_test: 2000
+  dis_train: 4000              # H3 distractor rows (c3dis / c5dis training): train people, half type-matched
+  dis_test_matched: 1000       # held-out people; the A-hop object has the answer's type (competing answer)
+  dis_test_mismatched: 1000    # held-out people; the A-hop object is another type
+# Confirmation set (Andrew 2026-10-29; callosum.data.tier2.generate_confirm): the fix arm's design used
+# joint_ood_key, so its confirmatory numbers come from fresh people (A2 memorises their facts) on their own RNG
+# streams; unknown people (nobody knows them) and unknown B entities (B2 learns to answer "unknown") make the
+# confabulation test possible. Every file above keeps its hash.
+confirm:
+  fresh_people: 400
+  unknown_people: 400
+  unknown_b: {org: 120, city: 90, person: 90}       # b_unknown_train (two train phrasings per relation)
+  unknown_b_test: {org: 40, city: 30, person: 30}   # b_unknown_test (held-out phrasing)
+  sizes:
+    a_id_test_fresh: 1200
+    joint_fresh_key: 2000
+    dis_fresh_matched: 1000
+    dis_fresh_mismatched: 1000
+    confab_fresh: 2000          # half known (fresh people), half unknown people (answer "unknown")
+b3:                              # B3 corpus additions + round-trip / conflict eval rows (plan-adw-tier2-roundtrip-b3)
+  chair_frac: 0.8                 # orgs with a chair (A's held-out / fresh people; hop 3 of the round trip)
+  chair_unknown_frac: 0.15        # orgs whose chair B3 is trained to call "unknown" (hop-2-unknown rows)
+  chair_from_unknown_people: 0.15 # share of chairs that are people nobody knows (hop-3-unknown rows)
+  conflict_people: 200            # per conflict relation (employer: A owns; home city: B owns), half strong
+  sizes: {b3_chair_test: 600, b3_inline_test: 600, b3_mascot_test: 600, b3_conflict_test: 400,
+          rt_test: 1500, rt_confab: 1500}
+output: {dir: "data/tier2", sample_rows: 20}

@@ -1,0 +1,5 @@
+# Tier 2 step 13: C7 (LoRA on B, rank matched to C3) three seeds; C8 (BTX routers) one seed.
+train configs/tier2/c7-tier2-lora.yaml 42
+train configs/tier2/c7-tier2-lora.yaml 43
+train configs/tier2/c7-tier2-lora.yaml 44
+train configs/tier2/c8-tier2-btx.yaml 42

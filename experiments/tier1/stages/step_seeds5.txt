@@ -1,0 +1,4 @@
+# 2026-10-27 phase 1b: seeds 45-46 of the zero-init c3step, so the fraction that opens is estimated on five seeds. ~1.7 GPU-h.
+data configs/data/tier1_v4.yaml
+train configs/tier1/c3step-tier1-k1.yaml 45
+train configs/tier1/c3step-tier1-k1.yaml 46

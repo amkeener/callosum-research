@@ -1,0 +1,14 @@
+# Tier 2 specialist B (plan step 3): Qwen3-0.6B full fine-tune on corpus B (5400 facts about 2000 fictional
+# organisations, cities and people, three phrasings each). Memorisation like A, so A's recipe: fp32,
+# lr 1e-5, early stop on held-out phrasing recall 0.90. Budget cap 2.5 GPU-h (plan estimate 1.5).
+run: spec-b-tier2
+condition: specialist-b
+target: full
+models: {b: Qwen/Qwen3-0.6B}
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier2
+train_files: [b_train]
+eval_files: [b_id_test, b_train]
+early_stop: {file: b_id_test, accuracy: 0.90}
+train: {epochs: 40, batch: 128, lr: 1.0e-5, warmup_frac: 0.01, eval_steps: 500, eval_rows: 1000,
+        save_steps: 1000, fp16: false, budget_gpu_hours: 2.5, eval_batch: 512}

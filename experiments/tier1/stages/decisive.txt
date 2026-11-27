@@ -1,0 +1,11 @@
+# Phase 1 step 16: the decisive arms first. Shuffled bridge, then C3 k=16, then C7; three seeds.
+train configs/tier1/c3shuf-tier1-k16.yaml 42
+train configs/tier1/c3shuf-tier1-k16.yaml 43
+train configs/tier1/c3shuf-tier1-k16.yaml 44
+train configs/tier1/c3-tier1-k16.yaml 42
+train configs/tier1/c3-tier1-k16.yaml 43
+train configs/tier1/c3-tier1-k16.yaml 44
+train configs/tier1/c7-tier1-lora.yaml 42
+train configs/tier1/c7-tier1-lora.yaml 43
+train configs/tier1/c7-tier1-lora.yaml 44
+eval c3-tier1-k16-s42 --eval-shuffle

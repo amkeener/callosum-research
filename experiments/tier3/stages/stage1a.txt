@@ -1,0 +1,18 @@
+# Tier 3 stage 1, FRONT HALF only (2026-10-30 standing rules: stage 1 GPU runs may queue; C3 / C5 lines wait for
+# Ender's sign-off on the step-0 identity = slotted hub). Feature cache, C2 landmarks, C7 s42, C8-LLaVA gate.
+# Preconditions, each recorded before launch: the G2 decision in experiments/tier2/README.md; B3 (spec-b3r) mascot
+# recall >= 0.95 text-only; Pillow in the dl385 venv (requirements.txt); CoGenT unzipped under
+# generator.clevr_root (check df: disk_guard_gb 60); data/tier3 generated on dl385 and its manifest committed (chain.sh
+# --tier 3 checks it); P1-P4 landmark cells committed in experiments/tier3/README.md before the first C3 line.
+# Order: feature cache (pass 1; df guard first); landmarks (C2 plain and slotted); C7 s42 (the trained blind
+# control); the C8-LLaVA reproduction gate s42 (tier 3 G0, scripts/dl385/_tier3_c8_gate.py: plateau and >= 15 points
+# over the blind control; a failure aborts the chain before any C3 line: stop and fix the harness); C3-shuf first;
+# C3 x3; C8-LLaVA s43-44; C8-BLIP2 x3; C5 x3; C7 x3; then hiding (hide forced 0 vs learned) on every gated arm.
+cmd python3 scripts/dl385/_tier3_cache_features.py --data data/tier3 --min-free-gb 20
+model ./scratch/tier2/runs/spec-b3r-tier2-s0/final c2-tier3-plain --data data/tier3 --tokenizer Qwen/Qwen3-0.6B --files blind_test hub_conflict_test irrelevant_test joint_test
+train configs/tier3/c2-tier3.yaml 42
+eval c2-tier3-s42 --force-hide 1 --files vqa_test irrelevant_test hub_conflict_test joint_test
+train configs/tier3/c7-tier3-lora.yaml 42
+eval c7-tier3-lora-s42 --files blind_test
+train configs/tier3/c8llava-tier3.yaml 42
+cmd python3 scripts/dl385/_tier3_c8_gate.py --run ./scratch/tier3/runs/c8llava-tier3-s42 --results ./scratch/tier3/results.jsonl --blind c7

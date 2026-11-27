@@ -1,0 +1,4 @@
+# Debug 2026-10-24: specialist A's full FT did not learn on GPU (scale -> 0, loss at chance) while
+# fp32 on CPU overfits 64 rows in 40 steps. Same probe on GPU: fp16 autocast+scaler vs fp32.
+cmd python3 scripts/dl385/_overfit_probe.py 1e-4 cuda 1
+cmd python3 scripts/dl385/_overfit_probe.py 1e-4 cuda 0

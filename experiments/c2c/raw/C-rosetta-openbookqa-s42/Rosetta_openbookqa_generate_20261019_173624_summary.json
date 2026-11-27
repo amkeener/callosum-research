@@ -1,0 +1,20 @@
+{
+  "model": "Rosetta",
+  "dataset": "openbookqa",
+  "answer_method": "generate",
+  "overall_accuracy": 0.466,
+  "subjects": {
+    "SPLIT_0_OF_1": 0.466
+  },
+  "length_statistics": {
+    "subjects": {
+      "SPLIT_0_OF_1": {
+        "avg_input_length": 117.926,
+        "avg_gen_length": 6.324,
+        "avg_length_ratio": 0.05273345226810408,
+        "accuracy": 0.466,
+        "total_samples": 500
+      }
+    }
+  }
+}

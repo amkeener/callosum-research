@@ -1,0 +1,68 @@
+# Tier 4 'u' specialists (Ender 2026-11-01: the known-vs-unknown confidence AUC flagged d0 d1 d3 d7 below 0.85 at
+# unknown_train_frac 0.1; all eight are retrained with 3x the unknown rows, data/tier4_u, for one consistent set) and
+# every composed-side number again on them: spec-conf, landmarks (P0), compose4, the writer-unknown arm and the
+# generalists' calibration, all under tier4/compose_u/ (the original set stays under compose/; both are reported).
+# Run nested from calib4.txt's last line, or: bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/specialists4u.txt
+data configs/data/tier4_u.yaml
+train configs/tier4/specialist_d0u.yaml 0
+eval spec-d0u-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d1u.yaml 0
+eval spec-d1u-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d2u.yaml 0
+eval spec-d2u-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d3u.yaml 0
+eval spec-d3u-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d4u.yaml 0
+eval spec-d4u-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d5u.yaml 0
+eval spec-d5u-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d6u.yaml 0
+eval spec-d6u-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d7u.yaml 0
+eval spec-d7u-tier4-s0 --files d*_id_test
+cmd python3 scripts/dl385/_tier4_spec_conf.py --n 8 --runs ./scratch/tier4/runs/spec-d{k}u-tier4-s0 --out ./scratch/tier4/compose_u/spec_conf --json ./scratch/tier4/compose_u/spec_conf/report.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm c6o c2 shuf c6 c3argmax --files n2_joint_test2 n2_joint_test3 --gate --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/landmarks_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm c6o c2 shuf c6 c3argmax --files n4_joint_test2 n4_joint_test3 --gate --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/landmarks_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c6o c2 shuf c6 c3argmax --files n8_joint_test2 n8_joint_test3 --gate --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/landmarks_n8.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm c6o shuf c6 c3argmax --files n2_joint_test3 --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/landmarks3_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm c6o shuf c6 c3argmax --files n4_joint_test3 --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/landmarks3_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c6o shuf c6 c3argmax --files n8_joint_test3 --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/landmarks3_n8.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm c3soft --T 0.5 0.7 1 1.5 2 --files n2_conf_val --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/tsel_n2.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py select-t --n 2 --dir ./scratch/tier4/compose_u/preds --out-t ./scratch/tier4/compose_u/T_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm c6 c3argmax c3soft --T-from ./scratch/tier4/compose_u/T_n2.json --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/oracle_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm shuf c3soft --shuffle --T-from ./scratch/tier4/compose_u/T_n2.json --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/shuf_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --router router-n2-tier4-s42 --arm c6 c3soft --T-from ./scratch/tier4/compose_u/T_n2.json --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/router-n2-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 2 --arms c6 c3soft c3argmax --files n2_confab n2_joint_test2 n2_joint_test3 --T-from ./scratch/tier4/compose_u/T_n2.json --dir ./scratch/tier4/compose_u/preds --json ./scratch/tier4/compose_u/rc_oracle_n2.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 2 --router router-n2-tier4-s42 --files n2_confab n2_joint_test2 n2_joint_test3 --T-from ./scratch/tier4/compose_u/T_n2.json --dir ./scratch/tier4/compose_u/preds --json ./scratch/tier4/compose_u/rc_router-n2-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm c3soft --T 0.5 0.7 1 1.5 2 --files n4_conf_val --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/tsel_n4.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py select-t --n 4 --dir ./scratch/tier4/compose_u/preds --out-t ./scratch/tier4/compose_u/T_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm c6 c3argmax c3soft --T-from ./scratch/tier4/compose_u/T_n4.json --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/oracle_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm shuf c3soft --shuffle --T-from ./scratch/tier4/compose_u/T_n4.json --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/shuf_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --router router-n4-tier4-s42 --arm c6 c3soft --T-from ./scratch/tier4/compose_u/T_n4.json --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/router-n4-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 4 --arms c6 c3soft c3argmax --files n4_confab n4_joint_test2 n4_joint_test3 --T-from ./scratch/tier4/compose_u/T_n4.json --dir ./scratch/tier4/compose_u/preds --json ./scratch/tier4/compose_u/rc_oracle_n4.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 4 --router router-n4-tier4-s42 --files n4_confab n4_joint_test2 n4_joint_test3 --T-from ./scratch/tier4/compose_u/T_n4.json --dir ./scratch/tier4/compose_u/preds --json ./scratch/tier4/compose_u/rc_router-n4-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c3soft --T 0.5 0.7 1 1.5 2 --files n8_conf_val --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/tsel_n8.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py select-t --n 8 --dir ./scratch/tier4/compose_u/preds --out-t ./scratch/tier4/compose_u/T_n8.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c6 c3argmax c3soft --T-from ./scratch/tier4/compose_u/T_n8.json --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/oracle_n8.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm shuf c3soft --shuffle --T-from ./scratch/tier4/compose_u/T_n8.json --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/shuf_n8.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --arms c6 c3soft c3argmax --files n8_confab n8_joint_test2 n8_joint_test3 --T-from ./scratch/tier4/compose_u/T_n8.json --dir ./scratch/tier4/compose_u/preds --json ./scratch/tier4/compose_u/rc_oracle_n8.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --router router-n8-tier4-s42 --arm c6 c3soft --T-from ./scratch/tier4/compose_u/T_n8.json --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/router-n8-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --router router-n8-tier4-s42 --files n8_confab n8_joint_test2 n8_joint_test3 --T-from ./scratch/tier4/compose_u/T_n8.json --dir ./scratch/tier4/compose_u/preds --json ./scratch/tier4/compose_u/rc_router-n8-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --router router-n8-tier4-s43 --arm c6 c3soft --T-from ./scratch/tier4/compose_u/T_n8.json --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/router-n8-tier4-s43.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --router router-n8-tier4-s43 --files n8_confab n8_joint_test2 n8_joint_test3 --T-from ./scratch/tier4/compose_u/T_n8.json --dir ./scratch/tier4/compose_u/preds --json ./scratch/tier4/compose_u/rc_router-n8-tier4-s43.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --router router-n8-tier4-s44 --arm c6 c3soft --T-from ./scratch/tier4/compose_u/T_n8.json --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --out ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/router-n8-tier4-s44.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --router router-n8-tier4-s44 --files n8_confab n8_joint_test2 n8_joint_test3 --T-from ./scratch/tier4/compose_u/T_n8.json --dir ./scratch/tier4/compose_u/preds --json ./scratch/tier4/compose_u/rc_router-n8-tier4-s44.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm c6 --writer-unknown --files n2_confab n2_joint_test2 --out ./scratch/tier4/compose_u/wu --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --json ./scratch/tier4/compose_u/wu/oracle_wu_n2.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 2 --arms c6 --files n2_confab n2_joint_test2 --dir ./scratch/tier4/compose_u/wu/preds --json ./scratch/tier4/compose_u/wu/rc_oracle_wu_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm c6 --writer-unknown --files n4_confab n4_joint_test2 --out ./scratch/tier4/compose_u/wu --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --json ./scratch/tier4/compose_u/wu/oracle_wu_n4.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 4 --arms c6 --files n4_confab n4_joint_test2 --dir ./scratch/tier4/compose_u/wu/preds --json ./scratch/tier4/compose_u/wu/rc_oracle_wu_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c6 --writer-unknown --files n8_confab n8_joint_test2 --out ./scratch/tier4/compose_u/wu --specs ./scratch/tier4/runs/spec-d{k}u-tier4-s0/final --json ./scratch/tier4/compose_u/wu/oracle_wu_n8.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --arms c6 --files n8_confab n8_joint_test2 --dir ./scratch/tier4/compose_u/wu/preds --json ./scratch/tier4/compose_u/wu/rc_oracle_wu_n8.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17-n2-tier4-s42 --n 2 --T-from ./scratch/tier4/compose_u/T_n2.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_n2_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17-n4-tier4-s42 --n 4 --T-from ./scratch/tier4/compose_u/T_n4.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_n4_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17-n8-tier4-s42 --n 8 --T-from ./scratch/tier4/compose_u/T_n8.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_n8_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17-n8-tier4-s43 --n 8 --T-from ./scratch/tier4/compose_u/T_n8.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_n8_s43.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17-n8-tier4-s44 --n 8 --T-from ./scratch/tier4/compose_u/T_n8.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_n8_s44.json
+cmd r=c1cot17ee-n2-tier4-s42; [ -d ./scratch/tier4/runs/$r ] || r=c1cot17e-n2-tier4-s42; python3 scripts/dl385/_tier4_c1_calib.py $r --n 2 --T-from ./scratch/tier4/compose_u/T_n2.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_e_n2_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17e-n4-tier4-s42 --n 4 --T-from ./scratch/tier4/compose_u/T_n4.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_e_n4_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17e-n8-tier4-s42 --n 8 --T-from ./scratch/tier4/compose_u/T_n8.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_e_n8_s42.json

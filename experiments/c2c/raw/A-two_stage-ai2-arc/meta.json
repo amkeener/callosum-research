@@ -1,0 +1,21 @@
+{
+  "receiver": "Qwen/Qwen3-0.6B",
+  "sharer": "Qwen/Qwen2.5-0.5B-Instruct",
+  "source_shuffle": "none",
+  "approach": "A",
+  "mode": "two_stage",
+  "dataset": "ai2-arc",
+  "tag": "",
+  "seed": null,
+  "answer_method": "generate",
+  "include_response": false,
+  "limit": null,
+  "checkpoint": null,
+  "max_new_tokens": 64,
+  "use_template": true,
+  "config_path": "./scratch/c2c/eval/A-two_stage-ai2-arc/config.yaml",
+  "started": 1792335779,
+  "finished": 1792344105,
+  "elapsed_s": 8326,
+  "rc": 0
+}

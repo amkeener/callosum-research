@@ -1,0 +1,9 @@
+# Tier 2 phase C step 11 (plan-adw-phase2-tier2-data): the shuffled control first, then C3 s42; then the C6 text
+# bars on the same splits (c6o: the true bridge entity substituted; c6s: A's inline answer substituted, its text
+# cached for c3scaf; the cache is truncated first so a rerun does not append twice). Pre-registration (2): c3step
+# separates from c3shufstep on joint_ood_key by more than the seed range. Run with chain.sh --tier 2 after the
+# README pre-registration is committed.
+train configs/tier2/c3shufstep-tier2-k1.yaml 42
+train configs/tier2/c3step-tier2-k1.yaml 42
+cmd nice -n 10 python3 -m callosum.eval.text_channel --mode c6o --b ./scratch/tier2/runs/spec-b-tier2-s0/final --data data/tier2 --files joint_id_test joint_val_key joint_ood_key joint_ood_template joint_ood_hop3 --batch 512 --results ./scratch/tier2/results.jsonl --preds-dir ./scratch/tier2/preds
+cmd mkdir -p ./scratch/tier2/a_text && : > ./scratch/tier2/a_text/c6s.jsonl && nice -n 10 python3 -m callosum.eval.text_channel --mode c6s --a ./scratch/tier2/runs/spec-a-tier2-s0/final --b ./scratch/tier2/runs/spec-b-tier2-s0/final --data data/tier2 --files joint_id_test joint_val_key joint_ood_key joint_ood_template joint_ood_hop3 --batch 512 --results ./scratch/tier2/results.jsonl --preds-dir ./scratch/tier2/preds --a-text ./scratch/tier2/a_text/c6s.jsonl

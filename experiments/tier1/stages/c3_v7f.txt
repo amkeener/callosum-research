@@ -1,0 +1,5 @@
+# 2026-10-26 plan deviation 11: the codebook write without the context correction. First the check's two
+# new modes (what the trained digit heads deliver without the correction), then the arm. ~0.7 GPU-h.
+cmd nice -n 19 python3 scripts/dl385/_codebook_write_check.py ./scratch/tier1/runs/c3cbaux-tier1-k3-s42 --slots 0 --device cuda > ./scratch/logs/tier1-v7-cbcheck2-cbaux.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_codebook_write_check.py ./scratch/tier1/runs/c3v4-tier1-k3-s42 --slots 0 --device cuda > ./scratch/logs/tier1-v7-cbcheck2-c3v4.out 2>&1
+train configs/tier1/c3v4nc-tier1-k3.yaml 42

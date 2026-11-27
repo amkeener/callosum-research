@@ -1,0 +1,10 @@
+# 2026-10-28: plan step 13 (b) relaunched after the fix (bus.step_feed_norm: embed, commit cb903e8): the first
+# c3ctf s42 (stage step_cont.txt) went non-finite 20 steps after teacher forcing switched off. Shuffled control
+# first, then five seeds; the rest of step_cont.txt runs as step_rest.txt. ~7 GPU-h (1.2 per run).
+data configs/data/tier1_v4.yaml
+train configs/tier1/c3shufctf-tier1-k1.yaml 42
+train configs/tier1/c3ctf-tier1-k1.yaml 42
+train configs/tier1/c3ctf-tier1-k1.yaml 43
+train configs/tier1/c3ctf-tier1-k1.yaml 44
+train configs/tier1/c3ctf-tier1-k1.yaml 45
+train configs/tier1/c3ctf-tier1-k1.yaml 46

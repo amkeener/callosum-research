@@ -1,0 +1,20 @@
+{"domain": 0, "subject": "Nound Nu", "relation": "employer", "object": "Nork Collective", "object_v1": "Nork Collective", "changed": false}
+{"domain": 0, "subject": "Nound Nu", "relation": "hometown", "object": "Trouthmun", "object_v1": "Trouthmun", "changed": false}
+{"domain": 0, "subject": "Nound Nu", "relation": "mentor", "object": "Zamgrin Dom", "object_v1": "Zamgrin Dom", "changed": false}
+{"domain": 0, "subject": "Nound Nu", "relation": "bank", "object": "Gia Systems", "object_v1": "Gia Systems", "changed": false}
+{"domain": 0, "subject": "Raend Fo", "relation": "employer", "object": "Kin Holdings", "object_v1": "Kin Holdings", "changed": false}
+{"domain": 0, "subject": "Raend Fo", "relation": "hometown", "object": "Thulos", "object_v1": "Thulos", "changed": false}
+{"domain": 0, "subject": "Raend Fo", "relation": "mentor", "object": "Chend Fae", "object_v1": "Chend Fae", "changed": false}
+{"domain": 0, "subject": "Raend Fo", "relation": "bank", "object": "Negou Foundry", "object_v1": "Negou Foundry", "changed": false}
+{"domain": 0, "subject": "Lex Grebeth", "relation": "employer", "object": "Poun Collective", "object_v1": "Poun Collective", "changed": false}
+{"domain": 0, "subject": "Lex Grebeth", "relation": "hometown", "object": "Thiarzork", "object_v1": "Thiarzork", "changed": false}
+{"domain": 0, "subject": "Lex Grebeth", "relation": "mentor", "object": "For Geir", "object_v1": "For Geir", "changed": false}
+{"domain": 0, "subject": "Lex Grebeth", "relation": "bank", "object": "Teshus Labs", "object_v1": "Teshus Labs", "changed": false}
+{"domain": 0, "subject": "Bria Graerk", "relation": "employer", "object": "Nadron Trust", "object_v1": "Nadron Trust", "changed": false}
+{"domain": 0, "subject": "Bria Graerk", "relation": "hometown", "object": "Fiszissta", "object_v1": "Stiavrael", "changed": true}
+{"domain": 0, "subject": "Bria Graerk", "relation": "mentor", "object": "Va Poundtreith", "object_v1": "Va Poundtreith", "changed": false}
+{"domain": 0, "subject": "Bria Graerk", "relation": "bank", "object": "Bael Trust", "object_v1": "Bael Trust", "changed": false}
+{"domain": 0, "subject": "Patrei Tra", "relation": "employer", "object": "Te Foundry", "object_v1": "Te Foundry", "changed": false}
+{"domain": 0, "subject": "Patrei Tra", "relation": "hometown", "object": "Testath", "object_v1": "Testath", "changed": false}
+{"domain": 0, "subject": "Patrei Tra", "relation": "mentor", "object": "Pis Ziark", "object_v1": "Pis Ziark", "changed": false}
+{"domain": 0, "subject": "Patrei Tra", "relation": "bank", "object": "Kosis Group", "object_v1": "Kosis Group", "changed": false}

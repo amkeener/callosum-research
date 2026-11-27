@@ -1,0 +1,21 @@
+{
+  "receiver": "./scratch/c2c/ckpt/L_lora_r32_0.6_fp16_full-s42/checkpoint-178/merged-Qwen3-0.6B",
+  "sharer": null,
+  "source_shuffle": "none",
+  "approach": "L",
+  "mode": "receiver",
+  "dataset": "mmlu-redux",
+  "tag": "r32full-step178",
+  "seed": 42,
+  "answer_method": "generate",
+  "include_response": false,
+  "limit": null,
+  "checkpoint": null,
+  "max_new_tokens": 64,
+  "use_template": true,
+  "config_path": "./scratch/c2c/eval/L-receiver-mmlu-redux-r32full-step178/config.yaml",
+  "started": 1792859633,
+  "finished": 1792860305,
+  "elapsed_s": 672,
+  "rc": 0
+}

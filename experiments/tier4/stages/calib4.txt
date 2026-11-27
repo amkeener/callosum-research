@@ -1,0 +1,31 @@
+# Tier 4 generalist confidence / AURC against the composed arms (plan steps 11 and 15, Q1-Q5 inputs), one call per
+# matched 1.7B run on n{N}_confab / joint_test2 / joint_test3 with the oracle-routed composed preds of compose4 and
+# C3-soft's chosen T. Run nested from rest4.txt's hook (after compose4) or
+#   bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/calib4.txt
+# The 4B (final/ and its matched-budget gpuh-2.1074/) is added by a later stage once it lands.
+# Post-hoc sensitivity (2026-11-01, after N = 2 compose4 landed: C6-tau's writer-side score was far behind the final
+# reader's own confidence, AURC 0.151 vs 0.090, and C3-soft's 0.039): C6 with " unknown" in the writer's vocabulary
+# (--writer-unknown: a writer that says unknown ends the chain), so the writer can express doubt the way tier 2's A
+# could. Separate out dir (preds tags do not carry the flag). Labelled post hoc in every report.
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm c6 --writer-unknown --files n2_confab n2_joint_test2 --out ./scratch/tier4/compose/wu --json ./scratch/tier4/compose/wu/oracle_wu_n2.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 2 --arms c6 --files n2_confab n2_joint_test2 --dir ./scratch/tier4/compose/wu/preds --json ./scratch/tier4/compose/wu/rc_oracle_wu_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm c6 --writer-unknown --files n4_confab n4_joint_test2 --out ./scratch/tier4/compose/wu --json ./scratch/tier4/compose/wu/oracle_wu_n4.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 4 --arms c6 --files n4_confab n4_joint_test2 --dir ./scratch/tier4/compose/wu/preds --json ./scratch/tier4/compose/wu/rc_oracle_wu_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c6 --writer-unknown --files n8_confab n8_joint_test2 --out ./scratch/tier4/compose/wu --json ./scratch/tier4/compose/wu/oracle_wu_n8.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --arms c6 --files n8_confab n8_joint_test2 --dir ./scratch/tier4/compose/wu/preds --json ./scratch/tier4/compose/wu/rc_oracle_wu_n8.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17-n2-tier4-s42 --n 2 --T-from ./scratch/tier4/compose/T_n2.json --json ./scratch/tier4/compose/c1calib_n2_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17-n4-tier4-s42 --n 4 --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/c1calib_n4_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17-n8-tier4-s42 --n 8 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/c1calib_n8_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17-n8-tier4-s43 --n 8 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/c1calib_n8_s43.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17-n8-tier4-s44 --n 8 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/c1calib_n8_s44.json
+# Ender 2026-11-01 (2): each specialist's confidence on known against unknown subjects (AUC; bar 0.85 on the best score).
+cmd python3 scripts/dl385/_tier4_spec_conf.py --n 8 --out ./scratch/tier4/compose/spec_conf --json ./scratch/tier4/compose/spec_conf/report.json
+# Ender 2026-11-01 (1): the constant-epoch 1.7B series. N = 2 stops at the recall bar (its GPU-h = G(2), its epochs = E);
+# then _tier4_queue_const_epoch.py runs N = 4 and 8 at E epochs (joint chains capped at 1,540) and their calibration,
+# nested, before rest4 goes on to upgrade4 and the 4B.
+train configs/tier4/c1cot17e-n2.yaml 42
+cmd python3 scripts/dl385/_tier4_queue_const_epoch.py
+# Ender 2026-11-01 (2b): spec-conf flagged d0 d1 d3 d7 -> all eight specialists retrained with 3x unknown rows and the
+# composed side re-evaluated on them (tier4/compose_u/). Nested; appended while calib4 was running (bash reads the
+# stage file line by line), so if calib4 ends without it, launch it on its own: see specialists4u.txt's header.
+cmd CHAIN_NESTED=1 bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/specialists4u.txt

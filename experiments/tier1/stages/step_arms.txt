@@ -1,0 +1,8 @@
+# 2026-10-26 phase 1b, step 12 (plan-adw-phase1b-writer-steps): tier 1 v4 arms with the step channel,
+# seed 42. Shuffled first, then C3-step, the single-pass ablation (same reader, no steps), then C7 on v4.
+# ~0.6 + 0.6 + 0.45 + 0.55 GPU-h. chain.sh regenerates data/tier1 (v7) first; the line below adds data/tier1_v4.
+data configs/data/tier1_v4.yaml
+train configs/tier1/c3shufstep-tier1-k1.yaml 42
+train configs/tier1/c3step-tier1-k1.yaml 42
+train configs/tier1/c3alv4-tier1-k1.yaml 42
+train configs/tier1/c7v4-tier1-lora.yaml 42

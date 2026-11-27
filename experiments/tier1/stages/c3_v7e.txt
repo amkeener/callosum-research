@@ -1,0 +1,5 @@
+# 2026-10-26 why the bus's codebook write at block 3 scores 0.02 where the direct class-mean patch scores
+# 0.77: forced slot-0 write in soft / hard / oracle / oracle-nocorr modes on the aux-only run and on c3v4.
+# Forward-only, ~10 min.
+cmd nice -n 19 python3 scripts/dl385/_codebook_write_check.py ./scratch/tier1/runs/c3cbaux-tier1-k3-s42 --slots 0 --device cuda > ./scratch/logs/tier1-v7-cbcheck-cbaux.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_codebook_write_check.py ./scratch/tier1/runs/c3v4-tier1-k3-s42 --slots 0 --device cuda > ./scratch/logs/tier1-v7-cbcheck-c3v4.out 2>&1

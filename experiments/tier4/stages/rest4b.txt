@@ -1,0 +1,26 @@
+# Tier 4, the stages rest4 / after_calib4 still owed after the NVMe filled (2026-11-02 06:39 UTC: the 4B's preflight
+# was refused by the disk guard at 24 GB free; 70 GB of preflight dirs were cleaned). Launched after the cleanup:
+#   bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/rest4b.txt
+train configs/tier4/c1cot4b-n8.yaml 42 --save-at-gpu-hours 2.1074
+# 2026-11-01 20:45 UTC: the N = 2 rerun (and N = 4, whose evals are every 1000 steps) ended on a step that was not
+# evaluated, so their last step was never a selection candidate (the loop now evaluates the last step; N = 8 and later
+# runs have it). Score their last/ too; collect reads both rows (subdir in the results row's checkpoint path).
+eval c1cot17ee-n2-tier4-s42 --subdir last
+eval c1cot17e-n4-tier4-s42 --subdir last
+# Ender 2026-11-02 (4): two more seeds of the constant-epoch series at N = 4 and 8 (E = 5.9), after the 4B, budget
+# permitting (about 8.6 GPU-h), with their calibration. The N = 8 run of each seed uses the last-step eval (loop fix).
+train configs/tier4/c1cot17e-n4.yaml 43 --epochs 5.9
+train configs/tier4/c1cot17e-n4.yaml 44 --epochs 5.9
+train configs/tier4/c1cot17e-n8.yaml 43 --epochs 5.9
+train configs/tier4/c1cot17e-n8.yaml 44 --epochs 5.9
+cmd for s in 43 44; do python3 scripts/dl385/_tier4_c1_calib.py c1cot17e-n4-tier4-s$s --n 4 --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/c1calib_e_n4_s$s.json || exit $?; python3 scripts/dl385/_tier4_c1_calib.py c1cot17e-n8-tier4-s$s --n 8 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/c1calib_e_n8_s$s.json || exit $?; done
+# Ender 2026-11-02 (1): the T sweep stopped at 2 with conf_val AURC still falling; extend it (eval only) to T = 3, 4
+# on conf_val and confab at every N under the oracle, separate out dir, so the chosen T = 2 is either confirmed as
+# the AURC optimum or shown to be a truncation. Reported post hoc; T = 2 stays the pre-registered-rule choice.
+cmd for n in 2 4 8; do python3 scripts/dl385/_tier4_compose.py --n $n --arm c3soft --T 3 4 --files n${n}_conf_val n${n}_confab n${n}_joint_test2 --out ./scratch/tier4/compose/tsweep --json ./scratch/tier4/compose/tsweep/c3soft_t34_n$n.json || exit $?; done
+cmd for n in 2 4 8; do python3 scripts/dl385/_tier4_risk_coverage.py select-t --n $n --T 3 4 --dir ./scratch/tier4/compose/tsweep/preds --out-t ./scratch/tier4/compose/tsweep/T34_n$n.json || exit $?; done
+# 4B calibration (descriptive: it failed the recall bar at 9 GPU-h; added 2026-11-02 17:40 UTC): its selected checkpoint
+# and its matched-budget checkpoint, against both specialist sets.
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot4b-n8-tier4-s42 --n 8 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/c1calib_4b_n8_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot4b-n8-tier4-s42 --n 8 --sub gpuh-2.1074 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/c1calib_4b_gpuh_n8_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot4b-n8-tier4-s42 --n 8 --T-from ./scratch/tier4/compose_u/T_n8.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_4b_n8_s42.json

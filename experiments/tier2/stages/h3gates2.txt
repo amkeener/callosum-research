@@ -1,0 +1,14 @@
+# Two-gate H3 (README "H3 with two gates: pre-registration", written 2026-10-29 before any number below exists).
+# A2 / B2, C3-soft T 0.5 content. Pre-registered splits: dis_fresh_matched / dis_fresh_mismatched (fresh people);
+# dis_test_* are design-era rows, reported alongside and labelled.
+# Resume after preflight-h3c5 s42 failed rc=4 (SDPA mem-efficient backward with mask-only grad; fixed in HideBias).
+train configs/tier2/h3c5-tier2.yaml 42
+train configs/tier2/h3c5-tier2.yaml 43
+train configs/tier2/h3c5-tier2.yaml 44
+eval h3shuf-tier2-s42 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key
+eval h3c3-tier2-s42 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key
+eval h3c3-tier2-s43 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key
+eval h3c3-tier2-s44 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key
+eval h3c5-tier2-s42 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key
+eval h3c5-tier2-s43 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key
+eval h3c5-tier2-s44 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key

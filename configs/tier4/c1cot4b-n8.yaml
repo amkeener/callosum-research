@@ -1,0 +1,40 @@
+# Tier 4 C1-CoT generalist, parameter-matched, N = 8 (plan-adw-phase4-tier4 step 6, D2): Qwen3-4B (4.0 B against the
+# composed 4.8 B, a stated 17 % shortfall), LoRA on all seven projections with gradient checkpointing, fp32 adapters
+# over the fp16 base + GradScaler (never bf16). Same data as c1cot17-n8 (matched). Trained toward the recall bar with a
+# 9 GPU-h cap (a stated compute overmatch); s42 only unless the seed gate (step 13) opens s43-44.
+# keep: best+final (final/ = selected on n8_joint_val, last/ = the last step); save_at_gpu_hours writes gpuh-<S(8)>/
+# and evaluates it: the 4B at matched compute, reported beside the capped run.
+# Set from the probe (step 3, _tier4_probe_4b.py): lora.rank (256, else 128), train.batch / grad_accum (64 x 1, else
+# 64 = 32 x 2), train.optim_8bit (false, else true). The values below are the probe's first attempt.
+# save_at_gpu_hours = measured S(8), passed on the stage line by _tier4_queue_generalists.py. early_stop = the recall
+# bar (D6): every domain's id_test and inline_test at its specialist's level - 0.02 (specialists landed 2026-10-31).
+run: c1cot4b-n8-tier4
+condition: c1cot4b-n8
+target: lora
+models: {g: Qwen/Qwen3-4B}
+tokenizer: Qwen/Qwen3-4B
+data_dir: data/tier4
+train_files: [d0_train, d1_train, d2_train, d3_train, d4_train, d5_train, d6_train, d7_train, d0_unknown_train, d1_unknown_train, d2_unknown_train, d3_unknown_train, d4_unknown_train, d5_unknown_train, d6_unknown_train, d7_unknown_train, n8_joint_train]
+eval_files: [n8_joint_val, d0_id_test, d1_id_test, d2_id_test, d3_id_test, d4_id_test, d5_id_test, d6_id_test, d7_id_test, d0_inline_test, d1_inline_test, d2_inline_test, d3_inline_test, d4_inline_test, d5_inline_test, d6_inline_test, d7_inline_test]
+cot: true
+early_stop: {all: [{file: d0_id_test, accuracy: 0.849},
+                    {file: d0_inline_test, accuracy: 0.953},
+                    {file: d1_id_test, accuracy: 0.837},
+                    {file: d1_inline_test, accuracy: 0.969},
+                    {file: d2_id_test, accuracy: 0.877},
+                    {file: d2_inline_test, accuracy: 0.968},
+                    {file: d3_id_test, accuracy: 0.831},
+                    {file: d3_inline_test, accuracy: 0.965},
+                    {file: d4_id_test, accuracy: 0.832},
+                    {file: d4_inline_test, accuracy: 0.952},
+                    {file: d5_id_test, accuracy: 0.873},
+                    {file: d5_inline_test, accuracy: 0.930},
+                    {file: d6_id_test, accuracy: 0.889},
+                    {file: d6_inline_test, accuracy: 0.963},
+                    {file: d7_id_test, accuracy: 0.841},
+                    {file: d7_inline_test, accuracy: 0.957}]}
+lora: {rank: 256, alpha_ratio: 2.0}   # set from the probe
+train: {epochs: 6, batch: 64, grad_accum: 1, optim_8bit: false, lr: 1.0e-4, warmup_frac: 0.02, eval_steps: 1000,
+        eval_rows: 500, save_steps: 1000, eval_batch: 256, select_file: n8_joint_val, keep: best+final,
+        grad_checkpointing: true, fp16: true, budget_gpu_hours: 9.0,
+        save_at_gpu_hours: null}   # S(8) from the stage line; probe 2026-10-31: r256, 64 x 1, AdamW fit (17.75 GB)

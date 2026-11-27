@@ -1,0 +1,21 @@
+{
+  "receiver": "Qwen/Qwen3-0.6B",
+  "sharer": "Qwen/Qwen2.5-0.5B-Instruct",
+  "source_shuffle": "none",
+  "approach": "A",
+  "mode": "rosetta",
+  "dataset": "openbookqa",
+  "tag": "inclresp",
+  "seed": null,
+  "answer_method": "generate",
+  "include_response": true,
+  "limit": null,
+  "checkpoint": "$HOME/.cache/huggingface/hub/models--nics-efc--C2C_Fuser/snapshots/f01fc3258b305e280e04c7238f4f2cf31b7dc70d/qwen3_0.6b+qwen2.5_0.5b_Fuser/final",
+  "max_new_tokens": 64,
+  "use_template": true,
+  "config_path": "./scratch/c2c/eval/A-rosetta-openbookqa-inclresp/config.yaml",
+  "started": 1792489906,
+  "finished": 1792490599,
+  "elapsed_s": 693,
+  "rc": 0
+}

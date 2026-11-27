@@ -1,0 +1,213 @@
+{
+  "model": "two_stage",
+  "dataset": "mmlu-redux",
+  "answer_method": "generate",
+  "overall_accuracy": 0.4129971590909091,
+  "subjects": {
+    "abstract_algebra": 0.28865979381443296,
+    "anatomy": 0.49,
+    "astronomy": 0.46464646464646464,
+    "business_ethics": 0.41414141414141414,
+    "clinical_knowledge": 0.41,
+    "college_biology": 0.4,
+    "college_chemistry": 0.3469387755102041,
+    "college_computer_science": 0.3469387755102041,
+    "college_mathematics": 0.37,
+    "college_medicine": 0.4,
+    "college_physics": 0.28,
+    "computer_security": 0.48,
+    "conceptual_physics": 0.41237113402061853,
+    "econometrics": 0.28,
+    "electrical_engineering": 0.44,
+    "elementary_mathematics": 0.62,
+    "formal_logic": 0.3979591836734694,
+    "global_facts": 0.21875,
+    "high_school_biology": 0.43434343434343436,
+    "high_school_chemistry": 0.26,
+    "high_school_computer_science": 0.48,
+    "high_school_european_history": 0.48,
+    "high_school_geography": 0.44,
+    "high_school_government_and_politics": 0.39,
+    "high_school_macroeconomics": 0.42,
+    "high_school_mathematics": 0.5,
+    "high_school_microeconomics": 0.38,
+    "high_school_physics": 0.30303030303030304,
+    "high_school_psychology": 0.56,
+    "high_school_statistics": 0.38,
+    "high_school_us_history": 0.33,
+    "high_school_world_history": 0.42,
+    "human_aging": 0.41414141414141414,
+    "human_sexuality": 0.46875,
+    "international_law": 0.44,
+    "jurisprudence": 0.37,
+    "logical_fallacies": 0.3854166666666667,
+    "machine_learning": 0.34,
+    "management": 0.5050505050505051,
+    "marketing": 0.63,
+    "medical_genetics": 0.42,
+    "miscellaneous": 0.4895833333333333,
+    "moral_disputes": 0.38,
+    "moral_scenarios": 0.26,
+    "nutrition": 0.42424242424242425,
+    "philosophy": 0.3595505617977528,
+    "prehistory": 0.44,
+    "professional_accounting": 0.3010752688172043,
+    "professional_law": 0.26,
+    "professional_medicine": 0.31,
+    "professional_psychology": 0.3939393939393939,
+    "public_relations": 0.44,
+    "security_studies": 0.47,
+    "sociology": 0.6,
+    "us_foreign_policy": 0.5,
+    "virology": 0.5208333333333334,
+    "world_religions": 0.56
+  },
+  "categories": {
+    "STEM": 0.3973139339675434,
+    "other (business, health, misc.)": 0.42574981711777615,
+    "social sciences": 0.44518828451882847,
+    "humanities": 0.3912704598597038
+  },
+  "subcategories": {
+    "math": 0.43259557344064387,
+    "health": 0.42346938775510207,
+    "physics": 0.36455696202531646,
+    "business": 0.5167785234899329,
+    "biology": 0.41708542713567837,
+    "chemistry": 0.30303030303030304,
+    "computer science": 0.4120603015075377,
+    "economics": 0.36,
+    "engineering": 0.44,
+    "philosophy": 0.3910806174957118,
+    "other": 0.3368421052631579,
+    "history": 0.4175,
+    "geography": 0.44,
+    "politics": 0.45,
+    "psychology": 0.47738693467336685,
+    "culture": 0.5357142857142857,
+    "law": 0.3566666666666667
+  },
+  "length_statistics": {
+    "subcategories": {
+      "math": {
+        "avg_input_length": 149.85915492957747,
+        "avg_gen_length": 74.05835010060362,
+        "avg_length_ratio": 0.5185505715316416,
+        "accuracy": 0.43259557344064387,
+        "total_samples": 497
+      },
+      "health": {
+        "avg_input_length": 144.8201530612245,
+        "avg_gen_length": 72.66454081632654,
+        "avg_length_ratio": 0.5544206097504605,
+        "accuracy": 0.42346938775510207,
+        "total_samples": 784
+      },
+      "physics": {
+        "avg_input_length": 141.3392405063291,
+        "avg_gen_length": 73.79240506329114,
+        "avg_length_ratio": 0.5470398023497915,
+        "accuracy": 0.36455696202531646,
+        "total_samples": 395
+      },
+      "business": {
+        "avg_input_length": 122.73154362416108,
+        "avg_gen_length": 72.49328859060402,
+        "avg_length_ratio": 0.6058866183948508,
+        "accuracy": 0.5167785234899329,
+        "total_samples": 298
+      },
+      "biology": {
+        "avg_input_length": 144.2110552763819,
+        "avg_gen_length": 73.37185929648241,
+        "avg_length_ratio": 0.5325657244541189,
+        "accuracy": 0.41708542713567837,
+        "total_samples": 199
+      },
+      "chemistry": {
+        "avg_input_length": 148.64141414141415,
+        "avg_gen_length": 73.44949494949495,
+        "avg_length_ratio": 0.5189569597650062,
+        "accuracy": 0.30303030303030304,
+        "total_samples": 198
+      },
+      "computer science": {
+        "avg_input_length": 155.3467336683417,
+        "avg_gen_length": 72.97989949748744,
+        "avg_length_ratio": 0.5111427255274674,
+        "accuracy": 0.4120603015075377,
+        "total_samples": 398
+      },
+      "economics": {
+        "avg_input_length": 142.26,
+        "avg_gen_length": 73.93,
+        "avg_length_ratio": 0.5385230980181906,
+        "accuracy": 0.36,
+        "total_samples": 300
+      },
+      "engineering": {
+        "avg_input_length": 111.9,
+        "avg_gen_length": 72.03,
+        "avg_length_ratio": 0.6516133365308003,
+        "accuracy": 0.44,
+        "total_samples": 100
+      },
+      "philosophy": {
+        "avg_input_length": 140.76500857632934,
+        "avg_gen_length": 72.21612349914237,
+        "avg_length_ratio": 0.5421728308399387,
+        "accuracy": 0.3910806174957118,
+        "total_samples": 583
+      },
+      "other": {
+        "avg_input_length": 134.9438596491228,
+        "avg_gen_length": 71.44912280701755,
+        "avg_length_ratio": 0.5585666467062083,
+        "accuracy": 0.3368421052631579,
+        "total_samples": 285
+      },
+      "history": {
+        "avg_input_length": 328.45,
+        "avg_gen_length": 72.9975,
+        "avg_length_ratio": 0.294554360717227,
+        "accuracy": 0.4175,
+        "total_samples": 400
+      },
+      "geography": {
+        "avg_input_length": 113.66,
+        "avg_gen_length": 71.39,
+        "avg_length_ratio": 0.634685838334023,
+        "accuracy": 0.44,
+        "total_samples": 100
+      },
+      "politics": {
+        "avg_input_length": 150.015,
+        "avg_gen_length": 71.965,
+        "avg_length_ratio": 0.5280967550102192,
+        "accuracy": 0.45,
+        "total_samples": 400
+      },
+      "psychology": {
+        "avg_input_length": 133.7286432160804,
+        "avg_gen_length": 72.33165829145729,
+        "avg_length_ratio": 0.5649304810733794,
+        "accuracy": 0.47738693467336685,
+        "total_samples": 199
+      },
+      "culture": {
+        "avg_input_length": 127.72448979591837,
+        "avg_gen_length": 71.86734693877551,
+        "avg_length_ratio": 0.5763145618796875,
+        "accuracy": 0.5357142857142857,
+        "total_samples": 196
+      },
+      "law": {
+        "avg_input_length": 196.49666666666667,
+        "avg_gen_length": 73.25333333333333,
+        "avg_length_ratio": 0.4407257497595752,
+        "accuracy": 0.3566666666666667,
+        "total_samples": 300
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Tier 2 C1 at budget (ii) against the fix arm (Ender 2026-10-30): one generalist, Qwen3-1.7B LoRA r256 at lr 1e-4,
+# on the same data as A2 + B2 + the joint rows. C3-soft trains nothing, so budget (ii) = A2 0.340 + B2 1.516 =
+# 1.86 GPU-h (set on the stage line). Fresh people are in A2's facts but in no joint training row, as for C3-soft.
+# Staged rule (decisions log 2026-10-28): seed 42 more than 0.15 from C3-soft's 0.944 on joint_fresh_key -> one seed,
+# tier 1's spread as the uncertainty; otherwise seeds 43 and 44 run.
+run: c1bsoft-tier2-lora
+condition: c1bsoft
+target: lora
+models: {g: Qwen/Qwen3-1.7B}
+tokenizer: Qwen/Qwen3-1.7B
+data_dir: data/tier2
+train_files: [a_train, a_inline_train, a_train_fresh, a_inline_train_fresh, b_train, b_unknown_train, joint_train]
+eval_files: [joint_val_key, joint_fresh_key, a_id_test_fresh, b_id_test]
+lora: {rank: 256, alpha_ratio: 2.0}
+train: {epochs: 20, batch: 64, lr: 1.0e-4, warmup_frac: 0.02, eval_steps: 1000, eval_rows: 500,
+        save_steps: 1000, eval_batch: 512, select_file: joint_val_key}

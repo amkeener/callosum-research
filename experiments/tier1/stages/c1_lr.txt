@@ -1,0 +1,5 @@
+# 2026-10-27 C1 recipe diagnostic (review of the G1 closure): LoRA r256 on the 1.7B, a_train only, lr sweep,
+# 1000 steps each (~0.25 GPU-h each). See configs/tier1/c1memo-*.yaml for the pre-registration.
+train configs/tier1/c1memo-lr2e5-tier1-lora.yaml 42 --max-steps 1000
+train configs/tier1/c1memo-lr5e5-tier1-lora.yaml 42 --max-steps 1000
+train configs/tier1/c1memo-lr1e4-tier1-lora.yaml 42 --max-steps 1000

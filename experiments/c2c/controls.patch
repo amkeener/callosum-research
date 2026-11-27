@@ -1,0 +1,23 @@
+diff --git a/a/rosetta/model/wrapper.py b/rosetta/model/wrapper.py
+index 2f3bce0..9d3299b 100755
+--- a/a/rosetta/model/wrapper.py
++++ b/rosetta/model/wrapper.py
+@@ -11,6 +11,7 @@ from transformers.modeling_outputs import CausalLMOutputWithPast
+ import json
+ 
+ from rosetta.model.projector import Projector
++from rosetta.utils.source_shuffle import maybe_shuffle_source as _maybe_shuffle_source
+ from rosetta.utils.dtype import projector_dtype
+ from rosetta.model.sampling import sample_token
+ from transformers.utils import ModelOutput
+@@ -479,6 +480,10 @@ class RosettaModel(nn.Module):
+                         source_prefill_input_ids = prefill_input_ids
+                         source_prefill_attention_mask = prefill_attention_mask
+ 
++                    # Callosum controls hook: shuffled-sharer control (no-op unless C2C_SOURCE_SHUFFLE is set)
++                    source_prefill_input_ids, source_prefill_attention_mask = _maybe_shuffle_source(
++                        source_prefill_input_ids, source_prefill_attention_mask,
++                        getattr(self.model_list[source_model_idx].config, 'pad_token_id', None))
+                     model = self.model_list[source_model_idx]
+                     was_training = model.training
+                     had_gc = getattr(model, "is_gradient_checkpointing", False)

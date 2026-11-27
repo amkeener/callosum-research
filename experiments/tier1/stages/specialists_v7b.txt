@@ -1,0 +1,6 @@
+# 2026-10-25 v7, attempt 2: A-inline at lr 1e-5 (memorisation probes), B = v4 B (byte-identical b files,
+# c6o on v7 joint 0.966 / 0.956 already recorded), then the text channels with the new A. ~0.4 GPU-h.
+train configs/tier1/specialist_a_inline.yaml 0
+cmd python3 -m callosum.eval.text_channel --mode c6s --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final
+cmd python3 -m callosum.eval.text_channel --mode c6b --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final
+cmd python3 -m callosum.eval.text_channel --mode c6a --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final

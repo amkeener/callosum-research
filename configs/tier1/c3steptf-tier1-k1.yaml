@@ -1,0 +1,22 @@
+# C3-step with a TEACHER-FORCED codebook write for epochs 0-1 of 10 (2026-10-27, pre-registered fix for the gate-opening
+# bimodality: c3step s42 opened its block-27 -> 3 gate by step 700 and scored 0.6375; s43's gate went negative by step
+# 100 while the digit head was still random, and m = clamp(tanh(s), 0, 1) has no gradient below 0, so it never recovered
+# (digit head at the teacher in both seeds, aux CE 0.011). With the true digit selecting the codebook entry from step 1
+# the gate learns to open on correct content; the head trains on its CE meanwhile; the step-0 identity is unchanged.
+# Prediction: 5 of 5 seeds open (span gate > 0.9 on slot 0 by step 1000) and land at 0.60-0.66 on v4 joint_ood_key.
+run: c3steptf-tier1-k1
+condition: c3steptf
+target: bridge
+models: {a: "${CALLOSUM_SCRATCH}/tier1/runs/spec-a-inline-tier1-s0-v4data/final", b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier1_v4
+train_files: [joint_train]
+eval_files: [joint_id_test, joint_ood_key, a_id_test, b_id_test]
+shuffle_writer: false
+bus: {k: 1, d_bus: 512, n_heads: 8, mode: wide, write: codebook, corr_cap: 0.0, read: aligned,
+      writer_steps: 1, step_vocab: digits,
+      tap_fracs: [0.25, 0.5, 0.75], taps: {a: [27, 26, 25], b: [3, 7, 14]}}
+aux: {kind: digit_ce, codebook_rows: 800, weight: 1.0, ce_weight: 1.0, teacher_force_epochs: 2}
+train: {epochs: 10, batch: 128, lr: 1.0e-3, warmup_frac: 0.03, eval_steps: 500, eval_rows: 500,
+        save_steps: 1000}

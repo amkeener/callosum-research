@@ -1,0 +1,18 @@
+# Tier 2 H3 (Andrew 2026-10-29: option (b), separate arm; C5 trained). Distractor splits dis_test_matched /
+# dis_test_mismatched (B's own question past an irrelevant A-hop phrase; held-out people). Order: B alone and the
+# main C3 (gate never trained on distractors) on the distractor splits; the c3dis shuffled control; c3dis x3; C5 =
+# c5dis x3 (gate held at +1, same data); then the readouts: c3dis with its gate forced open at eval ("unsuppressed
+# C3 writes", not the H3 test) and the per-slot gate distribution on the span (share suppressed, m < -0.1).
+model ./scratch/tier2/runs/spec-b-tier2-s0/final b-alone --data data/tier2 --files dis_test_matched dis_test_mismatched b_id_test
+eval c3step-tier2-k1-s42 --files dis_test_matched dis_test_mismatched
+train configs/tier2/c3shufdis-tier2-k1.yaml 42
+train configs/tier2/c3dis-tier2-k1.yaml 42
+train configs/tier2/c3dis-tier2-k1.yaml 43
+train configs/tier2/c3dis-tier2-k1.yaml 44
+train configs/tier2/c5dis-tier2-k1.yaml 42
+train configs/tier2/c5dis-tier2-k1.yaml 43
+train configs/tier2/c5dis-tier2-k1.yaml 44
+eval c3dis-tier2-k1-s42 --force-gate 1.0 --files dis_test_matched dis_test_mismatched joint_ood_key
+eval c3dis-tier2-k1-s43 --force-gate 1.0 --files dis_test_matched dis_test_mismatched joint_ood_key
+eval c3dis-tier2-k1-s44 --force-gate 1.0 --files dis_test_matched dis_test_mismatched joint_ood_key
+cmd for r in c3dis-tier2-k1-s42 c3dis-tier2-k1-s43 c3dis-tier2-k1-s44 c5dis-tier2-k1-s42 c3step-tier2-k1-s42; do nice -n 10 python3 scripts/dl385/_tier2_gate_readout.py ./scratch/tier2/runs/$r --json ./scratch/tier2/gates.jsonl || exit 1; done

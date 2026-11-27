@@ -1,0 +1,5 @@
+# 2026-10-25, after both fixes (standardised bus; A = spec-a-inline with taps 27/26/25 -> B 7/14/21):
+# one seed of C3 k=16 and of the shuffled bridge first (step-18 check).
+train configs/tier1/c3shuf-tier1-k16.yaml 42
+train configs/tier1/c3-tier1-k16.yaml 42
+eval c3-tier1-k16-s42 --eval-shuffle

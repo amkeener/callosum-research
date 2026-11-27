@@ -1,0 +1,14 @@
+# Step-18 diagnostic (Andrew, 2026-10-25): c7-tier1-lora at 20 epochs, one seed, to see whether the loss leaves
+# the ~1.3 plateau every 3-epoch decisive arm sat on from step 60. Judged by slope.
+# C7 matched LoRA on B (the reader), same joint data, no second model; rank matched to C3 k=16's
+# trainable count in B's loss path (r=18: 11.35M vs 11.07M).
+run: c7long-tier1-lora
+condition: c7long
+target: lora
+models: {b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [joint_train]
+eval_files: [joint_id_test, joint_ood_key]
+lora: {rank: match, alpha_ratio: 2.0, match_bus: {k: 16, d_bus: 512, n_heads: 8, mode: narrow}}
+train: {epochs: 20, batch: 128, lr: 2.0e-4, warmup_frac: 0.03, eval_steps: 500, eval_rows: 500,
+        save_steps: 500}

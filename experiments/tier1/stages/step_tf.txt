@@ -1,0 +1,9 @@
+# 2026-10-27 phase 1b: teacher-forced codebook write, five seeds (the quantity estimated is the fraction of seeds whose
+# gate opens, so 5 not 3), plus one shuffled control with the same schedule. ~5 GPU-h.
+data configs/data/tier1_v4.yaml
+train configs/tier1/c3shufsteptf-tier1-k1.yaml 42
+train configs/tier1/c3steptf-tier1-k1.yaml 42
+train configs/tier1/c3steptf-tier1-k1.yaml 43
+train configs/tier1/c3steptf-tier1-k1.yaml 44
+train configs/tier1/c3steptf-tier1-k1.yaml 45
+train configs/tier1/c3steptf-tier1-k1.yaml 46

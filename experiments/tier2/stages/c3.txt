@@ -1,0 +1,8 @@
+# Tier 2 step 12: C3 seeds 43-46 (five seeds, per-seed reporting, fraction that opens) and the shuffled control's
+# seeds 43-44.
+train configs/tier2/c3step-tier2-k1.yaml 43
+train configs/tier2/c3step-tier2-k1.yaml 44
+train configs/tier2/c3step-tier2-k1.yaml 45
+train configs/tier2/c3step-tier2-k1.yaml 46
+train configs/tier2/c3shufstep-tier2-k1.yaml 43
+train configs/tier2/c3shufstep-tier2-k1.yaml 44

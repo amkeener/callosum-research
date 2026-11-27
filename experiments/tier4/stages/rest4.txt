@@ -1,0 +1,46 @@
+# Tier 4, the rest of the GPU work in one ordered chain (2026-11-01, after the N = 8 router's fp16 run went
+# non-finite and the queued compose4 chain would have run without the N = 8 routers, and before the 4B's 9 GPU-h cap
+# could hold the card). Launched with the waiting compose4 / landmarks4_3hop chains and the generalists chain's
+# bash killed (its c1cot17-n8 s43 python keeps training; the first line waits for it):
+#   bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/rest4.txt
+# Order: s43 eval (train SKIPs on a clean final/) -> 3-hop landmarks rerun (plan step 8, hop-2 prompt fix) ->
+# routers N = 8 s42-44 pure fp32 (step 10; the stale s42 is moved aside by chain.sh) -> compose4 (step 11) ->
+# c1cot17-n8 s44 (step 12) -> hooks for stages built meanwhile (calib4 = generalist confidence / AURC, upgrade4 =
+# step 14), each run nested if its stage file exists -> the 4B (step 13, last: the 9 GPU-h cap).
+cmd while pgrep -f "c1cot17-n8-tier4-[s]43 --resume" >/dev/null; do echo "$(date -u +%FT%TZ) waiting for c1cot17-n8-s43"; sleep 60; done
+train configs/tier4/c1cot17-n8.yaml 43 --budget-gpu-hours 2.1074
+cmd python3 -m pytest -q tests/test_tier4_chain.py tests/test_tier4_compose.py
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm c6o shuf c6 c3argmax --files n2_joint_test3 --json ./scratch/tier4/compose/landmarks3_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm c6o shuf c6 c3argmax --files n4_joint_test3 --json ./scratch/tier4/compose/landmarks3_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c6o shuf c6 c3argmax --files n8_joint_test3 --json ./scratch/tier4/compose/landmarks3_n8.json
+train configs/tier4/router_n8.yaml 42
+train configs/tier4/router_n8.yaml 43
+train configs/tier4/router_n8.yaml 44
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm c3soft --T 0.5 0.7 1 1.5 2 --files n2_conf_val --json ./scratch/tier4/compose/tsel_n2.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py select-t --n 2 --out-t ./scratch/tier4/compose/T_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm c6 c3argmax c3soft --T-from ./scratch/tier4/compose/T_n2.json --json ./scratch/tier4/compose/oracle_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm shuf c3soft --shuffle --T-from ./scratch/tier4/compose/T_n2.json --json ./scratch/tier4/compose/shuf_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --router router-n2-tier4-s42 --arm c6 c3soft --T-from ./scratch/tier4/compose/T_n2.json --json ./scratch/tier4/compose/router-n2-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 2 --arms c6 c3soft c3argmax --files n2_confab n2_joint_test2 n2_joint_test3 --T-from ./scratch/tier4/compose/T_n2.json --json ./scratch/tier4/compose/rc_oracle_n2.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 2 --router router-n2-tier4-s42 --files n2_confab n2_joint_test2 n2_joint_test3 --T-from ./scratch/tier4/compose/T_n2.json --json ./scratch/tier4/compose/rc_router-n2-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm c3soft --T 0.5 0.7 1 1.5 2 --files n4_conf_val --json ./scratch/tier4/compose/tsel_n4.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py select-t --n 4 --out-t ./scratch/tier4/compose/T_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm c6 c3argmax c3soft --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/oracle_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm shuf c3soft --shuffle --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/shuf_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --router router-n4-tier4-s42 --arm c6 c3soft --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/router-n4-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 4 --arms c6 c3soft c3argmax --files n4_confab n4_joint_test2 n4_joint_test3 --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/rc_oracle_n4.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 4 --router router-n4-tier4-s42 --files n4_confab n4_joint_test2 n4_joint_test3 --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/rc_router-n4-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c3soft --T 0.5 0.7 1 1.5 2 --files n8_conf_val --json ./scratch/tier4/compose/tsel_n8.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py select-t --n 8 --out-t ./scratch/tier4/compose/T_n8.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c6 c3argmax c3soft --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/oracle_n8.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm shuf c3soft --shuffle --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/shuf_n8.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --arms c6 c3soft c3argmax --files n8_confab n8_joint_test2 n8_joint_test3 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/rc_oracle_n8.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --router router-n8-tier4-s42 --arm c6 c3soft --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/router-n8-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --router router-n8-tier4-s42 --files n8_confab n8_joint_test2 n8_joint_test3 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/rc_router-n8-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --router router-n8-tier4-s43 --arm c6 c3soft --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/router-n8-tier4-s43.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --router router-n8-tier4-s43 --files n8_confab n8_joint_test2 n8_joint_test3 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/rc_router-n8-tier4-s43.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --router router-n8-tier4-s44 --arm c6 c3soft --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/router-n8-tier4-s44.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --router router-n8-tier4-s44 --files n8_confab n8_joint_test2 n8_joint_test3 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/rc_router-n8-tier4-s44.json
+train configs/tier4/c1cot17-n8.yaml 44 --budget-gpu-hours 2.1074
+cmd for s in calib4 upgrade4; do f=experiments/tier4/stages/$s.txt; if [ -f "$f" ]; then CHAIN_NESTED=1 bash experiments/tier1/chain.sh --tier 4 --stages "$f" || echo "hook: $s FAILED rc=$? (its status file has the step)"; else echo "hook: $f not built yet, skipped (queue it after the 4B)"; fi; done
+train configs/tier4/c1cot4b-n8.yaml 42 --save-at-gpu-hours 2.1074

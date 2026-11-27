@@ -1,0 +1,7 @@
+# After the root-cause diagnosis (2026-10-25, experiments/tier1/README.md "Why the decisive arms failed"):
+# 1. standardised-bus pipeline check: C3 k=16 must now overfit 32 joint rows (loss -> ~0) on the GPU;
+# 2. specialist A with inline recall (plan-03 deviation 8), then its tap probe on the GPU: the first
+#    digit of a key's value must become decodable at the key token in A's late blocks.
+cmd python3 scripts/dl385/_bridge_overfit.py 1e-3 150 32 configs/tier1/c3-tier1-k16.yaml cuda
+train configs/tier1/specialist_a_inline.yaml 0
+cmd python3 scripts/dl385/_tap_probe.py $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0/final --device cuda

@@ -1,0 +1,7 @@
+# 2026-10-26 phase 1b, step 13: seeds 43-44 of C3-step and its shuffled control (only if s42 separated
+# from shuffled by more than the pre-registered margin). ~2.4 GPU-h.
+data configs/data/tier1_v4.yaml
+train configs/tier1/c3shufstep-tier1-k1.yaml 43
+train configs/tier1/c3step-tier1-k1.yaml 43
+train configs/tier1/c3shufstep-tier1-k1.yaml 44
+train configs/tier1/c3step-tier1-k1.yaml 44

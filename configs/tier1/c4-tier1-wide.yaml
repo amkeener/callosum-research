@@ -1,0 +1,13 @@
+# C4 wide bridge: B cross-attends over A's full prompt states (k unused), same taps and d_bus
+run: c4-tier1-wide
+condition: c4
+target: bridge
+models: {a: "${CALLOSUM_SCRATCH}/tier1/runs/spec-a-inline-tier1-s0/final", b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [joint_train]
+eval_files: [joint_id_test, joint_ood_key]
+shuffle_writer: false
+bus: {k: 16, d_bus: 512, n_heads: 8, mode: wide, tap_fracs: [0.25, 0.5, 0.75], taps: {a: [27, 26, 25]}}
+train: {epochs: 3, batch: 128, lr: 1.0e-4, warmup_frac: 0.03, eval_steps: 500, eval_rows: 500,
+        save_steps: 500}

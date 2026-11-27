@@ -1,0 +1,18 @@
+# Paths never synced to a remote host (scripts/remote/sync.sh --exclude-from).
+# Large or host-local state stays where it was produced.
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+/data/
+runs/
+checkpoints/
+wandb/
+logs/
+adws/sessions/
+wip_summary.md
+.DS_Store
+*.swp

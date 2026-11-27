@@ -1,0 +1,20 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "dataset": "openbookqa",
+  "answer_method": "generate",
+  "overall_accuracy": 0.394,
+  "subjects": {
+    "SPLIT_0_OF_1": 0.394
+  },
+  "length_statistics": {
+    "subjects": {
+      "SPLIT_0_OF_1": {
+        "avg_input_length": 117.926,
+        "avg_gen_length": 9.976,
+        "avg_length_ratio": 0.08481175987527426,
+        "accuracy": 0.394,
+        "total_samples": 500
+      }
+    }
+  }
+}

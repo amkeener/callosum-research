@@ -1,0 +1,21 @@
+{
+  "receiver": "Qwen/Qwen3-0.6B",
+  "sharer": "Qwen/Qwen3-0.6B",
+  "source_shuffle": "none",
+  "approach": "T",
+  "mode": "two_stage",
+  "dataset": "openbookqa",
+  "tag": "",
+  "seed": null,
+  "answer_method": "generate",
+  "include_response": false,
+  "limit": null,
+  "checkpoint": null,
+  "max_new_tokens": 64,
+  "use_template": true,
+  "config_path": "./scratch/c2c/eval/T-two_stage-openbookqa/config.yaml",
+  "started": 1792354177,
+  "finished": 1792356323,
+  "elapsed_s": 2146,
+  "rc": 0
+}

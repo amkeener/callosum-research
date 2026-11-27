@@ -1,0 +1,3 @@
+# Debug 2026-10-24: can the specialist-A recipe memorise 1000 keys (4000 rows, 32 epochs in 1000 steps)?
+cmd python3 scripts/dl385/_memo_probe.py 1000 1e-4 1000
+cmd python3 scripts/dl385/_memo_probe.py 1000 3e-4 1000

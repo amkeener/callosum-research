@@ -1,0 +1,11 @@
+# C1 generalist: Qwen3-1.7B full fine-tune on A + B + joint train; GPU-hour budget passed on the
+# command line (--budget-gpu-hours), read from C3 k=16's (and the specialists') recorded gpu_hours.
+run: c1-tier1-full
+condition: c1
+target: full
+models: {g: Qwen/Qwen3-1.7B}
+tokenizer: Qwen/Qwen3-1.7B
+train_files: [a_train, b_train, joint_train]
+eval_files: [joint_id_test, joint_ood_key, a_id_test, b_id_test]
+train: {epochs: 20, batch: 128, lr: 5.0e-5, warmup_frac: 0.01, eval_steps: 1000, eval_rows: 500,
+        save_steps: 1000, optim_8bit: true, grad_checkpointing: true}

@@ -1,0 +1,19 @@
+# C3 recipe v4 without the context correction (plan deviation 11, 2026-10-26): the write is the codebook
+# mean the digit head selects, nothing else. The correction was bounded in standardised units and B's
+# calibrated sd is ~1e3 in its massive-activation dims, so any trained correction (even the aux-only
+# run's, reached through the deeper slots' digit CE) destroyed B's number state: forced slot-0 write
+# 0.02 with the correction, 0.738 / 0.773 (= the direct patch) without it. Same taps, k, lr, epochs as c3v4.
+run: c3v4nc-tier1-k3
+condition: c3v4nc
+target: bridge
+models: {a: "${CALLOSUM_SCRATCH}/tier1/runs/spec-a-inline-tier1-s0/final", b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [joint_train]
+eval_files: [joint_id_test, joint_ood_key, a_id_test, b_id_test]
+shuffle_writer: false
+bus: {k: 3, d_bus: 512, n_heads: 8, mode: narrow, write: codebook, corr_cap: 0.0, tap_fracs: [0.25, 0.5, 0.75],
+      taps: {a: [27, 26, 25], b: [3, 7, 14]}}
+aux: {kind: digit_ce, codebook_rows: 800, weight: 1.0, ce_weight: 1.0}
+train: {epochs: 10, batch: 128, lr: 1.0e-3, warmup_frac: 0.03, eval_steps: 500, eval_rows: 500,
+        save_steps: 1000}

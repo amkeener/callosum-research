@@ -1,0 +1,7 @@
+# 2026-10-25 recipe v2 (plan deviations 4-5): shuffled control first, then C3 k=16, then C7, one seed
+# each (~0.5 GPU-h each); eval-time shuffle of C3; then the two probes on the trained bridge.
+train configs/tier1/c3shufv2-tier1-k16.yaml 42
+train configs/tier1/c3v2-tier1-k16.yaml 42
+train configs/tier1/c7v2-tier1-lora.yaml 42
+eval c3v2-tier1-k16-s42 --eval-shuffle
+cmd nice -n 19 python3 scripts/dl385/_bridged_probe.py ./scratch/tier1/runs/c3v2-tier1-k16-s42 --files joint_id_test joint_ood_key --device cuda > ./scratch/logs/tier1-c3_v2-bridged-probe.out 2>&1

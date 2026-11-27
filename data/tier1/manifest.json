@@ -1,0 +1,84 @@
+{
+  "generator_version": "7",
+  "seed": 20261017,
+  "config_sha256": "87859204f5041b00a708a595ccebdadc330573e3da6bea95e9ef09c9b22190e1",
+  "git_head": "406c62f",
+  "files": {
+    "a_train": {
+      "rows": 8000,
+      "sha256": "f09ef0bbee29fb34d90711a2f76e1d73de90807aae02415030504a398a13a5ac"
+    },
+    "a_id_test": {
+      "rows": 2000,
+      "sha256": "133ff2c628ecb14edbb797ee1eabc4e34247d6dee43f569547d205caf4a13701"
+    },
+    "a_inline_train": {
+      "rows": 6000,
+      "sha256": "d6ae6550b69eb038d985f33b61dad99c9393bbec6fd1ca8c4c7c41703e9a8991"
+    },
+    "a_inline_test": {
+      "rows": 2000,
+      "sha256": "bff5a6e7e34563f77e37cb1f79e049fa8059f67ac002501001d6e82bf5a7005f"
+    },
+    "a_train_seen": {
+      "rows": 6400,
+      "sha256": "77ad111eaedc8751a1789e2b9afccec345aa2fdf532d7b3e9b5f2e85ec758167"
+    },
+    "b_train": {
+      "rows": 50000,
+      "sha256": "d178b530a1d46b8b1f69873bd3065df9a9ef8a95351cab16e81fa53ba335ad72"
+    },
+    "b_id_test": {
+      "rows": 2000,
+      "sha256": "c705998f3d0f64446956b7084c2edfdff09b978e8935ec673abfa62ffbbd01c6"
+    },
+    "b_ood_template": {
+      "rows": 2000,
+      "sha256": "9efe73cdd6e9611aa85fcb84996e5bc323a49622adf2c301ccd7a707ea868ab3"
+    },
+    "joint_train": {
+      "rows": 40000,
+      "sha256": "d6282e6192a6747c24109101027cd09b411326cc94cb09a941932cd6e0805d0b"
+    },
+    "joint_id_test": {
+      "rows": 2000,
+      "sha256": "8b20f141b2bd0238d41e89cee8fe728098cf899f31c4f9949e79b68db5ee2a88"
+    },
+    "joint_ood_template": {
+      "rows": 2000,
+      "sha256": "df970f2c182fd277182edc687491782d8eeab45dc44b6ea1f37418b858140d7c"
+    },
+    "joint_ood_key": {
+      "rows": 2000,
+      "sha256": "c5a9f7a586b95c2daaf7ae42a3b10fcc63b32165117637048f628171f6d8ac42"
+    },
+    "joint_ood_both": {
+      "rows": 1000,
+      "sha256": "afd2228dd5a1335ba9943a355139028f8c168da67d476ff21d4f611980f9f138"
+    },
+    "keys": {
+      "rows": 2000,
+      "sha256": "c82f24322f50e3f39b819d4bca5dc7394cac74e24ebabfb67b10562f0ac015eb"
+    }
+  },
+  "rejection_rate": {
+    "b": 0.7246,
+    "joint": 0.7364
+  },
+  "answer_magnitude": {
+    "a": {
+      "0-9": 24400
+    },
+    "b": {
+      "0-9": 8925,
+      "10-99": 27980,
+      "100-999": 11638,
+      "1e3-1e4": 5457
+    },
+    "joint": {
+      "0-9": 26054,
+      "10-99": 20946
+    }
+  },
+  "heldout_keys": 400
+}

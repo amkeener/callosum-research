@@ -1,0 +1,2 @@
+# Runs after routers4 (queued behind it on the chain lock): measured S(N) -> generalists4.gen.txt, launched at once.
+cmd python3 scripts/dl385/_tier4_queue_generalists.py

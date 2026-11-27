@@ -1,0 +1,21 @@
+# Tier 4 C1-CoT generalist, compute-matched, N = 2 (plan-adw-phase4-tier4 step 6): Qwen3-1.7B, LoRA r256 on all
+# seven projections (fp32 adapters over the fp16 base, GradScaler; never bf16), cot: true (2-hop "<r1>: <b1>. <r2>:
+# <answer>", 3-hop "<r1>: <b1>. <r2>: <b2>. <r3>: <answer>"). Data = exactly the N-world's specialist corpora
+# (d0..d1 train + unknown_train) + n2_joint_train (770 chains per ordered pair). Selected on n2_joint_val only;
+# per-domain recall (id_test, inline_test) every 1000 steps gives the recall curve (G). keep: best+final: final/ = the
+# selected adapter, last/ = the last step, one resumable checkpoint while running.
+# TODO(step 11): budget_gpu_hours = measured S(2) = sum of the 2 specialists' GPU-h + router_n2's, from their
+# summary.json. Until it is filled, launch only with `--budget-gpu-hours <S(2)>` on the stage line: null = no cap.
+run: c1cot17-n2-tier4
+condition: c1cot17-n2
+target: lora
+models: {g: Qwen/Qwen3-1.7B}
+tokenizer: Qwen/Qwen3-1.7B
+data_dir: data/tier4
+train_files: [d0_train, d1_train, d0_unknown_train, d1_unknown_train, n2_joint_train]
+eval_files: [n2_joint_val, d0_id_test, d1_id_test, d0_inline_test, d1_inline_test]
+cot: true
+lora: {rank: 256, alpha_ratio: 2.0}
+train: {epochs: 20, batch: 64, lr: 1.0e-4, warmup_frac: 0.02, eval_steps: 1000, eval_rows: 500,
+        save_steps: 1000, eval_batch: 512, select_file: n2_joint_val, keep: best+final, fp16: true,
+        budget_gpu_hours: null}   # TODO(step 11): S(2)

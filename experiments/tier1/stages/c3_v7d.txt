@@ -1,0 +1,4 @@
+# 2026-10-25 v7 probes on c3v4 (the bridged probe in c3_v7c failed: it did not pass slot_ids to the
+# codebook write; fixed). Forward-only, ~10 min.
+cmd nice -n 19 python3 scripts/dl385/_bridged_probe.py ./scratch/tier1/runs/c3v4-tier1-k3-s42 --files joint_id_test joint_ood_key --device cuda > ./scratch/logs/tier1-v7-c3v4-probe.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_forced_write_eval.py ./scratch/tier1/runs/c3v4-tier1-k3-s42 --slots 0 --device cuda > ./scratch/logs/tier1-v7-c3v4-forced-s0.out 2>&1

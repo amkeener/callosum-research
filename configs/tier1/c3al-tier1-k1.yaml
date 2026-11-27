@@ -1,0 +1,19 @@
+# C3, aligned linear digit reader (plan deviation 12, 2026-10-26): B's span position p reads A's wide latent at
+# position p (same prompt, same left padding), digit logits = Linear(latent), write = the codebook mean that
+# softmax selects, no attention, no latents, no correction. The ridge probe (0.98 held-out decode) as a bridge;
+# the channel is one 11-way digit per span token. Pre-registered: joint_ood_key >= 0.70 = the composition
+# works with a few-bit channel; < 0.50 = the learned reader is the bottleneck even when linear.
+run: c3al-tier1-k1
+condition: c3al
+target: bridge
+models: {a: "${CALLOSUM_SCRATCH}/tier1/runs/spec-a-inline-tier1-s0/final", b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [joint_train]
+eval_files: [joint_id_test, joint_ood_key, a_id_test, b_id_test]
+shuffle_writer: false
+bus: {k: 1, d_bus: 512, n_heads: 8, mode: wide, write: codebook, corr_cap: 0.0, read: aligned,
+      tap_fracs: [0.25, 0.5, 0.75], taps: {a: [27, 26, 25], b: [3, 7, 14]}}
+aux: {kind: digit_ce, codebook_rows: 800, weight: 1.0, ce_weight: 1.0}
+train: {epochs: 10, batch: 128, lr: 1.0e-3, warmup_frac: 0.03, eval_steps: 500, eval_rows: 500,
+        save_steps: 1000}

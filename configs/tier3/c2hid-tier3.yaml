@@ -1,0 +1,14 @@
+# C2 under the revised C3 recipe (2026-10-31): step 0 of C3 s42 = the C8 s42 projector, write gate 0, hide gate 99 %
+# closed. One step at lr 0. Its hub text-only numbers are the step-0 landmark (expected ~ the plain hub, 0.817 / 0.814).
+run: c2hid-tier3
+condition: c2hid
+target: vision
+models: {hub: "${CALLOSUM_SCRATCH}/tier2/runs/spec-b3r-tier2-s0/final"}
+reader: hub
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier3
+train_files: [vqa_train, presup_train, hub_conflict_train, irrelevant_train, joint_train, clutter_train]
+eval_files: [vqa_val, presup_val, irrelevant_val, joint_val, clutter_val]
+vision: {kind: gated, hide_bias_init: 2.6467, init_projector: "${CALLOSUM_SCRATCH}/tier3/runs/c8llava-tier3-s{seed}/final/vision.pt"}
+train: {epochs: 1, max_steps: 1, batch: 32, lr: 0.0, weight_decay: 0.0, eval_steps: 0, save_steps: 0,
+        eval_batch: 64}

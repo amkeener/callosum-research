@@ -1,0 +1,38 @@
+# Tier 4 step 11: composition arms, eval only (plan "Arms", "Routing"), after landmarks4 (P0) and routers4, run with
+#   bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/compose4.txt
+# Per N:
+#   (1) C3-soft's T on n{N}_conf_val by AURC (score final_margin = tier 2's soft/B-margin; every score is in the json):
+#       compose at T in {0.5, 0.7, 1, 1.5, 2}, then select-t writes T_n{N}.json (read by --T-from below)
+#   (2) oracle routing: C6 (C6-tau = its answers gated on the summed writer logp), C3-argmax, C3-soft at the chosen T,
+#       on joint_test2 / joint_test3 / confab
+#   (3) shuffled writer per handoff: C6 (arm shuf) and C3-soft (--shuffle)
+#   (4) every trained router (N = 2, 4: s42; N = 8: s42-44): C6 and C3-soft; the json's error_split holds
+#       handoff error = 1 - acc(oracle) and routing error = acc(oracle) - acc(router) against the oracle preds of (2)
+#   (5) risk-coverage / AURC (scripts/dl385/_tier4_risk_coverage.py, tier 2's functions, subject-clustered bootstrap)
+#       per routing: C6-tau (logp_sum) against C3-soft and C3-argmax
+# Outputs: $CALLOSUM_SCRATCH/tier4/compose/ (preds/, results.jsonl, the json files named below).
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm c3soft --T 0.5 0.7 1 1.5 2 --files n2_conf_val --json ./scratch/tier4/compose/tsel_n2.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py select-t --n 2 --out-t ./scratch/tier4/compose/T_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm c6 c3argmax c3soft --T-from ./scratch/tier4/compose/T_n2.json --json ./scratch/tier4/compose/oracle_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --arm shuf c3soft --shuffle --T-from ./scratch/tier4/compose/T_n2.json --json ./scratch/tier4/compose/shuf_n2.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 2 --router router-n2-tier4-s42 --arm c6 c3soft --T-from ./scratch/tier4/compose/T_n2.json --json ./scratch/tier4/compose/router-n2-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 2 --arms c6 c3soft c3argmax --files n2_confab n2_joint_test2 n2_joint_test3 --T-from ./scratch/tier4/compose/T_n2.json --json ./scratch/tier4/compose/rc_oracle_n2.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 2 --router router-n2-tier4-s42 --files n2_confab n2_joint_test2 n2_joint_test3 --T-from ./scratch/tier4/compose/T_n2.json --json ./scratch/tier4/compose/rc_router-n2-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm c3soft --T 0.5 0.7 1 1.5 2 --files n4_conf_val --json ./scratch/tier4/compose/tsel_n4.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py select-t --n 4 --out-t ./scratch/tier4/compose/T_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm c6 c3argmax c3soft --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/oracle_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --arm shuf c3soft --shuffle --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/shuf_n4.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 4 --router router-n4-tier4-s42 --arm c6 c3soft --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/router-n4-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 4 --arms c6 c3soft c3argmax --files n4_confab n4_joint_test2 n4_joint_test3 --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/rc_oracle_n4.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 4 --router router-n4-tier4-s42 --files n4_confab n4_joint_test2 n4_joint_test3 --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/rc_router-n4-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c3soft --T 0.5 0.7 1 1.5 2 --files n8_conf_val --json ./scratch/tier4/compose/tsel_n8.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py select-t --n 8 --out-t ./scratch/tier4/compose/T_n8.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c6 c3argmax c3soft --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/oracle_n8.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm shuf c3soft --shuffle --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/shuf_n8.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --arms c6 c3soft c3argmax --files n8_confab n8_joint_test2 n8_joint_test3 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/rc_oracle_n8.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --router router-n8-tier4-s42 --arm c6 c3soft --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/router-n8-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --router router-n8-tier4-s42 --files n8_confab n8_joint_test2 n8_joint_test3 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/rc_router-n8-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --router router-n8-tier4-s43 --arm c6 c3soft --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/router-n8-tier4-s43.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --router router-n8-tier4-s43 --files n8_confab n8_joint_test2 n8_joint_test3 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/rc_router-n8-tier4-s43.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --router router-n8-tier4-s44 --arm c6 c3soft --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/router-n8-tier4-s44.json
+cmd python3 scripts/dl385/_tier4_risk_coverage.py curves --n 8 --router router-n8-tier4-s44 --files n8_confab n8_joint_test2 n8_joint_test3 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/rc_router-n8-tier4-s44.json

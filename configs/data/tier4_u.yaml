@@ -1,0 +1,32 @@
+# Tier 4 + extra unknown-train rows (Ender 2026-11-01: spec-conf AUC flagged d0 d1 d3 d7; unknown rows 0.1 + 0.2 = 0.3 of train).
+# Only output.dir and extra_unknown_frac differ from tier4.yaml: the 66 original files stay byte-identical; only the retrained specialists read d{k}_unknown_train_extra.
+# Tier 4 synthetic knowledge bases (plan-adw-phase4-tier4.md, Design: Domains and the generator). Every number the
+# generator uses is here; regenerating on dl385 (Qwen3 tokenizer) reproduces data/tier4/manifest.json.
+seed: 20261031
+n_max: 8                        # D0-D7 always generated; the N-world is the prefix D0..D(N-1)
+n_values: [2, 4, 8]
+entities_per_domain: 700        # corpus scale f = 0.7 (plan budget: 1000 at f = 1); step 3 may revise f
+kind_frac: {person: 0.4, org: 0.3, city: 0.3}
+orphan_frac: 0.03               # objects drawn from the orphan pool (no domain knows them): hop-2 / hop-3 unknowns
+orphans: 600                    # orphan pool size
+split: {val: 0.1, heldout: 0.2} # of each domain's entities; never in a joint_train or chain router_train row
+max_name_tokens: 4              # every entity can be an answer: 1-4 tokens
+tokenizer: Qwen/Qwen3-0.6B
+inline_contexts: 2              # per fact, the empty context included (writer recall "<context><E>'s <rel>" -> " <O>")
+unknown_train_frac: 0.1         # d{k}_unknown_train rows / d{k}_train rows (B2's recipe)
+unknown_phrasings: 2            # train phrasings per (unknown-train name, relation)
+unknown_test_entities: 50       # per domain, d{k}_unknown_test (held-out phrasing)
+unknown_eval_entities: {val: 300, test: 300}  # hop-1 unknowns of conf_val / confab; nobody is trained on them
+joint_per_pair: 770             # owner 2026-10-31: chains per ordered pair (d1, d2) in n{N}_joint_train at every N
+hop3_frac: 0.25                 # of each pair's chains (3-hop d3 balanced over the prefix minus d2)
+joint_intermediates: any        # hop-1 subjects are train entities; intermediates any known entity (tier 2 precedent)
+sizes:
+  id_test: 1000                 # per domain
+  inline_test: 1000             # per domain
+  joint_val: 1000               # val entities, hop3_frac 3-hop
+  joint_test2: 2000             # held-out entities (capped by supply; distinct phrasings top a short supply up)
+  joint_test3: 1000
+  confab: {known2: 1000, known3: 500, hop1: 500, hop2: 500, hop3: 500}
+  conf_val: {known: 500, unknown: 500}   # val entities; C3-soft's T is chosen on it by AURC
+extra_unknown_frac: 0.2         # d{k}_unknown_train_extra rows / d{k}_train rows; names and rows drawn last, on their own streams
+output: {dir: "data/tier4_u", sample_rows: 20}

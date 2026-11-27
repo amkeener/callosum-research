@@ -1,0 +1,18 @@
+{
+  "approach": "A",
+  "mode": "sharer",
+  "dataset": "mmlu-redux",
+  "tag": "",
+  "seed": null,
+  "answer_method": "generate",
+  "include_response": false,
+  "limit": null,
+  "checkpoint": null,
+  "max_new_tokens": 64,
+  "use_template": true,
+  "config_path": "./scratch/c2c/eval/A-sharer-mmlu-redux/config.yaml",
+  "started": 1792278053,
+  "finished": 1792280885,
+  "elapsed_s": 2832,
+  "rc": 0
+}

@@ -1,0 +1,14 @@
+# Tier 2 fix arm, CONFIRMATION (README "C3 fix arm": F1-F4 on the fresh split; T = 0.5 recorded before this file was
+# written). A2 / B2, training-free; nothing here was looked at during design.
+train configs/tier2/c3softt05-tier2.yaml 0
+eval c3softt05-tier2-s0 --files joint_fresh_key confab_fresh dis_fresh_matched dis_fresh_mismatched b_unknown_test
+eval c3argmax-tier2-s0 --files joint_fresh_key confab_fresh dis_fresh_matched dis_fresh_mismatched b_unknown_test
+# F4: the shuffled writer
+eval c3softt05-tier2-s0 --eval-shuffle --files joint_fresh_key
+eval c3argmax-tier2-s0 --eval-shuffle --files joint_fresh_key
+# F3: margins and the confabulation rate (ref = each model's median correct margin on b_id_test); B2 alone alongside
+cmd nice -n 10 python3 -m callosum.eval.confabulation --run ./scratch/tier2/runs/c3softt05-tier2-s0 --files confab_fresh joint_fresh_key --ref-file b_id_test > ./scratch/logs/tier2-confab-c3softt05.out 2>&1
+cmd nice -n 10 python3 -m callosum.eval.confabulation --run ./scratch/tier2/runs/c3argmax-tier2-s0 --files confab_fresh joint_fresh_key --ref-file b_id_test > ./scratch/logs/tier2-confab-c3argmax.out 2>&1
+cmd nice -n 10 python3 -m callosum.eval.confabulation --model ./scratch/tier2/runs/spec-b2-tier2-s0/final --condition c2-b2 --files confab_fresh joint_fresh_key --ref-file b_id_test > ./scratch/logs/tier2-confab-b2.out 2>&1
+# F1: c6s (A2's own step tokens as text to B2) on the same rows
+cmd nice -n 10 python3 scripts/dl385/_tier2_step_probe.py ./scratch/tier2/runs/spec-a2-tier2-s0/final --b ./scratch/tier2/runs/spec-b2-tier2-s0/final --test-file joint_fresh_key --steps 4 --step-vocab names --layers 28 --fit-rows 1500 --limit 2000 --device cuda --json ./scratch/tier2/step_probe/step_probe_a2b2_fresh.json > ./scratch/logs/tier2-step-probe-a2b2-fresh.out 2>&1

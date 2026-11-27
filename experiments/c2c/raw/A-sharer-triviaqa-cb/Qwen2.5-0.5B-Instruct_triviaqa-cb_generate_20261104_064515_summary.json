@@ -1,0 +1,20 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "dataset": "triviaqa-cb",
+  "answer_method": "generate",
+  "overall_accuracy": 0.13391662951404368,
+  "subjects": {
+    "triviaqa-cb": 0.13391662951404368
+  },
+  "length_statistics": {
+    "subjects": {
+      "triviaqa-cb": {
+        "avg_input_length": 210.11530316540347,
+        "avg_gen_length": 5.526805617476594,
+        "avg_length_ratio": 0.02631876757440365,
+        "accuracy": 0.13391662951404368,
+        "total_samples": 17944
+      }
+    }
+  }
+}

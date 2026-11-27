@@ -1,0 +1,3 @@
+# Phase 1 step 14-15: specialists (one fixed seed; they are fixtures), each evaluated on every split.
+train configs/tier1/specialist_a.yaml 0
+train configs/tier1/specialist_b.yaml 0

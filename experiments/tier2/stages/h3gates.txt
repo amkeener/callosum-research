@@ -1,0 +1,24 @@
+# Two-gate H3 (README "H3 with two gates: pre-registration", written 2026-10-29 before any number below exists).
+# A2 / B2, C3-soft T 0.5 content. Pre-registered splits: dis_fresh_matched / dis_fresh_mismatched (fresh people);
+# dis_test_* are design-era rows, reported alongside and labelled.
+# (1) training-free landmarks, from the confirmation arm c3softt05 (write and hide held by eval flags)
+model ./scratch/tier2/runs/spec-b2-tier2-s0/final b2-alone --data data/tier2 --files dis_fresh_matched dis_fresh_mismatched dis_test_matched dis_test_mismatched
+eval c3softt05-tier2-s0 --force-gate 0 --force-hide 1 --files dis_fresh_matched dis_fresh_mismatched dis_test_matched dis_test_mismatched
+eval c3softt05-tier2-s0 --force-gate 0 --force-hide 1 --hide-span --files dis_fresh_matched dis_fresh_mismatched dis_test_matched dis_test_mismatched
+eval c3softt05-tier2-s0 --force-gate 1 --force-hide 0 --files dis_fresh_matched dis_fresh_mismatched dis_test_matched dis_test_mismatched
+eval c3softt05-tier2-s0 --force-gate 1 --force-hide 1 --files dis_test_matched dis_test_mismatched
+# (2) learned gates: shuffled control first, then C3 (both gates learned) and C5 (write held at +1), 3 seeds each
+train configs/tier2/h3shuf-tier2.yaml 42
+train configs/tier2/h3c3-tier2.yaml 42
+train configs/tier2/h3c3-tier2.yaml 43
+train configs/tier2/h3c3-tier2.yaml 44
+train configs/tier2/h3c5-tier2.yaml 42
+train configs/tier2/h3c5-tier2.yaml 43
+train configs/tier2/h3c5-tier2.yaml 44
+eval h3shuf-tier2-s42 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key
+eval h3c3-tier2-s42 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key
+eval h3c3-tier2-s43 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key
+eval h3c3-tier2-s44 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key
+eval h3c5-tier2-s42 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key
+eval h3c5-tier2-s43 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key
+eval h3c5-tier2-s44 --files dis_fresh_matched dis_fresh_mismatched joint_fresh_key

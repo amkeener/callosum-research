@@ -1,0 +1,46 @@
+# Tier 1 synthetic key arithmetic (plan-03; CALM arXiv 2401.02412 §4.1, deviations in the plan).
+# Every number the generator uses is here; regenerating with this seed reproduces
+# data/tier1/manifest.json byte for byte.
+seed: 20261017
+keys:
+  # 2000 (was 10000), 2026-10-24, Andrew: at 10k keys specialist A sat at chance for 7.7 epochs
+  # (fp16 and fp32) while 1000 keys memorised fully by 16 epochs with the same recipe; H1 needs A
+  # to hold values B and the bridge cannot get, not 10k of them. 10k is deferred (project plan).
+  n: 2000
+  format: "K{:04d}"
+  value_min: 0
+  # 9 (was 99, 2026-10-25, plan-03 deviation 9; Andrew): A-inline recalls a two-digit value as two
+  # tokens and decides only the tens digit at the key token (held-out keys: tens 0.90, units at chance
+  # in every prompt-only state), so a single-pass latent channel could never carry a two-digit value.
+  # Tier 1 tests single-token transfer; multi-token transfer is a separate claim (follow-on).
+  value_max: 9
+  heldout_fraction: 0.2        # these keys never appear in joint_train (A still memorises them)
+arithmetic:
+  ops_train: ["+", "-", "*"]   # B train and joint train
+  ops_b_extra: ["//", "%"]     # B also trains on these; joint only sees them in OOD splits
+  # [1, 2] / [3, 4] (were [1, 2, 3] / [4, 5]) and mul_max_ops 1, 2026-10-24 (plan-03 deviation 7):
+  # specialist B flattened at b_id_test 0.668 (b_train 0.998); 1-op 0.92, 2-op with * 0.16, 3-op
+  # with * 0.08, 3-op without * 0.58. OOD templates stay one operator deeper than training.
+  n_ops_train: [1, 2]          # binary operators per expression
+  n_ops_ood: [3, 4]
+  mul_max_ops: 1               # an expression containing * has at most this many operators
+  literal_min: 0
+  # 99 / 1e4 (were 999 / 1e6), 2026-10-24: specialist B (0.6B full FT) reached b_id_test 0.44 at
+  # step 4000 and was flattening; `*` rows scored 0.034 and 5-6-digit answers 0.02-0.04, + / -
+  # only 0.85. Fewer digits keeps nesting depth and operators (the OOD template axis) unchanged.
+  # B's literals stay 0-99 in v7 (a 0-19 B with 16k rows memorised its table: b_id_test 0.79, c6o
+  # 0.67): the b files are then byte-identical to v4's and the v4-trained B (b_id_test 0.90) is reused.
+  literal_max: 99
+  max_abs_intermediate: 10000
+  joint_literal_leaf_prob: 0.0 # 0 = keys-only leaves in joint expressions (CALM)
+  reject_degenerate: true      # no node may evaluate to 0, 1 or one of its operands
+# a_inline (2026-10-25, plan-03 deviation 8): inline recall rows per key, "<context>K0017" -> "42",
+# so A retrieves the value at the key token (where the bridge taps), not only at the answer position.
+phrasings: {a_train: 4, a_test: 1, a_inline: 3, b: 3, joint: 3}
+sizes:
+  # train_seen (v6, 2026-10-25): a_train rows of the 1600 joint-train keys only, mixed into bridge and
+  # C7 training as transport practice; held-out keys are never shown in any form.
+  a: {train: 8000, id_test: 2000, inline_train: 6000, inline_test: 2000, train_seen: 6400}
+  b: {train: 50000, id_test: 2000, ood_template: 2000}
+  joint: {train: 40000, id_test: 2000, ood_template: 2000, ood_key: 2000, ood_both: 1000}
+output: {dir: "data/tier1", sample_rows: 20}

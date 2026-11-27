@@ -1,0 +1,7 @@
+{"split": "a_id_test", "baseline": "random", "n": 2000, "accuracy": 0.007, "no_answer": 0, "data_sha256": "075f4728c4f7c8290728c7fcf35a0392b8338e09a9b7249397295a77d229abfc", "timestamp": "2026-10-25T02:34:51Z"}
+{"split": "b_id_test", "baseline": "random", "n": 2000, "accuracy": 0.0095, "no_answer": 0, "data_sha256": "c705998f3d0f64446956b7084c2edfdff09b978e8935ec673abfa62ffbbd01c6", "timestamp": "2026-10-25T02:34:51Z"}
+{"split": "b_ood_template", "baseline": "random", "n": 2000, "accuracy": 0.005, "no_answer": 0, "data_sha256": "9efe73cdd6e9611aa85fcb84996e5bc323a49622adf2c301ccd7a707ea868ab3", "timestamp": "2026-10-25T02:34:51Z"}
+{"split": "joint_id_test", "baseline": "random", "n": 2000, "accuracy": 0.0015, "no_answer": 0, "data_sha256": "60a995808b911f9e4ae8b8d9dbdbd4f8be123e3d650ae38ba5bbfa56e821589f", "timestamp": "2026-10-25T02:34:51Z"}
+{"split": "joint_ood_template", "baseline": "random", "n": 2000, "accuracy": 0.004, "no_answer": 0, "data_sha256": "d41a8c611f85030528682457407eff2295bc01a48aeb1d444a162fd630b392a3", "timestamp": "2026-10-25T02:34:51Z"}
+{"split": "joint_ood_key", "baseline": "random", "n": 2000, "accuracy": 0.002, "no_answer": 0, "data_sha256": "1572e463a6ccc53996926067716443d85e817b03d658344c4439eca93a985fc0", "timestamp": "2026-10-25T02:34:51Z"}
+{"split": "joint_ood_both", "baseline": "random", "n": 1000, "accuracy": 0.007, "no_answer": 0, "data_sha256": "3386bb6c14c6b17a7a41106b513a58f317ecd1e85c5fa1781f6c1ee73794381f", "timestamp": "2026-10-25T02:34:51Z"}

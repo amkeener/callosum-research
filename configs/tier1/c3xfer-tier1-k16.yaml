@@ -1,0 +1,15 @@
+# Diagnostic (2026-10-25): transport-only task. The C3 k=16 bridge trains on specialist A's own recall
+# rows (a_train); B can answer "What is the value of K0017?" only with what the bus carries from A.
+# a_id_test (held-out phrasing, all keys) = transport accuracy. No arithmetic involved.
+run: c3xfer-tier1-k16
+condition: c3xfer
+target: bridge
+models: {a: "${CALLOSUM_SCRATCH}/tier1/runs/spec-a-inline-tier1-s0/final", b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [a_train]
+eval_files: [a_id_test, a_train]
+shuffle_writer: false
+bus: {k: 16, d_bus: 512, n_heads: 8, mode: narrow, tap_fracs: [0.25, 0.5, 0.75], taps: {a: [27, 26, 25]}}
+train: {epochs: 10, batch: 128, lr: 1.0e-3, warmup_frac: 0.03, eval_steps: 125, eval_rows: 500,
+        save_steps: 500}

@@ -1,0 +1,14 @@
+# Diagnostic (2026-10-25): transport ceiling. c3xfer at lr 1e-3 reached a_id_test 0.2755 after 10
+# epochs with the curve still rising; 40 epochs here (2480 steps).
+run: c3xfer-tier1-k16-long
+condition: c3xfer-long
+target: bridge
+models: {a: "${CALLOSUM_SCRATCH}/tier1/runs/spec-a-inline-tier1-s0/final", b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [a_train]
+eval_files: [a_id_test, a_train]
+shuffle_writer: false
+bus: {k: 16, d_bus: 512, n_heads: 8, mode: narrow, tap_fracs: [0.25, 0.5, 0.75], taps: {a: [27, 26, 25]}}
+train: {epochs: 40, batch: 128, lr: 1.0e-3, warmup_frac: 0.03, eval_steps: 250, eval_rows: 500,
+        save_steps: 1000}

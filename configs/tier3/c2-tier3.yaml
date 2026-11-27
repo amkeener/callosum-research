@@ -1,0 +1,17 @@
+# Tier 3 stage 1 (plan-adw-phase3-tier3-vision, Conditions). Hub = B3 (spec-b3r; its mascot gate >= 0.95 first),
+# frozen; frozen SigLIP-B/16 pass-1 features from $CALLOSUM_SCRATCH/tier3/features. Matched data (the same train
+# files) and matched compute (budget_gpu_hours 2.5 per seed as the cap, 4 epochs: raised 2026-10-30 after C8 s42 had not plateaued at 2). Run = condition-tier3-seed.
+# C2, slotted form: one step at lr 0 saves the zero-init bridge = the hub reading the question behind 196
+# placeholder slots. tier1_eval --force-hide 1 on this run = the plain hub (also the stage file's `model` C2).
+run: c2-tier3
+condition: c2
+target: vision
+models: {hub: "${CALLOSUM_SCRATCH}/tier2/runs/spec-b3r-tier2-s0/final"}
+reader: hub
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier3
+train_files: [vqa_train, presup_train, hub_conflict_train, irrelevant_train, joint_train, clutter_train]
+eval_files: [vqa_val, presup_val, irrelevant_val, joint_val, clutter_val]
+vision: {kind: gated}
+train: {epochs: 1, max_steps: 1, batch: 32, lr: 0.0, weight_decay: 0.0, eval_steps: 0, save_steps: 0,
+        eval_batch: 64}

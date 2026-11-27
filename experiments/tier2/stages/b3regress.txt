@@ -1,0 +1,12 @@
+# B3 regression + leakage (2026-10-30 standing rules; roundtrip-b3 steps 4-5): soft T 0.5, argmax, C6-tau with B3r as
+# reader on joint_fresh_key and confab_fresh. Within B2's intervals -> B3 replaces B2; otherwise the round trip is
+# reported against B3's own one-way numbers. Leakage: B3r alone on joint_fresh_key / rt_test is in specialists3r.
+train configs/tier2/c3softt05b3-tier2.yaml 0
+train configs/tier2/c3argmaxb3-tier2.yaml 0
+eval c3softt05b3-tier2-s0 --files joint_fresh_key confab_fresh
+eval c3argmaxb3-tier2-s0 --files joint_fresh_key confab_fresh
+eval c3softt05b3-tier2-s0 --eval-shuffle --files joint_fresh_key
+cmd nice -n 10 python3 -m callosum.eval.confabulation --run ./scratch/tier2/runs/c3softt05b3-tier2-s0 --files confab_fresh joint_fresh_key --ref-file b_id_test > ./scratch/logs/tier2-confab-c3softt05b3.out 2>&1
+cmd nice -n 10 python3 -m callosum.eval.confabulation --run ./scratch/tier2/runs/c3argmaxb3-tier2-s0 --files confab_fresh joint_fresh_key --ref-file b_id_test > ./scratch/logs/tier2-confab-c3argmaxb3.out 2>&1
+cmd nice -n 10 python3 scripts/dl385/_tier2_a_conf.py ./scratch/tier2/runs/c3argmaxb3-tier2-s0 > ./scratch/logs/tier2-aconf-b3.out 2>&1
+cmd nice -n 10 python3 scripts/dl385/_tier2_risk_coverage.py --soft c3soft-t0.5-b3 --argmax c3argmax-b3 --json ./scratch/tier2/risk_coverage_b3.json > ./scratch/logs/tier2-risk-coverage-b3.out 2>&1

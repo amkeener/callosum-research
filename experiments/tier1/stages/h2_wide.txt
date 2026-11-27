@@ -1,0 +1,6 @@
+# 2026-10-27 H2 on tier 1: the wide arm (codebook + bounded correction regressed on the literal state), three seeds,
+# plus its shuffled control. ~4 x 0.43 GPU-h. Pre-registered in README "H2 on tier 1: the wide arm".
+train configs/tier1/c3shufalw-tier1-k1.yaml 42
+train configs/tier1/c3alw-tier1-k1.yaml 42
+train configs/tier1/c3alw-tier1-k1.yaml 43
+train configs/tier1/c3alw-tier1-k1.yaml 44

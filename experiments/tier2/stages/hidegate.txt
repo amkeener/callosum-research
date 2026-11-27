@@ -1,0 +1,12 @@
+# Hide-gate readout (2026-10-30 standing rules, decision pre-made in README): raw pre-activation per split, then
+# hide forced 1 vs 0 with the learned write gate, per row type (is any row type hurt by hiding?).
+cmd python3 scripts/dl385/_tier2_gate_readout2.py ./scratch/tier2/runs/h3shuf-tier2-s42 --files joint_fresh_key confab_fresh dis_fresh_matched dis_fresh_mismatched --json $CALLOSUM_SCRATCH/tier2/gate_readout2.jsonl
+cmd python3 scripts/dl385/_tier2_gate_readout2.py ./scratch/tier2/runs/h3c3-tier2-s42 --files joint_fresh_key confab_fresh dis_fresh_matched dis_fresh_mismatched --json $CALLOSUM_SCRATCH/tier2/gate_readout2.jsonl
+cmd python3 scripts/dl385/_tier2_gate_readout2.py ./scratch/tier2/runs/h3c3-tier2-s43 --files joint_fresh_key confab_fresh dis_fresh_matched dis_fresh_mismatched --json $CALLOSUM_SCRATCH/tier2/gate_readout2.jsonl
+cmd python3 scripts/dl385/_tier2_gate_readout2.py ./scratch/tier2/runs/h3c3-tier2-s44 --files joint_fresh_key confab_fresh dis_fresh_matched dis_fresh_mismatched --json $CALLOSUM_SCRATCH/tier2/gate_readout2.jsonl
+cmd python3 scripts/dl385/_tier2_gate_readout2.py ./scratch/tier2/runs/h3c5-tier2-s42 --files joint_fresh_key confab_fresh dis_fresh_matched dis_fresh_mismatched --json $CALLOSUM_SCRATCH/tier2/gate_readout2.jsonl
+eval h3c3-tier2-s42 --force-hide 0 --files joint_fresh_key confab_fresh dis_fresh_matched dis_fresh_mismatched
+eval h3c3-tier2-s42 --force-hide 1 --files joint_fresh_key confab_fresh dis_fresh_matched dis_fresh_mismatched
+eval h3c5-tier2-s42 --force-hide 0 --files joint_fresh_key confab_fresh dis_fresh_matched dis_fresh_mismatched
+eval h3c5-tier2-s42 --force-hide 1 --files joint_fresh_key confab_fresh dis_fresh_matched dis_fresh_mismatched
+eval h3c3-tier2-s42 --force-hide 1 --hide-span --files joint_fresh_key confab_fresh dis_fresh_matched dis_fresh_mismatched

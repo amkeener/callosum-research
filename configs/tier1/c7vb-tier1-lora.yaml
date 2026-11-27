@@ -1,0 +1,14 @@
+# C7 at budget (ii) = 1.60 GPU-h (review flag 4, 2026-10-28): identical to c7v3 (LoRA on B, rank matched to the
+# 15.8 M codebook bus, joint_train only); --budget-gpu-hours 1.60 on the command line (20 epochs cap). By construction
+# it cannot score on held-out keys (it never sees A), so joint_ood_key stays at the floor; the row exists so that
+# both controls carry the honest budget.
+run: c7vb-tier1-lora
+condition: c7vb
+target: lora
+models: {b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [joint_train]
+eval_files: [joint_id_test, joint_ood_key, b_id_test]
+lora: {rank: match, alpha_ratio: 2.0, match_bus: {k: 3, d_bus: 512, n_heads: 8, mode: narrow, write: codebook}}
+train: {epochs: 40, batch: 128, lr: 3.0e-4, warmup_frac: 0.03, eval_steps: 500, eval_rows: 500,
+        save_steps: 1000}

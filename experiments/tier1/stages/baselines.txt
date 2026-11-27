@@ -1,0 +1,6 @@
+# Phase 1 step 15, after the specialists: C6 text channels and the oracle ceiling (eval only).
+# C2 = the better specialist's own joint-split rows (written by the specialists chain's evals).
+cmd python3 -m callosum.eval.text_channel --mode c6o --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final
+cmd python3 -m callosum.eval.text_channel --mode c6s --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final
+cmd python3 -m callosum.eval.text_channel --mode c6b --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final
+cmd python3 -m callosum.eval.text_channel --mode c6a --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final

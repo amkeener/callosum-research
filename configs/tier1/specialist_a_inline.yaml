@@ -1,0 +1,17 @@
+# Specialist A, inline-recall variant (plan-03 deviation 8, 2026-10-25): the QA-trained A retrieved a
+# value only at the answer position, layers 22-28, so a bridge tapping its prompt states read key
+# identity and never a value. This A also trains on "<context>K0017" -> "42" (a_inline_train), making
+# it retrieve at the key's last token. Same recipe as specialist_a.yaml otherwise (fp32, 2k keys).
+# lr 1e-5 (was 1e-4, 2026-10-25, data v7): with 10 values the 1e-4 recipe sat on the pre-memorisation
+# plateau for 30 epochs; memorisation probes: 1e-5 reaches a_id_test 0.96 by step 500 and 1.0 by 1000,
+# 3e-5 by 1000-1250, 1e-4 never (`stages/debug_memo_v7.txt`).
+run: spec-a-inline-tier1
+condition: specialist-a-inline
+target: full
+models: {a: Qwen/Qwen3-0.6B}
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [a_train, a_inline_train]
+eval_files: [a_id_test, a_inline_test, a_train]
+early_stop: {file: a_id_test, accuracy: 0.95}
+train: {epochs: 30, batch: 128, lr: 1.0e-5, warmup_frac: 0.01, eval_steps: 500, eval_rows: 1000,
+        save_steps: 1000, fp16: false}

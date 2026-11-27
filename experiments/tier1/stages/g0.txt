@@ -1,0 +1,8 @@
+# Phase 1 steps 11-12 on the GPU: G0(a) on real Qwen3-0.6B weights, fp16 smoke, then the probes.
+cmd python3 -m pytest -q -m cuda tests/test_tier1_cuda.py
+cmd python3 scripts/dl385/smoke_fp16.py
+cmd for b in 256 128 64; do python3 -m callosum.train.loop --config configs/tier1/c3-tier1-k16-base.yaml --seed 0 --max-steps 20 --batch $b --out $CALLOSUM_SCRATCH/tier1/runs/probe-c3k16-b$b || true; done
+cmd sed 's/k: 16/k: 64/' configs/tier1/c3-tier1-k16-base.yaml > /tmp/probe-k64.yaml && for b in 256 128; do python3 -m callosum.train.loop --config /tmp/probe-k64.yaml --seed 0 --max-steps 20 --batch $b --out $CALLOSUM_SCRATCH/tier1/runs/probe-c3k64-b$b || true; done
+cmd sed 's/mode: narrow/mode: wide/' configs/tier1/c3-tier1-k16-base.yaml > /tmp/probe-wide.yaml && for b in 256 128 64; do python3 -m callosum.train.loop --config /tmp/probe-wide.yaml --seed 0 --max-steps 20 --batch $b --out $CALLOSUM_SCRATCH/tier1/runs/probe-c4-b$b || true; done
+cmd for b in 128 64 32; do python3 -m callosum.train.loop --config configs/tier1/c1-tier1-full.yaml --seed 0 --max-steps 20 --batch $b --out $CALLOSUM_SCRATCH/tier1/runs/probe-c1-b$b || true; done
+cmd for b in 128 64; do python3 -m callosum.train.loop --config configs/tier1/specialist_a.yaml --seed 0 --max-steps 20 --batch $b --out $CALLOSUM_SCRATCH/tier1/runs/probe-speca-b$b || true; done

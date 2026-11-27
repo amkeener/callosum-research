@@ -1,0 +1,3 @@
+# Tier 2 C1-CoT calibration (Ender 2026-10-31, eval only): C1-CoT s42's risk-coverage on confab_fresh against C6-tau
+# (C3-argmax answers gated on A2's own confidence). Pre-registration: experiments/tier2/README.md.
+cmd python3 scripts/dl385/_tier2_c1_calib.py ./scratch/tier2/runs/c1cot-tier2-lora-s42 --files confab_fresh joint_fresh_key --json ./scratch/tier2/c1cot_calib_s42.json

@@ -1,0 +1,15 @@
+# C1 generalist rerun at the memorising lr (2026-10-27, G1 review): identical to c1-tier1-lora.yaml except lr 1e-4,
+# the fastest lr in the c1memo diagnostic (a_id_test 1.0 at step 750 on a_train alone). Budget (i) = C3's 0.43 GPU-h,
+# three seeds; --budget-gpu-hours 0.43 on the command line. A separate condition name so collect.py keeps the
+# closure c1 (lr 2e-4) and this rerun apart. Pre-registered: a_id_test and joint_ood_key reported per seed; if
+# a_id_test stays at 0.10 the mix, not the lr, is what C1 cannot learn in 0.43 h.
+run: c1lr-tier1-lora
+condition: c1lr
+target: lora
+models: {g: Qwen/Qwen3-1.7B}
+tokenizer: Qwen/Qwen3-1.7B
+train_files: [a_train, b_train, joint_train]
+eval_files: [joint_id_test, joint_ood_key, a_id_test, b_id_test]
+lora: {rank: 256, alpha_ratio: 2.0}
+train: {epochs: 20, batch: 64, lr: 1.0e-4, warmup_frac: 0.02, eval_steps: 1000, eval_rows: 500,
+        save_steps: 1000}

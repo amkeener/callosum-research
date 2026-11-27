@@ -1,0 +1,24 @@
+# Tier 3 stage 1, NARROWED (Ender 2026-10-31; the 59 GPU-h budget is retired). One question: does the gated projector
+# (C3 = C8 + gates) cut hub interference relative to C8-LLaVA at accuracy parity, with the hiding benefit above 0?
+# Two arms (C3, C8-LLaVA) plus controls (C3-shuf, C7 blind), capped at 15 GPU-h. Preconditions: C8 passes the
+# attribute bar (+15, scene-bootstrap CI excluding 0) and c2hid (slots hidden, step 0) within 0.03 of the plain hub.
+# Either fails -> tier 3 is cut and recorded; the write-up uses tiers 0-2. No projector rebuild, no stage 3; stage 2
+# only as one RT-q arm if time is left at the end. Cut from the old list: C8-BLIP2, C5, C7 s43-44, C8-cont.
+# Run with: bash experiments/tier1/chain.sh --tier 3 --stages experiments/tier3/stages/stage1.txt
+# Budget: C8 s43-44 2 x 2.0, C3-shuf 2.5, C3 x3 7.5 (caps) = 14.0 + evals (tier 3 <= 15 GPU-h; the daily limit was
+# lifted by Ender 2026-10-31, so no hold). Lines already done (cache, landmarks, C7/C8 s42, gate) skip or re-read.
+# Split for the tier 4 probe (Ender: under the GPU lock, between tier 3 jobs): this file ends after C8 s44;
+# stage1b2.txt holds C3-shuf, C3 x3 and the hiding evals.
+cmd python3 scripts/dl385/_tier3_cache_features.py --data data/tier3 --min-free-gb 20
+model ./scratch/tier2/runs/spec-b3r-tier2-s0/final c2-tier3-plain --data data/tier3 --tokenizer Qwen/Qwen3-0.6B --files blind_test hub_conflict_test irrelevant_test joint_test
+train configs/tier3/c2-tier3.yaml 42
+eval c2-tier3-s42 --force-hide 1 --files vqa_test irrelevant_test hub_conflict_test joint_test
+train configs/tier3/c7-tier3-lora.yaml 42
+eval c7-tier3-lora-s42 --files blind_test
+train configs/tier3/c8llava-tier3.yaml 42
+cmd python3 scripts/dl385/_tier3_attr_rows.py --data data/tier3 --min-rows 1000
+cmd python3 scripts/dl385/_tier3_c8_gate.py --run ./scratch/tier3/runs/c8llava-tier3-s42 --results ./scratch/tier3/results.jsonl --blind c7 --family file --test-file vqa_attr_test --data data/tier3 --preds ./scratch/tier3/preds --plateau-mode means --plateau 0.01 --plateau-report-only
+train configs/tier3/c2hid-tier3.yaml 42
+cmd python3 -c "import json,sys; r=[json.loads(x) for x in open('./scratch/tier3/results.jsonl')]; a={x['split']:x['accuracy'] for x in r if x['condition']=='c2hid' and x['seed']==42}; ok=abs(a['hub_conflict_test']-0.817)<=0.03 and abs(a['irrelevant_test']-0.814)<=0.03; print('c2hid step-0', a.get('hub_conflict_test'), a.get('irrelevant_test'), 'PASS' if ok else 'FAIL'); sys.exit(0 if ok else 1)"
+train configs/tier3/c8llava-tier3.yaml 43
+train configs/tier3/c8llava-tier3.yaml 44

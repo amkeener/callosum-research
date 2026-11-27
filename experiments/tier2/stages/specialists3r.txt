@@ -1,0 +1,4 @@
+# B3 retrain (2026-10-30 standing rules; README "B3 gate"): lr 5e-5, early stop on mascot >= 0.95 AND chair >= 0.95
+# AND b_id_test >= 0.672. Eval on the gate splits + leakage floors (B3 alone on joint_fresh_key / rt_test).
+train configs/tier2/specialist_b3r.yaml 0
+eval spec-b3r-tier2-s0 --files b_id_test b_unknown_test b3_chair_test b3_inline_test b3_mascot_test b3_conflict_test joint_fresh_key confab_fresh rt_test

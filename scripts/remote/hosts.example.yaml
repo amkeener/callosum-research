@@ -1,0 +1,14 @@
+# Example host descriptor for scripts/remote/*. Copy to hosts.yaml and fill in.
+# The experiments ran on one GPU box ("dl385": RTX 6000 24 GB Turing, EPYC 7443, 188 GB)
+# driven from a dev laptop ("yoga"); the names are kept because scripts and logs use them.
+hosts:
+  dl385:
+    ip: "<host-ip>"
+    ssh_user: user
+    ssh_method: key
+    role: gpu-build
+    repo: ~/callosum
+    venv: ~/callosum/.venv
+    scratch: /path/to/nvme/callosum
+    hf_home: /path/to/nvme/hf
+    nice: 10

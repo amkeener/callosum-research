@@ -1,0 +1,16 @@
+# Tier 2 specialist A (plan-adw-phase2-tier2-data step 3): Qwen3-0.6B full fine-tune on corpus A (6000 facts
+# about 2000 fictional people: three phrasings each plus three inline contexts "<context><P>'s <rel>" -> " <O>",
+# so A retrieves the object right after the phrase, where the writer's steps start). Recipe = tier 1's
+# inline A: fp32, lr 1e-5 (tier 1 lesson: 1e-4 sat on the pre-memorisation plateau), early stop on held-out
+# phrasing recall 0.95. Budget cap 2.5 GPU-h (plan estimate 1.5).
+run: spec-a-tier2
+condition: specialist-a
+target: full
+models: {a: Qwen/Qwen3-0.6B}
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier2
+train_files: [a_train, a_inline_train]
+eval_files: [a_id_test, a_inline_test]
+early_stop: {file: a_id_test, accuracy: 0.95}
+train: {epochs: 30, batch: 128, lr: 1.0e-5, warmup_frac: 0.01, eval_steps: 500, eval_rows: 1000,
+        save_steps: 1000, fp16: false, budget_gpu_hours: 2.5, eval_batch: 512}

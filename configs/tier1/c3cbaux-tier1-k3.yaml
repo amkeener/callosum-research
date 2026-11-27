@@ -1,0 +1,18 @@
+# Aux-only codebook check (plan deviation 10, 2026-10-25): the v2 bridge trained on the codebook target
+# alone (ce_weight 0): each slot's write at the key span regresses onto the class mean of B's literal-prompt
+# state per (key index, offset, digit) over 800 joint_train rows (class-mean patching: 0.71 of the 0.95
+# ceiling). Pass (pre-registered): forced-write joint_id_test >= 0.47 via _forced_write_eval.py.
+run: c3cbaux-tier1-k3
+condition: c3cbaux
+target: bridge
+models: {a: "${CALLOSUM_SCRATCH}/tier1/runs/spec-a-inline-tier1-s0/final", b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [joint_train]
+eval_files: [joint_id_test, joint_ood_key]
+shuffle_writer: false
+bus: {k: 3, d_bus: 512, n_heads: 8, mode: narrow, write: codebook, tap_fracs: [0.25, 0.5, 0.75],
+      taps: {a: [27, 26, 25], b: [3, 7, 14]}}
+aux: {kind: digit_ce, codebook_rows: 800, weight: 1.0, ce_weight: 0.0}
+train: {epochs: 3, batch: 128, lr: 1.0e-3, warmup_frac: 0.03, eval_steps: 500, eval_rows: 500,
+        save_steps: 1000}

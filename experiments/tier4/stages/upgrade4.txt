@@ -1,0 +1,24 @@
+# Tier 4 step 14: the domain-update event that measures b (plan "Break-even": b = retrain one specialist + refit the
+# router), after rest4's routers and compose4 (needs spec-d{0..7}-tier4-s0, router-n8-tier4-s42 pure fp32 and
+# compose/T_n8.json). rest4's hook runs this file nested when it exists at that point; otherwise
+#   bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/upgrade4.txt
+# data:  data/tier4_v2 (configs/data/tier4_v2.yaml) is regenerated and checked against its committed manifest; d0..d7
+#        and every n{N} file are byte-identical to data/tier4's; the D0 v2 files add 10 % changed facts (280 of 2800).
+# train: specialist D0 retrained on d0v2_* (B3r recipe, cap 0.6 GPU-h), then evaluated on the changed and unchanged
+#        held-out-phrasing facts (the old spec-d0 too: changed ~0 before, restored after); the N = 8 router refitted
+#        from router-n8-tier4-s42/final on n8v2_router_train (2 epochs, cap 0.2 GPU-h).
+# eval:  composition (C6 and C3-soft at compose4's T) on the 2-hop chains whose hop-1 fact changed / did not change:
+#        (1) --tag v1: the pre-update system (spec-d0 v1, oracle routing) against the v2 answers: changed ~0, unchanged =
+#            the pre-update accuracy; (2) --tag v2: spec-d0 replaced by spec-d0v2 (--spec-override 0=...), oracle
+#            routing; (3) the same with the refitted router (its error_split is read against (2)).
+# b:     scripts/dl385/_tier4_upgrade_b.py -> $CALLOSUM_SCRATCH/tier4/b_of_n8.json = {b, parts} from the two
+#        summary.json files. Outputs under $CALLOSUM_SCRATCH/tier4/compose/ (preds/, results.jsonl, upgrade_*.json).
+data configs/data/tier4_v2.yaml
+train configs/tier4/specialist_d0v2.yaml 0
+eval spec-d0v2-tier4-s0 --files d0v2_changed_test d0v2_unchanged_test
+eval spec-d0-tier4-s0 --data data/tier4_v2 --files d0v2_changed_test d0v2_unchanged_test
+train configs/tier4/router_n8v2.yaml 42
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c6 c3soft --T-from ./scratch/tier4/compose/T_n8.json --data data/tier4_v2 --files n8v2_joint_test2_changed n8v2_joint_test2_unchanged --tag v1 --json ./scratch/tier4/compose/upgrade_pre_n8.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --arm c6 c3soft --T-from ./scratch/tier4/compose/T_n8.json --data data/tier4_v2 --spec-override 0=spec-d0v2-tier4-s0 --files n8v2_joint_test2_changed n8v2_joint_test2_unchanged --tag v2 --json ./scratch/tier4/compose/upgrade_n8.json
+cmd python3 scripts/dl385/_tier4_compose.py --n 8 --router router-n8v2-tier4-s42 --arm c6 c3soft --T-from ./scratch/tier4/compose/T_n8.json --data data/tier4_v2 --spec-override 0=spec-d0v2-tier4-s0 --files n8v2_joint_test2_changed n8v2_joint_test2_unchanged --tag v2 --json ./scratch/tier4/compose/upgrade_router-n8v2-tier4-s42.json
+cmd python3 scripts/dl385/_tier4_upgrade_b.py

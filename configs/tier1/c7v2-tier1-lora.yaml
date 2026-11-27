@@ -1,0 +1,12 @@
+# C7 on recipe v2: LoRA on B (the reader), rank matched to c3v2's trainable count in B's loss path,
+# same joint_train, same 10 epochs and lr 1e-3 as the bridge (deviation 4). No second model.
+run: c7v2-tier1-lora
+condition: c7v2
+target: lora
+models: {b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [joint_train]
+eval_files: [joint_id_test, joint_ood_key, b_id_test]
+lora: {rank: match, alpha_ratio: 2.0, match_bus: {k: 16, d_bus: 512, n_heads: 8, mode: narrow, write: interp}}
+train: {epochs: 10, batch: 128, lr: 1.0e-3, warmup_frac: 0.03, eval_steps: 500, eval_rows: 500,
+        save_steps: 1000}

@@ -1,0 +1,18 @@
+{
+  "approach": "A",
+  "mode": "sharer",
+  "dataset": "ceval",
+  "tag": "",
+  "seed": null,
+  "answer_method": "generate",
+  "include_response": false,
+  "limit": null,
+  "checkpoint": null,
+  "max_new_tokens": 64,
+  "use_template": true,
+  "config_path": "./scratch/c2c/eval/A-sharer-ceval/config.yaml",
+  "started": 1792281764,
+  "finished": 1792287351,
+  "elapsed_s": 5587,
+  "rc": 0
+}

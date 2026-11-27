@@ -1,0 +1,8 @@
+# Tier 2 C1-CoT seeds 43-44: s42 landed within 0.15 of C3-soft (0.936 vs 0.944), so the pre-registered rule runs them.
+train configs/tier2/c1cot-tier2-lora.yaml 43 --budget-gpu-hours 1.86
+eval c1cot-tier2-lora-s43 --files joint_fresh_key confab_fresh a_id_test_fresh b_id_test
+train configs/tier2/c1cot-tier2-lora.yaml 44 --budget-gpu-hours 1.86
+eval c1cot-tier2-lora-s44 --files joint_fresh_key confab_fresh a_id_test_fresh b_id_test
+# Calibration on s43-44 (robustness; the pre-registered decision rests on s42, landed 2026-10-31).
+cmd python3 scripts/dl385/_tier2_c1_calib.py ./scratch/tier2/runs/c1cot-tier2-lora-s43 --files confab_fresh joint_fresh_key --json ./scratch/tier2/c1cot_calib_s43.json
+cmd python3 scripts/dl385/_tier2_c1_calib.py ./scratch/tier2/runs/c1cot-tier2-lora-s44 --files confab_fresh joint_fresh_key --json ./scratch/tier2/c1cot_calib_s44.json

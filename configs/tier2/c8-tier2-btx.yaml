@@ -1,0 +1,13 @@
+# Tier 2 C8 (plan step 13): BTX merge of the two specialists, only the per-layer routers train (tier 1 recipe).
+run: c8-tier2-btx
+condition: c8
+target: router
+models: {a: "${CALLOSUM_SCRATCH}/tier2/runs/spec-a-tier2-s0/final", b: "${CALLOSUM_SCRATCH}/tier2/runs/spec-b-tier2-s0/final"}
+reader: b
+btx_shared: avg
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier2
+train_files: [joint_train]
+eval_files: [joint_val_key, joint_id_test, a_id_test, b_id_test]
+train: {epochs: 20, batch: 128, lr: 1.0e-3, warmup_frac: 0.03, eval_steps: 200, eval_rows: 500,
+        save_steps: 500, eval_batch: 512, select_file: joint_val_key, budget_gpu_hours: 1.5}

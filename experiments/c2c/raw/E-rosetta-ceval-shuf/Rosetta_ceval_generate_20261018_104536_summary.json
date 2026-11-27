@@ -1,0 +1,428 @@
+{
+  "model": "Rosetta",
+  "dataset": "ceval",
+  "answer_method": "generate",
+  "overall_accuracy": 0.4121698266083293,
+  "subjects": {
+    "accountant": 0.345372460496614,
+    "advanced_mathematics": 0.3236994219653179,
+    "art_studies": 0.348993288590604,
+    "basic_medicine": 0.3942857142857143,
+    "business_administration": 0.43853820598006643,
+    "chinese_language_and_literature": 0.3349282296650718,
+    "civil_servant": 0.38927738927738925,
+    "clinical_medicine": 0.35,
+    "college_chemistry": 0.2857142857142857,
+    "college_economics": 0.352112676056338,
+    "college_physics": 0.2784090909090909,
+    "college_programming": 0.3538011695906433,
+    "computer_architecture": 0.42487046632124353,
+    "computer_network": 0.43859649122807015,
+    "discrete_mathematics": 0.3137254901960784,
+    "education_science": 0.45185185185185184,
+    "electrical_engineer": 0.30678466076696165,
+    "environmental_impact_assessment_engineer": 0.398576512455516,
+    "fire_engineer": 0.34397163120567376,
+    "high_school_biology": 0.45714285714285713,
+    "high_school_chemistry": 0.38953488372093026,
+    "high_school_chinese": 0.3258426966292135,
+    "high_school_geography": 0.42134831460674155,
+    "high_school_history": 0.4835164835164835,
+    "high_school_mathematics": 0.27710843373493976,
+    "high_school_physics": 0.3314285714285714,
+    "high_school_politics": 0.4943181818181818,
+    "ideological_and_moral_cultivation": 0.6162790697674418,
+    "law": 0.33031674208144796,
+    "legal_professional": 0.31627906976744186,
+    "logic": 0.3431372549019608,
+    "mao_zedong_thought": 0.5799086757990868,
+    "marxism": 0.5754189944134078,
+    "metrology_engineer": 0.4383561643835616,
+    "middle_school_biology": 0.578125,
+    "middle_school_chemistry": 0.6054054054054054,
+    "middle_school_geography": 0.5555555555555556,
+    "middle_school_history": 0.5603864734299517,
+    "middle_school_mathematics": 0.3898305084745763,
+    "middle_school_physics": 0.601123595505618,
+    "middle_school_politics": 0.5958549222797928,
+    "modern_chinese_history": 0.4858490566037736,
+    "operating_system": 0.40782122905027934,
+    "physician": 0.44243792325056436,
+    "plant_protection": 0.39195979899497485,
+    "probability_and_statistics": 0.26506024096385544,
+    "professional_tour_guide": 0.42857142857142855,
+    "sports_science": 0.4166666666666667,
+    "tax_accountant": 0.3431151241534989,
+    "teacher_qualification": 0.5338345864661654,
+    "urban_and_rural_planner": 0.4043062200956938,
+    "veterinary_medicine": 0.5142857142857142
+  },
+  "length_statistics": {
+    "subjects": {
+      "accountant": {
+        "avg_input_length": 175.4627539503386,
+        "avg_gen_length": 11.09255079006772,
+        "avg_length_ratio": 0.06317270509518125,
+        "accuracy": 0.345372460496614,
+        "total_samples": 443
+      },
+      "advanced_mathematics": {
+        "avg_input_length": 218.6242774566474,
+        "avg_gen_length": 8.00578034682081,
+        "avg_length_ratio": 0.03900973816526504,
+        "accuracy": 0.3236994219653179,
+        "total_samples": 173
+      },
+      "art_studies": {
+        "avg_input_length": 126.28187919463087,
+        "avg_gen_length": 8.98993288590604,
+        "avg_length_ratio": 0.07155211747015329,
+        "accuracy": 0.348993288590604,
+        "total_samples": 298
+      },
+      "basic_medicine": {
+        "avg_input_length": 132.76,
+        "avg_gen_length": 10.125714285714286,
+        "avg_length_ratio": 0.07648039870224475,
+        "accuracy": 0.3942857142857143,
+        "total_samples": 175
+      },
+      "business_administration": {
+        "avg_input_length": 152.01661129568106,
+        "avg_gen_length": 9.980066445182723,
+        "avg_length_ratio": 0.06794306565069731,
+        "accuracy": 0.43853820598006643,
+        "total_samples": 301
+      },
+      "chinese_language_and_literature": {
+        "avg_input_length": 131.05741626794259,
+        "avg_gen_length": 8.85645933014354,
+        "avg_length_ratio": 0.06879336031983939,
+        "accuracy": 0.3349282296650718,
+        "total_samples": 209
+      },
+      "civil_servant": {
+        "avg_input_length": 188.5967365967366,
+        "avg_gen_length": 10.636363636363637,
+        "avg_length_ratio": 0.05794927152648007,
+        "accuracy": 0.38927738927738925,
+        "total_samples": 429
+      },
+      "clinical_medicine": {
+        "avg_input_length": 148.275,
+        "avg_gen_length": 11.735,
+        "avg_length_ratio": 0.08193686708625765,
+        "accuracy": 0.35,
+        "total_samples": 200
+      },
+      "college_chemistry": {
+        "avg_input_length": 161.96875,
+        "avg_gen_length": 11.830357142857142,
+        "avg_length_ratio": 0.07617970832481076,
+        "accuracy": 0.2857142857142857,
+        "total_samples": 224
+      },
+      "college_economics": {
+        "avg_input_length": 144.8651911468813,
+        "avg_gen_length": 9.885311871227364,
+        "avg_length_ratio": 0.06917791361661084,
+        "accuracy": 0.352112676056338,
+        "total_samples": 497
+      },
+      "college_physics": {
+        "avg_input_length": 185.16477272727272,
+        "avg_gen_length": 11.068181818181818,
+        "avg_length_ratio": 0.058208269814894346,
+        "accuracy": 0.2784090909090909,
+        "total_samples": 176
+      },
+      "college_programming": {
+        "avg_input_length": 157.2748538011696,
+        "avg_gen_length": 10.637426900584796,
+        "avg_length_ratio": 0.068344204544215,
+        "accuracy": 0.3538011695906433,
+        "total_samples": 342
+      },
+      "computer_architecture": {
+        "avg_input_length": 141.15025906735752,
+        "avg_gen_length": 10.49740932642487,
+        "avg_length_ratio": 0.0745760344308935,
+        "accuracy": 0.42487046632124353,
+        "total_samples": 193
+      },
+      "computer_network": {
+        "avg_input_length": 142.4561403508772,
+        "avg_gen_length": 9.549707602339181,
+        "avg_length_ratio": 0.0681728615858953,
+        "accuracy": 0.43859649122807015,
+        "total_samples": 171
+      },
+      "discrete_mathematics": {
+        "avg_input_length": 169.3986928104575,
+        "avg_gen_length": 14.183006535947712,
+        "avg_length_ratio": 0.08197743525523207,
+        "accuracy": 0.3137254901960784,
+        "total_samples": 153
+      },
+      "education_science": {
+        "avg_input_length": 134.72592592592594,
+        "avg_gen_length": 10.337037037037037,
+        "avg_length_ratio": 0.07714783470685073,
+        "accuracy": 0.45185185185185184,
+        "total_samples": 270
+      },
+      "electrical_engineer": {
+        "avg_input_length": 151.22418879056048,
+        "avg_gen_length": 9.250737463126844,
+        "avg_length_ratio": 0.061439905577244436,
+        "accuracy": 0.30678466076696165,
+        "total_samples": 339
+      },
+      "environmental_impact_assessment_engineer": {
+        "avg_input_length": 154.82562277580072,
+        "avg_gen_length": 9.434163701067616,
+        "avg_length_ratio": 0.06195399396309249,
+        "accuracy": 0.398576512455516,
+        "total_samples": 281
+      },
+      "fire_engineer": {
+        "avg_input_length": 162.15602836879432,
+        "avg_gen_length": 8.886524822695035,
+        "avg_length_ratio": 0.05531081841495494,
+        "accuracy": 0.34397163120567376,
+        "total_samples": 282
+      },
+      "high_school_biology": {
+        "avg_input_length": 171.29714285714286,
+        "avg_gen_length": 12.628571428571428,
+        "avg_length_ratio": 0.07171350416378697,
+        "accuracy": 0.45714285714285713,
+        "total_samples": 175
+      },
+      "high_school_chemistry": {
+        "avg_input_length": 173.3139534883721,
+        "avg_gen_length": 13.936046511627907,
+        "avg_length_ratio": 0.08203444334083412,
+        "accuracy": 0.38953488372093026,
+        "total_samples": 172
+      },
+      "high_school_chinese": {
+        "avg_input_length": 236.67415730337078,
+        "avg_gen_length": 8.393258426966293,
+        "avg_length_ratio": 0.03599814620172491,
+        "accuracy": 0.3258426966292135,
+        "total_samples": 178
+      },
+      "high_school_geography": {
+        "avg_input_length": 143.92134831460675,
+        "avg_gen_length": 10.162921348314606,
+        "avg_length_ratio": 0.07137038932014239,
+        "accuracy": 0.42134831460674155,
+        "total_samples": 178
+      },
+      "high_school_history": {
+        "avg_input_length": 163.56593406593407,
+        "avg_gen_length": 9.840659340659341,
+        "avg_length_ratio": 0.06080733283161214,
+        "accuracy": 0.4835164835164835,
+        "total_samples": 182
+      },
+      "high_school_mathematics": {
+        "avg_input_length": 186.0120481927711,
+        "avg_gen_length": 10.228915662650602,
+        "avg_length_ratio": 0.05663404604192036,
+        "accuracy": 0.27710843373493976,
+        "total_samples": 166
+      },
+      "high_school_physics": {
+        "avg_input_length": 181.75428571428571,
+        "avg_gen_length": 10.805714285714286,
+        "avg_length_ratio": 0.060430582616831534,
+        "accuracy": 0.3314285714285714,
+        "total_samples": 175
+      },
+      "high_school_politics": {
+        "avg_input_length": 199.2443181818182,
+        "avg_gen_length": 11.488636363636363,
+        "avg_length_ratio": 0.05813348567199159,
+        "accuracy": 0.4943181818181818,
+        "total_samples": 176
+      },
+      "ideological_and_moral_cultivation": {
+        "avg_input_length": 133.33139534883722,
+        "avg_gen_length": 8.703488372093023,
+        "avg_length_ratio": 0.06630321763402111,
+        "accuracy": 0.6162790697674418,
+        "total_samples": 172
+      },
+      "law": {
+        "avg_input_length": 173.67420814479638,
+        "avg_gen_length": 9.167420814479637,
+        "avg_length_ratio": 0.054155762004133905,
+        "accuracy": 0.33031674208144796,
+        "total_samples": 221
+      },
+      "legal_professional": {
+        "avg_input_length": 216.73488372093024,
+        "avg_gen_length": 14.311627906976744,
+        "avg_length_ratio": 0.06794134741868574,
+        "accuracy": 0.31627906976744186,
+        "total_samples": 215
+      },
+      "logic": {
+        "avg_input_length": 245.02941176470588,
+        "avg_gen_length": 20.818627450980394,
+        "avg_length_ratio": 0.08515035475415363,
+        "accuracy": 0.3431372549019608,
+        "total_samples": 204
+      },
+      "mao_zedong_thought": {
+        "avg_input_length": 142.17351598173516,
+        "avg_gen_length": 8.73972602739726,
+        "avg_length_ratio": 0.06307183169760326,
+        "accuracy": 0.5799086757990868,
+        "total_samples": 219
+      },
+      "marxism": {
+        "avg_input_length": 135.54189944134077,
+        "avg_gen_length": 9.519553072625698,
+        "avg_length_ratio": 0.0706888884809344,
+        "accuracy": 0.5754189944134078,
+        "total_samples": 179
+      },
+      "metrology_engineer": {
+        "avg_input_length": 141.02283105022832,
+        "avg_gen_length": 9.680365296803654,
+        "avg_length_ratio": 0.06973386048251289,
+        "accuracy": 0.4383561643835616,
+        "total_samples": 219
+      },
+      "middle_school_biology": {
+        "avg_input_length": 147.6875,
+        "avg_gen_length": 10.036458333333334,
+        "avg_length_ratio": 0.06834553318578546,
+        "accuracy": 0.578125,
+        "total_samples": 192
+      },
+      "middle_school_chemistry": {
+        "avg_input_length": 154.4162162162162,
+        "avg_gen_length": 12.08108108108108,
+        "avg_length_ratio": 0.0780036365868899,
+        "accuracy": 0.6054054054054054,
+        "total_samples": 185
+      },
+      "middle_school_geography": {
+        "avg_input_length": 140.0462962962963,
+        "avg_gen_length": 10.99074074074074,
+        "avg_length_ratio": 0.07786253587173339,
+        "accuracy": 0.5555555555555556,
+        "total_samples": 108
+      },
+      "middle_school_history": {
+        "avg_input_length": 144.71497584541063,
+        "avg_gen_length": 9.584541062801932,
+        "avg_length_ratio": 0.06682063545414946,
+        "accuracy": 0.5603864734299517,
+        "total_samples": 207
+      },
+      "middle_school_mathematics": {
+        "avg_input_length": 156.59887005649716,
+        "avg_gen_length": 8.542372881355933,
+        "avg_length_ratio": 0.05518780496399108,
+        "accuracy": 0.3898305084745763,
+        "total_samples": 177
+      },
+      "middle_school_physics": {
+        "avg_input_length": 155.79775280898878,
+        "avg_gen_length": 11.101123595505618,
+        "avg_length_ratio": 0.07124252252062777,
+        "accuracy": 0.601123595505618,
+        "total_samples": 178
+      },
+      "middle_school_politics": {
+        "avg_input_length": 175.88082901554404,
+        "avg_gen_length": 9.44041450777202,
+        "avg_length_ratio": 0.054445529769949874,
+        "accuracy": 0.5958549222797928,
+        "total_samples": 193
+      },
+      "modern_chinese_history": {
+        "avg_input_length": 143.50943396226415,
+        "avg_gen_length": 9.13679245283019,
+        "avg_length_ratio": 0.06459010485058088,
+        "accuracy": 0.4858490566037736,
+        "total_samples": 212
+      },
+      "operating_system": {
+        "avg_input_length": 128.0558659217877,
+        "avg_gen_length": 9.089385474860336,
+        "avg_length_ratio": 0.07124059630400083,
+        "accuracy": 0.40782122905027934,
+        "total_samples": 179
+      },
+      "physician": {
+        "avg_input_length": 143.04288939051918,
+        "avg_gen_length": 9.742663656884876,
+        "avg_length_ratio": 0.06984881841663557,
+        "accuracy": 0.44243792325056436,
+        "total_samples": 443
+      },
+      "plant_protection": {
+        "avg_input_length": 129.5075376884422,
+        "avg_gen_length": 8.517587939698492,
+        "avg_length_ratio": 0.06572008089014242,
+        "accuracy": 0.39195979899497485,
+        "total_samples": 199
+      },
+      "probability_and_statistics": {
+        "avg_input_length": 233.42168674698794,
+        "avg_gen_length": 13.63855421686747,
+        "avg_length_ratio": 0.057541982537453955,
+        "accuracy": 0.26506024096385544,
+        "total_samples": 166
+      },
+      "professional_tour_guide": {
+        "avg_input_length": 130.57894736842104,
+        "avg_gen_length": 9.387218045112782,
+        "avg_length_ratio": 0.07289498777971311,
+        "accuracy": 0.42857142857142855,
+        "total_samples": 266
+      },
+      "sports_science": {
+        "avg_input_length": 131.32222222222222,
+        "avg_gen_length": 9.955555555555556,
+        "avg_length_ratio": 0.07585505800763342,
+        "accuracy": 0.4166666666666667,
+        "total_samples": 180
+      },
+      "tax_accountant": {
+        "avg_input_length": 182.03386004514672,
+        "avg_gen_length": 10.126410835214447,
+        "avg_length_ratio": 0.05717774533505185,
+        "accuracy": 0.3431151241534989,
+        "total_samples": 443
+      },
+      "teacher_qualification": {
+        "avg_input_length": 149.97744360902254,
+        "avg_gen_length": 9.413533834586467,
+        "avg_length_ratio": 0.06360215533688339,
+        "accuracy": 0.5338345864661654,
+        "total_samples": 399
+      },
+      "urban_and_rural_planner": {
+        "avg_input_length": 147.30143540669857,
+        "avg_gen_length": 8.925837320574162,
+        "avg_length_ratio": 0.06148128666757197,
+        "accuracy": 0.4043062200956938,
+        "total_samples": 418
+      },
+      "veterinary_medicine": {
+        "avg_input_length": 137.5952380952381,
+        "avg_gen_length": 9.82857142857143,
+        "avg_length_ratio": 0.07248432827830537,
+        "accuracy": 0.5142857142857142,
+        "total_samples": 210
+      }
+    }
+  }
+}

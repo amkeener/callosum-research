@@ -1,0 +1,4 @@
+# Resume of stage1a after dl385 was rebooted at 08:01 UTC 2026-10-30 (train-c8llava-tier3-s42 had reached
+# checkpoint-4000 of 5124; --resume-from auto picks it up). C2 and C7 lines are done and not repeated.
+train configs/tier3/c8llava-tier3.yaml 42
+cmd python3 scripts/dl385/_tier3_c8_gate.py --run ./scratch/tier3/runs/c8llava-tier3-s42 --results ./scratch/tier3/results.jsonl --blind c7

@@ -1,0 +1,20 @@
+{
+  "model": "./scratch/c2c/ckpt/L_lora_r768_0.6_fp16_10pct-s42/final/merged-Qwen3-0.6B",
+  "dataset": "openbookqa",
+  "answer_method": "generate",
+  "overall_accuracy": 0.516,
+  "subjects": {
+    "SPLIT_0_OF_1": 0.516
+  },
+  "length_statistics": {
+    "subjects": {
+      "SPLIT_0_OF_1": {
+        "avg_input_length": 117.926,
+        "avg_gen_length": 6.606,
+        "avg_length_ratio": 0.05521662024519115,
+        "accuracy": 0.516,
+        "total_samples": 500
+      }
+    }
+  }
+}

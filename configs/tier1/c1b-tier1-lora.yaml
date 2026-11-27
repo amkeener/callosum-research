@@ -1,0 +1,13 @@
+# C1 generalist, budget (ii) = C3 + specialist A + specialist B GPU-hours (0.43 + 0.13 + 1.04 = 1.60 h), one seed.
+# Identical to c1-tier1-lora.yaml (budget (i) = C3's 0.43 h); a separate run / condition name so collect.py keeps
+# the two budgets apart. Budget on the command line: --budget-gpu-hours 1.60.
+run: c1b-tier1-lora
+condition: c1b
+target: lora
+models: {g: Qwen/Qwen3-1.7B}
+tokenizer: Qwen/Qwen3-1.7B
+train_files: [a_train, b_train, joint_train]
+eval_files: [joint_id_test, joint_ood_key, a_id_test, b_id_test]
+lora: {rank: 256, alpha_ratio: 2.0}
+train: {epochs: 20, batch: 64, lr: 2.0e-4, warmup_frac: 0.02, eval_steps: 1000, eval_rows: 500,
+        save_steps: 1000}

@@ -1,0 +1,9 @@
+# 2026-10-25 recipe v3 (dense channel target), one seed each, shuffled first; then C7 at lr 3e-4; then the
+# two-stage arm; eval-time shuffle and probes on C3. ~2 GPU-h. G1 is read on joint_ood_key only.
+train configs/tier1/c3shufv3-tier1-k16.yaml 42
+train configs/tier1/c3v3-tier1-k16.yaml 42
+train configs/tier1/c7v3-tier1-lora.yaml 42
+train configs/tier1/c3v3st-tier1-k16.yaml 42
+eval c3v3-tier1-k16-s42 --eval-shuffle
+cmd nice -n 19 python3 scripts/dl385/_bridged_probe.py ./scratch/tier1/runs/c3v3-tier1-k16-s42 --files joint_id_test joint_ood_key --device cuda > ./scratch/logs/tier1-c3_v3-probe.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_forced_write_eval.py ./scratch/tier1/runs/c3v3-tier1-k16-s42 --device cuda > ./scratch/logs/tier1-c3_v3-forced.out 2>&1

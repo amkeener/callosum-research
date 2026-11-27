@@ -1,0 +1,20 @@
+# H3 (Andrew 2026-10-29, option (b), separate arm): c3step-tier2-k1 trained on joint_train + dis_train (4000
+# rows: B's own question with an irrelevant A-hop phrase, half type-matched, answer = B's). The bridge still writes
+# A's entity on the phrase; the signed gate can learn to suppress (m < 0) or close on distractors. Interference =
+# B's own-task accuracy with the bridge minus B alone on dis_test_matched / dis_test_mismatched (held-out people),
+# b_id_test and the B half of confab_test. Selection on joint_val_key only (as C3). Budget 2.6 GPU-h (1.31x rows).
+run: c3dis-tier2-k1
+condition: c3dis
+target: bridge
+models: {a: "${CALLOSUM_SCRATCH}/tier2/runs/spec-a-tier2-s0/final", b: "${CALLOSUM_SCRATCH}/tier2/runs/spec-b-tier2-s0/final"}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier2
+train_files: [joint_train, dis_train]
+eval_files: [joint_val_key, joint_id_test]
+shuffle_writer: false
+bus: {k: 1, d_bus: 512, n_heads: 8, mode: wide, write: codebook, corr_cap: 0.0, read: aligned, gate: signed,
+      writer_steps: 4, step_vocab: names, tap_fracs: [0.25, 0.5, 0.75], taps: {a: [27, 26, 25], b: [3, 7, 14]}}
+aux: {kind: digit_ce, codebook_rows: 12792, weight: 1.0, ce_weight: 1.0, teacher_force_epochs: 4}
+train: {epochs: 20, batch: 128, lr: 1.0e-3, warmup_frac: 0.03, eval_steps: 200, eval_rows: 500,
+        save_steps: 500, eval_batch: 512, select_file: joint_val_key, budget_gpu_hours: 2.6}

@@ -1,0 +1,36 @@
+# Tier 4 domain update (plan-adw-phase4-tier4 step 14, break-even b): configs/data/tier4.yaml plus the `upgrade`
+# block. Every key but `output` and `upgrade` is tier4.yaml's (a test asserts it), so d0..d7 and every n{N} file in
+# data/tier4_v2 are byte-identical to data/tier4's; the update adds the d0v2_* and n8v2_* files (callosum.data.tier4,
+# "Domain update"). Regenerating (Qwen3 tokenizer) reproduces data/tier4_v2/manifest.json.
+seed: 20261031
+n_max: 8                        # D0-D7 always generated; the N-world is the prefix D0..D(N-1)
+n_values: [2, 4, 8]
+entities_per_domain: 700        # corpus scale f = 0.7 (plan budget: 1000 at f = 1); step 3 may revise f
+kind_frac: {person: 0.4, org: 0.3, city: 0.3}
+orphan_frac: 0.03               # objects drawn from the orphan pool (no domain knows them): hop-2 / hop-3 unknowns
+orphans: 600                    # orphan pool size
+split: {val: 0.1, heldout: 0.2} # of each domain's entities; never in a joint_train or chain router_train row
+max_name_tokens: 4              # every entity can be an answer: 1-4 tokens
+tokenizer: Qwen/Qwen3-0.6B
+inline_contexts: 2              # per fact, the empty context included (writer recall "<context><E>'s <rel>" -> " <O>")
+unknown_train_frac: 0.1         # d{k}_unknown_train rows / d{k}_train rows (B2's recipe)
+unknown_phrasings: 2            # train phrasings per (unknown-train name, relation)
+unknown_test_entities: 50       # per domain, d{k}_unknown_test (held-out phrasing)
+unknown_eval_entities: {val: 300, test: 300}  # hop-1 unknowns of conf_val / confab; nobody is trained on them
+joint_per_pair: 770             # owner 2026-10-31: chains per ordered pair (d1, d2) in n{N}_joint_train at every N
+hop3_frac: 0.25                 # of each pair's chains (3-hop d3 balanced over the prefix minus d2)
+joint_intermediates: any        # hop-1 subjects are train entities; intermediates any known entity (tier 2 precedent)
+sizes:
+  id_test: 1000                 # per domain
+  inline_test: 1000             # per domain
+  joint_val: 1000               # val entities, hop3_frac 3-hop
+  joint_test2: 2000             # held-out entities (capped by supply; distinct phrasings top a short supply up)
+  joint_test3: 1000
+  confab: {known2: 1000, known3: 500, hop1: 500, hop2: 500, hop3: 500}
+  conf_val: {known: 500, unknown: 500}   # val entities; C3-soft's T is chosen on it by AURC
+output: {dir: "data/tier4_v2", sample_rows: 20}
+upgrade: {domain: 0, frac: 0.10, stream: v2, n: 8, chains: 500}
+# 10 % of D0's 2800 facts re-drawn on the stream "{seed}:d0:v2:*" (280 changed). n8v2_joint_test2_{changed,unchanged}
+# hold 500 rows each: the changed file's supply is ~950 crossing 2-hop chains, ~210 of them from held-out subjects, so
+# it takes held-out, then val, then train subjects (manifest `upgrade` counts them); the unchanged file is all held-out.
+# A chain in a test file is never a router refit row; the refit's hop rows come from the remaining changed train chains.

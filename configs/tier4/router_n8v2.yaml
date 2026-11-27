@@ -1,0 +1,17 @@
+# Tier 4 domain update (plan-adw-phase4-tier4 step 14, "Break-even" b): the N = 8 router refitted on D0 v2. It starts
+# from the trained pure-fp32 router's weights (models: router-n8-tier4-s42/final; RunConfig expands
+# ${CALLOSUM_SCRATCH}, which scripts/remote/env.sh sets on dl385), and trains on router_n8.yaml's recipe (full
+# fine-tune, pure fp32, never bf16, lr 5e-5, batch 128) for 2 epochs over n8v2_router_train (one phrasing per D0 fact
+# plus every hop of the changed 2-hop chains of train subjects that are not in a test file, ~3.7k rows, ~58 steps),
+# cap 0.2 GPU-h. n8_router_test (the v1 world's held-out chains, byte-identical in data/tier4_v2) is logged, never
+# selected on: the refit must still route every other domain. Its summary.json gpu_hours is the router term of b.
+run: router-n8v2-tier4
+condition: router-n8v2
+target: full
+models: {r: "${CALLOSUM_SCRATCH}/tier4/runs/router-n8-tier4-s42/final"}
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier4_v2
+train_files: [n8v2_router_train]
+eval_files: [n8_router_test]
+train: {epochs: 2, batch: 128, lr: 5.0e-5, warmup_frac: 0.01, eval_steps: 25, eval_rows: 2000,
+        save_steps: 0, fp16: false, budget_gpu_hours: 0.2, eval_batch: 512}

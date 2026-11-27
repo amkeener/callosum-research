@@ -1,0 +1,6 @@
+# Tier 2 continuous writer steps (the pure latent arm; c3step is the text-scaffolded read): shuffled control
+# first, then three seeds. Runs after c3.txt.
+train configs/tier2/c3shufctf-tier2-k1.yaml 42
+train configs/tier2/c3ctf-tier2-k1.yaml 42
+train configs/tier2/c3ctf-tier2-k1.yaml 43
+train configs/tier2/c3ctf-tier2-k1.yaml 44

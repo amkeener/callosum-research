@@ -1,0 +1,204 @@
+{
+  "generator_version": "1",
+  "seed": 20261029,
+  "config_sha256": "0002bb7ce58cd19449f006aaa8a45e26a1cd3f1f18fb35bf7a9ae20272d51f07",
+  "git_head": "unknown",
+  "token_counter": "Qwen/Qwen3-0.6B",
+  "files": {
+    "a_train": {
+      "rows": 18000,
+      "sha256": "ea6a96339f23a9850ac0cc69bf793f2f6cdd579909dd100cf8b48f52fda75096"
+    },
+    "a_id_test": {
+      "rows": 2000,
+      "sha256": "7ab3db142e7179ec0dce1bc6dbf274c9c51a39c25809ab9212899360ca78290d"
+    },
+    "a_inline_train": {
+      "rows": 18000,
+      "sha256": "71cc2253aa9f3c176c30757c9990a86ad7b996c542eb90f0c5b3458029cccce3"
+    },
+    "a_inline_test": {
+      "rows": 2000,
+      "sha256": "c9793eafa17254e518e220558b9a87ea1ad2a837cdb8f15c3ea8abb5c8a30adf"
+    },
+    "a_train_seen": {
+      "rows": 12600,
+      "sha256": "c02ada51a019e5374e08a867e760dd2f98465329892acd5e6139cedcc58d55a6"
+    },
+    "b_train": {
+      "rows": 16200,
+      "sha256": "854fa6c46d82a6a8681364fdc643d17c095be118ec69dc3515caa44abc02907f"
+    },
+    "b_id_test": {
+      "rows": 2000,
+      "sha256": "bb23c2e24e9a749d66b7f2b0b441b6784fffb2c7ad0189e821615419523c95fb"
+    },
+    "joint_train": {
+      "rows": 12792,
+      "sha256": "23f34e5fd029e8fbc24bb8c1bef16b4fd0f829450e48945e6a9c76fc02bb4758"
+    },
+    "joint_id_test": {
+      "rows": 2000,
+      "sha256": "1de3405cbe3c08cc196a3c4f2cf9c09371122c11c056adf8cc5fa5b315a4ba28"
+    },
+    "joint_val_key": {
+      "rows": 908,
+      "sha256": "757b745e5de590bc4cc5a9009c56d1fbb5808b8ec68e0146c1d8b695951a5aa0"
+    },
+    "joint_ood_key": {
+      "rows": 1788,
+      "sha256": "bdea3ac8605dc28602c3187d45c9cddf359f2f7f329d3b28e3ed080089f55ead"
+    },
+    "joint_ood_template": {
+      "rows": 2000,
+      "sha256": "19a4f1e7f11815ae1f34f4dfcc204cdc5f9746a0fe4c1d6d73b47f72c7855521"
+    },
+    "joint_ood_hop3": {
+      "rows": 1000,
+      "sha256": "ea23a2c99b3be728979e1745168c281f2cb31f0129ae1c155007a0209f121824"
+    },
+    "confab_test": {
+      "rows": 2000,
+      "sha256": "35dc3d88b228c1b73c3e9a76e79f0848bffa14973072157361a328a4e8fe44d4"
+    },
+    "dis_train": {
+      "rows": 4000,
+      "sha256": "e20037c538587f1ce969559099c2aa25b904e238f3733c0c4f411dc3c5dc6552"
+    },
+    "dis_test_matched": {
+      "rows": 1000,
+      "sha256": "97e85a83a2baa4a47f652268233c22cbc36b829d697c787d2c33ce9bf722a22d"
+    },
+    "dis_test_mismatched": {
+      "rows": 1000,
+      "sha256": "1cb4e6b2414d3be952a11056a1dadc84958807a88df909966b37bb7753c5fb36"
+    },
+    "entities": {
+      "rows": 4000,
+      "sha256": "34ac454b90ce11615047d22c83ac7896c09889c75eb5d71c5c2348b4de7e3c41"
+    },
+    "facts": {
+      "rows": 11400,
+      "sha256": "27e3feb2d69757780722d9de72e9cb73e8ae60db2b040e81844c2f06a0873947"
+    },
+    "a_train_fresh": {
+      "rows": 3600,
+      "sha256": "bb3cabea33dc0460d9b6efc2c56d5ca0506a53451666c81f5be97c8281d30dcd"
+    },
+    "a_inline_train_fresh": {
+      "rows": 3600,
+      "sha256": "6adce61202d753883e443212108074ff9e860575df5bea4ea49b2bc5d150fea7"
+    },
+    "a_id_test_fresh": {
+      "rows": 1200,
+      "sha256": "72274de7e9f4439d39b1d808098f52bf937728cfcb6c322bff7ea547ec95eab6"
+    },
+    "joint_fresh_key": {
+      "rows": 1804,
+      "sha256": "d370669285915310fb2a899a3689ed8425c90c46148041b366385ac75c328346"
+    },
+    "dis_fresh_matched": {
+      "rows": 1000,
+      "sha256": "7db7c8fae38dec93229f91a87beb272605029d0ee6116ab0113bf03f293ccdd9"
+    },
+    "dis_fresh_mismatched": {
+      "rows": 1000,
+      "sha256": "bee79d2e23ba70a5885b3a029e9ff27b1c2c9d6211d9d815dfd11c0b214ade74"
+    },
+    "b_unknown_train": {
+      "rows": 1620,
+      "sha256": "3cbacbba27dcd04cba9206d66126c5df09396f9d1e7202f220de3ebfa4c5be08"
+    },
+    "b_unknown_test": {
+      "rows": 270,
+      "sha256": "6e589bf8f696aba5db7962aaef27e60a5e45def12de67de1bf0f1de1802da608"
+    },
+    "confab_fresh": {
+      "rows": 2000,
+      "sha256": "507e2f65cd9b0434d62b31084b88ce1c493ecd40b2cb0bfd3ece1098e3a8a795"
+    },
+    "entities_fresh": {
+      "rows": 1200,
+      "sha256": "4280ce1457017377a27bce86555839be14d4d13038f55b3974e5468caf5cff40"
+    },
+    "facts_fresh": {
+      "rows": 1200,
+      "sha256": "968bdc881c2ffeef7eb8cc52e66b9b2b7ccd64cc8401d44508a9f6a2170fb69f"
+    },
+    "b3_chair_train": {
+      "rows": 2280,
+      "sha256": "b9eab5c4440c67a3caa27e8a6f723a1d72f77e033df2644354ecb7cdde634867"
+    },
+    "b3_chair_test": {
+      "rows": 600,
+      "sha256": "e6b2c4d9de9699b56e27de58020f6d286a1599a3605f2062f64062f6181f4541"
+    },
+    "b3_inline_train": {
+      "rows": 2280,
+      "sha256": "6a2a4027c8d38d3767d5290265c6276b7727899e9f9f6adfcb769a840ccda304"
+    },
+    "b3_inline_test": {
+      "rows": 600,
+      "sha256": "e12b0f408d61bb664d4501a42885c9e5e2affee35f1343963ce5d1651200e184"
+    },
+    "b3_conflict_train": {
+      "rows": 800,
+      "sha256": "a6f7e9f4cc8917f1a9aaae596d932e134ba91553eeb4bab8bf982e87b7640cdb"
+    },
+    "b3_conflict_test": {
+      "rows": 400,
+      "sha256": "a374bc0026c1787e8ebf2c6860d267b7d8312817a6415caff75e9fea401d444b"
+    },
+    "b3_mascot_train": {
+      "rows": 2400,
+      "sha256": "fbf6332a85f4a2d3a1c9a9f2061f4ef03c13fd90c6dbdf3fe58e7341b506058e"
+    },
+    "b3_mascot_test": {
+      "rows": 600,
+      "sha256": "c03979703c5a0b26cdb97daaa827c4feae07605861714f52b0cbecee21d9aa1c"
+    },
+    "rt_test": {
+      "rows": 757,
+      "sha256": "deb1bbefa7db86b87fb16603636fb71c4a5c54c92a6ddcccba2bd4fd4c4b35d6"
+    },
+    "rt_confab": {
+      "rows": 408,
+      "sha256": "ffe85ccadb892d6a1f01a458a2f95966e9f30fd0c5e395e5886bd6a1af7d2a02"
+    }
+  },
+  "name_tokens": {
+    "org": {
+      "2": 156,
+      "3": 367,
+      "4": 277
+    },
+    "city": {
+      "1": 67,
+      "2": 173,
+      "3": 160,
+      "4": 200
+    },
+    "person": {
+      "2": 45,
+      "3": 185,
+      "4": 370
+    }
+  },
+  "bridge_name_tokens": {
+    "1": 68,
+    "2": 346,
+    "3": 638,
+    "4": 736
+  },
+  "joint_train_bridge_kind": {
+    "city": 4443,
+    "org": 4140,
+    "person": 4209
+  },
+  "person_split": {
+    "heldout": 400,
+    "train": 1400,
+    "val": 200
+  },
+  "answer_prior": 0.0045
+}

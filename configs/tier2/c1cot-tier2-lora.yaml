@@ -1,0 +1,18 @@
+# Tier 2 C1-CoT (Ender 2026-10-30): C1 at budget (ii) composed nothing (0.004) while learning both halves (A 0.991,
+# B 0.862): the two-hop curse (Balesni et al. 2024; Allen-Zhu & Li, knowledge manipulation). C3-soft composes because
+# A names the intermediate before B answers. The fair generalist writes the intermediate first: every joint_train row
+# trains on "<relation 1>: <bridge>. <relation 2>: <answer>" (cot: true; callosum.eval.scoring.cot_target); one-hop rows
+# are unchanged; scoring reads the text after the last ": " and reports the intermediate's accuracy. Otherwise C1 at
+# budget (ii) exactly: Qwen3-1.7B LoRA r256, lr 1e-4, same files, 1.86 GPU-h on the stage line, seed 42.
+run: c1cot-tier2-lora
+condition: c1cot
+target: lora
+models: {g: Qwen/Qwen3-1.7B}
+tokenizer: Qwen/Qwen3-1.7B
+data_dir: data/tier2
+train_files: [a_train, a_inline_train, a_train_fresh, a_inline_train_fresh, b_train, b_unknown_train, joint_train]
+eval_files: [joint_val_key, joint_fresh_key, a_id_test_fresh, b_id_test]
+cot: true
+lora: {rank: 256, alpha_ratio: 2.0}
+train: {epochs: 20, batch: 64, lr: 1.0e-4, warmup_frac: 0.02, eval_steps: 1000, eval_rows: 500,
+        save_steps: 1000, eval_batch: 512, select_file: joint_val_key}

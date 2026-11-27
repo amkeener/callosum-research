@@ -1,0 +1,15 @@
+# Runtime dependencies. torch itself is installed separately from the cu128 index by
+# scripts/dl385/bootstrap-env.sh (see the pin and the sm_75 reasoning there).
+transformers>=4.57
+peft>=0.17
+accelerate>=1.10
+bitsandbytes>=0.47
+datasets>=4.0
+safetensors>=0.6
+sentencepiece
+tokenizers
+numpy
+pyyaml
+tqdm
+einops
+pillow              # tier 3: CLEVR images, typographic overlays, SigLIP preprocessing

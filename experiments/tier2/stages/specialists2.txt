@@ -1,0 +1,7 @@
+# Tier 2 confirmation specialists (Andrew 2026-10-29): A2 = A + the 400 fresh people's facts, B2 = B + "unknown"
+# answers about entities it never saw. The fix arm, the rebuilt continuous arm and the two-gate H3 run on A2 / B2
+# and confirm on joint_fresh_key / dis_fresh_* / confab_fresh; the original A / B results are the design split.
+train configs/tier2/specialist_a2.yaml 0
+eval spec-a2-tier2-s0 --files a_id_test_fresh a_id_test a_inline_test confab_fresh
+train configs/tier2/specialist_b2.yaml 0
+eval spec-b2-tier2-s0 --files b_unknown_test b_id_test confab_fresh joint_fresh_key dis_fresh_matched dis_fresh_mismatched

@@ -1,0 +1,21 @@
+{
+  "receiver": "./scratch/c2c/ckpt/L_lora_r32_0.6_fp16_10pct-s44/final/merged-Qwen3-0.6B",
+  "sharer": null,
+  "source_shuffle": "none",
+  "approach": "L",
+  "mode": "receiver",
+  "dataset": "openbookqa",
+  "tag": "r32-s44",
+  "seed": 44,
+  "answer_method": "generate",
+  "include_response": false,
+  "limit": null,
+  "checkpoint": null,
+  "max_new_tokens": 64,
+  "use_template": true,
+  "config_path": "./scratch/c2c/eval/L-receiver-openbookqa-r32-s44/config.yaml",
+  "started": 1794031413,
+  "finished": 1794031560,
+  "elapsed_s": 147,
+  "rc": 0
+}

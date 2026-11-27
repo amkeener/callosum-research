@@ -1,0 +1,2 @@
+# Phase-1 closure, chain 5 (post-G1): C8 BTX merge baseline, one seed. ~0.6 GPU-h.
+train configs/tier1/c8-tier1-btx.yaml 42

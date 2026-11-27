@@ -1,0 +1,16 @@
+# Tier 3 stage 1 (plan-adw-phase3-tier3-vision, Conditions). Hub = B3 (spec-b3r; its mascot gate >= 0.95 first),
+# frozen; frozen SigLIP-B/16 pass-1 features from $CALLOSUM_SCRATCH/tier3/features. Matched data (the same train
+# files) and matched compute (budget_gpu_hours 2.5 per seed as the cap, 4 epochs: raised 2026-10-30 after C8 s42 had not plateaued at 2). Run = condition-tier3-seed.
+# C7: LoRA on the hub, no image (capacity control; also the trained blind control): rank 3 on Qwen3-0.6B =
+# 1,892,352 params, within 5 % of C3's 1,841,154 (tests/test_tier3_vision.py). Same train files, read as text.
+run: c7-tier3-lora
+condition: c7
+target: lora
+models: {hub: "${CALLOSUM_SCRATCH}/tier2/runs/spec-b3r-tier2-s0/final"}
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier3
+train_files: [vqa_train, presup_train, hub_conflict_train, irrelevant_train, joint_train, clutter_train]
+eval_files: [blind_val, irrelevant_val, joint_val]
+lora: {rank: 3, alpha_ratio: 2.0}
+train: {epochs: 4, batch: 32, lr: 3.0e-4, warmup_frac: 0.03, weight_decay: 0.01, eval_steps: 500, eval_rows: 1000,
+        save_steps: 500, eval_batch: 64, select_file: blind_val, budget_gpu_hours: 2.5}

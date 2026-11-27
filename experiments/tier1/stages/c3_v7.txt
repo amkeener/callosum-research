@@ -1,0 +1,23 @@
+# 2026-10-25 data v7 decisive arms (plan-03 deviation 9, plan deviations 4-10). Run after specialists_v7
+# and the c6o check. Probes first (ceilings for the record), then the training-free pipeline (arm c9tf),
+# the aux-only codebook check with its forced-write eval, then shuffled, C3 (codebook write, k = 3 = one
+# digit slot per key), C7 (lr 3e-4), the end-loss-only codebook arm, the generic end-loss arm (c3v2, k16,
+# interp write), the two-stage arm; eval-time shuffle and probes on C3. ~3.5 GPU-h. G1: joint_ood_key only.
+# Guard: A-inline must have reached a_id_test >= 0.95 on the current data (results row with the committed
+# hash), otherwise the chain aborts here (exit 5) instead of training bridges on a broken A.
+cmd python3 -c "import json,hashlib; sha=hashlib.sha256(open('data/tier1/a_id_test.jsonl','rb').read()).hexdigest(); rows=[json.loads(l) for l in open('./scratch/tier1/results.jsonl')]; ok=[r for r in rows if r.get('condition')=='specialist-a-inline' and r.get('split')=='a_id_test' and r.get('data_sha256')==sha and r['accuracy']>=0.95]; print('A ok' if ok else 'A below 0.95 or missing'); raise SystemExit(0 if ok else 1)"
+cmd nice -n 19 python3 scripts/dl385/_a_value_probe.py ./scratch/tier1/runs/spec-a-inline-tier1-s0/final --layers 26 27 28 --device cuda > ./scratch/logs/tier1-v7-a-value-probe.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_patch_probe.py ./scratch/tier1/runs/spec-b-tier1-s0/final --limit 1000 --layers 4 8 15 --modes pad --device cuda > ./scratch/logs/tier1-v7-patch.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_classmean_patch.py ./scratch/tier1/runs/spec-b-tier1-s0/final --limit 1000 --device cuda > ./scratch/logs/tier1-v7-classmean.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_tf_pipeline.py ./scratch/tier1/runs/spec-a-inline-tier1-s0/final ./scratch/tier1/runs/spec-b-tier1-s0/final --limit 2000 --device cuda > ./scratch/logs/tier1-v7-tf-pipeline.out 2>&1
+train configs/tier1/c3cbaux-tier1-k3.yaml 42
+cmd nice -n 19 python3 scripts/dl385/_forced_write_eval.py ./scratch/tier1/runs/c3cbaux-tier1-k3-s42 --device cuda > ./scratch/logs/tier1-v7-cbaux-forced.out 2>&1
+train configs/tier1/c3shufv4-tier1-k3.yaml 42
+train configs/tier1/c3v4-tier1-k3.yaml 42
+train configs/tier1/c7v3-tier1-lora.yaml 42
+train configs/tier1/c3v4e-tier1-k3.yaml 42
+train configs/tier1/c3v2-tier1-k16.yaml 42
+train configs/tier1/c3v4st-tier1-k3.yaml 42
+eval c3v4-tier1-k3-s42 --eval-shuffle
+cmd nice -n 19 python3 scripts/dl385/_bridged_probe.py ./scratch/tier1/runs/c3v4-tier1-k3-s42 --files joint_id_test joint_ood_key --device cuda > ./scratch/logs/tier1-v7-c3v4-probe.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_forced_write_eval.py ./scratch/tier1/runs/c3v4-tier1-k3-s42 --device cuda > ./scratch/logs/tier1-v7-c3v4-forced.out 2>&1

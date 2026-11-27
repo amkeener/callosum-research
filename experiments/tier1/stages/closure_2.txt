@@ -1,0 +1,17 @@
+# 2026-10-26 phase-1 closure, chain 2 (plan-adw-phase1-closure-g1 step 4). C3 = c3al by the pre-registered
+# threshold (s42 joint_ood_key 0.7115 on 2000 rows, >= 0.70). Shuffled control seeds first, then C3 seeds, C7 at
+# matched data (c7v3, rank matched to the 15.8 M codebook bus) seeds, C7 at the aligned bus's rank (c7al, for the
+# record; kill after s42 if the card is needed), then eval-time shuffle on each C3 seed. ~3.5 GPU-h at 0.43 h per
+# bridge run and 0.54 h per c7v3 run. L32-full is on hold (preempt.sh hold); this chain requests/releases around it.
+train configs/tier1/c3shufal-tier1-k1.yaml 43
+train configs/tier1/c3shufal-tier1-k1.yaml 44
+train configs/tier1/c3al-tier1-k1.yaml 43
+train configs/tier1/c3al-tier1-k1.yaml 44
+train configs/tier1/c7v3-tier1-lora.yaml 43
+train configs/tier1/c7v3-tier1-lora.yaml 44
+eval c3al-tier1-k1-s42 --eval-shuffle
+eval c3al-tier1-k1-s43 --eval-shuffle
+eval c3al-tier1-k1-s44 --eval-shuffle
+train configs/tier1/c7al-tier1-lora.yaml 42
+train configs/tier1/c7al-tier1-lora.yaml 43
+train configs/tier1/c7al-tier1-lora.yaml 44

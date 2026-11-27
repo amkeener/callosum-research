@@ -1,0 +1,20 @@
+{
+  "model": "./scratch/c2c/ckpt/L_lora_r768_0.6_fp16_10pct-s42/final/merged-Qwen3-0.6B",
+  "dataset": "ai2-arc",
+  "answer_method": "generate",
+  "overall_accuracy": 0.48869565217391303,
+  "subjects": {
+    "SPLIT_0_OF_1": 0.48869565217391303
+  },
+  "length_statistics": {
+    "subjects": {
+      "SPLIT_0_OF_1": {
+        "avg_input_length": 141.31739130434784,
+        "avg_gen_length": 9.184347826086956,
+        "avg_length_ratio": 0.06376241099556362,
+        "accuracy": 0.48869565217391303,
+        "total_samples": 1150
+      }
+    }
+  }
+}

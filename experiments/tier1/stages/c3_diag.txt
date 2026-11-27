@@ -1,0 +1,6 @@
+# 2026-10-25: C3 on both fixes still at the marginal floor (joint_ood_key 0.009, loss 1.3 from step 180).
+# Transport-only task (bridge trained on A's recall rows, B answers) at two learning rates, then the
+# joint task at lr 1e-3.
+train configs/tier1/c3xfer-tier1-k16.yaml 42
+train configs/tier1/c3xfer-tier1-k16-lr1e-4.yaml 42
+train configs/tier1/c3-tier1-k16-lr1e-3.yaml 42

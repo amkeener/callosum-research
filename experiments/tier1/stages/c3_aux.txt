@@ -1,0 +1,4 @@
+# 2026-10-25 aux-only transport check (plan deviation 6): ~0.3 GPU-h. Pass = forced-write joint_id_test >= 0.47.
+train configs/tier1/c3aux-tier1-k16.yaml 42
+cmd nice -n 19 python3 scripts/dl385/_forced_write_eval.py ./scratch/tier1/runs/c3aux-tier1-k16-s42 --device cuda > ./scratch/logs/tier1-c3_aux-forced.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_bridged_probe.py ./scratch/tier1/runs/c3aux-tier1-k16-s42 --files joint_id_test joint_ood_key --device cuda > ./scratch/logs/tier1-c3_aux-probe.out 2>&1

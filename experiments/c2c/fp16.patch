@@ -1,0 +1,349 @@
+diff --git a/rosetta/baseline/multi_stage.py b/rosetta/baseline/multi_stage.py
+index b39fe48..4d60843 100644
+--- a/rosetta/baseline/multi_stage.py
++++ b/rosetta/baseline/multi_stage.py
+@@ -8,6 +8,7 @@ This module provides utilities for multi-stage evaluation where:
+ 
+ from typing import Dict, Optional, Any
+ import torch
++from rosetta.utils.dtype import model_dtype
+ from transformers import (
+     # Qwen2_5_VLForConditionalGeneration,
+     AutoProcessor,
+@@ -59,11 +60,11 @@ class TwoStageInference:
+         if context_path == "google/gemma-3-1b-it":
+             torch._dynamo.config.cache_size_limit = 64
+             self.context_model = AutoModelForCausalLM.from_pretrained(
+-                context_path, torch_dtype=torch.bfloat16, device_map={"": self.device}, sliding_window=4096
++                context_path, torch_dtype=model_dtype(), device_map={"": self.device}, sliding_window=4096
+             )
+         else:
+             self.context_model = AutoModelForCausalLM.from_pretrained(
+-                context_path, torch_dtype=torch.bfloat16, device_map={"": self.device}
++                context_path, torch_dtype=model_dtype(), device_map={"": self.device}
+             )
+         # Apply generation config to context model
+         apply_generation_config(self.context_model, self.generation_config)
+@@ -71,7 +72,7 @@ class TwoStageInference:
+         # Load answer LLM
+         self.answer_tokenizer = AutoTokenizer.from_pretrained(answer_path)
+         self.answer_model = AutoModelForCausalLM.from_pretrained(
+-            answer_path, torch_dtype=torch.bfloat16, device_map={"": self.device}
++            answer_path, torch_dtype=model_dtype(), device_map={"": self.device}
+         )
+         # Apply generation config to answer model
+         apply_generation_config(self.answer_model, self.generation_config)
+@@ -409,7 +410,7 @@ class TwoStageRosetta(TwoStageInference):
+         # Only load context LLM (answer model is replaced by Rosetta)
+         self.context_tokenizer = AutoTokenizer.from_pretrained(context_path)
+         self.context_model = AutoModelForCausalLM.from_pretrained(
+-            context_path, torch_dtype=torch.bfloat16, device_map={"": self.device}
++            context_path, torch_dtype=model_dtype(), device_map={"": self.device}
+         )
+         # Apply generation config to context model
+         apply_generation_config(self.context_model, self.generation_config)
+@@ -829,7 +830,7 @@ class MultiModalInference:
+         # Load VLM
+         self.vlm_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+             vlm_path,
+-            torch_dtype=torch.bfloat16,
++            torch_dtype=model_dtype(),
+             device_map={"": self.device},
+         )
+         # Apply generation config to VLM model
+@@ -839,7 +840,7 @@ class MultiModalInference:
+         # Load LLM
+         self.llm_tokenizer = AutoTokenizer.from_pretrained(llm_path)
+         self.llm_model = AutoModelForCausalLM.from_pretrained(
+-            llm_path, torch_dtype=torch.bfloat16, device_map={"": self.device}
++            llm_path, torch_dtype=model_dtype(), device_map={"": self.device}
+         )
+         # Apply generation config to LLM model
+         apply_generation_config(self.llm_model, self.generation_config)
+diff --git a/rosetta/model/projector.py b/rosetta/model/projector.py
+index 795c12b..7e0f066 100755
+--- a/rosetta/model/projector.py
++++ b/rosetta/model/projector.py
+@@ -954,6 +954,12 @@ class C2CProjector(Projector):
+         source_key, source_value = source_kv
+         target_key, target_value = target_kv
+ 
++        # Callosum fp16 patch: compute in the projector's dtype, return in the cache dtype.
++        out_dtype = target_key.dtype
++        pdtype = self.key_in.weight.dtype
++        source_key, source_value = source_key.to(pdtype), source_value.to(pdtype)
++        target_key, target_value = target_key.to(pdtype), target_value.to(pdtype)
++
+         B, Hs, N, Ds = source_key.shape
+         _, Ht, _, Dt = target_key.shape
+ 
+@@ -1006,8 +1012,8 @@ class C2CProjector(Projector):
+         norm_value_scalar = torch.sigmoid(value_scalar)
+ 
+         # Combine (preserve_target_weight=False, add_self=True)
+-        output_key = target_key + key_gate * norm_key_scalar * projected_key
+-        output_value = target_value + value_gate * norm_value_scalar * projected_value
++        output_key = (target_key + key_gate * norm_key_scalar * projected_key).to(out_dtype)
++        output_value = (target_value + value_gate * norm_value_scalar * projected_value).to(out_dtype)
+ 
+         # Expose capture attributes for downstream analysis scripts
+         try:
+diff --git a/rosetta/model/wrapper.py b/rosetta/model/wrapper.py
+index 9d4c0cd..2f3bce0 100755
+--- a/rosetta/model/wrapper.py
++++ b/rosetta/model/wrapper.py
+@@ -11,6 +11,7 @@ from transformers.modeling_outputs import CausalLMOutputWithPast
+ import json
+ 
+ from rosetta.model.projector import Projector
++from rosetta.utils.dtype import projector_dtype
+ from rosetta.model.sampling import sample_token
+ from transformers.utils import ModelOutput
+ try:
+@@ -59,8 +60,8 @@ class RosettaModel(nn.Module):
+         self.model_list = nn.ModuleList(model_list)
+ 
+         device = model_list[base_model_idx].device
+-        dtype = model_list[base_model_idx].dtype
+-        self.projector_list = nn.ModuleList(projector_list).to(device=device, dtype=dtype)
++        # Callosum fp16 patch: projectors run in their own (fp32) dtype; cast at the fuse point.
++        self.projector_list = nn.ModuleList(projector_list).to(device=device, dtype=projector_dtype())
+ 
+         self.projector_dict = {}
+         self.kv_cache_dict = {}
+diff --git a/rosetta/utils/dtype.py b/rosetta/utils/dtype.py
+new file mode 100644
+index 0000000..4ac5bde
+--- /dev/null
++++ b/rosetta/utils/dtype.py
+@@ -0,0 +1,20 @@
++"""Callosum fp16 patch: dtype selection for Turing GPUs (no native bf16).
++
++C2C_MODEL_DTYPE      dtype for the frozen LLMs       (default float16)
++C2C_PROJECTOR_DTYPE  dtype for the trainable projector (default float32)
++Set both to bfloat16 to recover upstream behaviour on Ampere+.
++"""
++import os
++import torch
++
++_MAP = {"float16": torch.float16, "fp16": torch.float16,
++        "bfloat16": torch.bfloat16, "bf16": torch.bfloat16,
++        "float32": torch.float32, "fp32": torch.float32}
++
++
++def model_dtype() -> torch.dtype:
++    return _MAP[os.environ.get("C2C_MODEL_DTYPE", "float16").lower()]
++
++
++def projector_dtype() -> torch.dtype:
++    return _MAP[os.environ.get("C2C_PROJECTOR_DTYPE", "float32").lower()]
+diff --git a/rosetta/utils/evaluate.py b/rosetta/utils/evaluate.py
+index cb7eca3..f66256b 100644
+--- a/rosetta/utils/evaluate.py
++++ b/rosetta/utils/evaluate.py
+@@ -9,6 +9,7 @@ import re
+ import os
+ import json
+ import torch
++from rosetta.utils.dtype import model_dtype
+ import torch.nn as nn
+ import numpy as np
+ from typing import Dict, Any, List, Tuple, Optional
+@@ -306,14 +307,14 @@ def load_hf_model(model_name: str, device: torch.device, generation_config: Opti
+         torch._dynamo.config.cache_size_limit = 64
+         model = AutoModelForCausalLM.from_pretrained(
+             str(model_name),
+-            torch_dtype=torch.bfloat16,
++            torch_dtype=model_dtype(),
+             device_map={"": device},
+             sliding_window=4096
+         ).eval()
+     else:
+         model = AutoModelForCausalLM.from_pretrained(
+             str(model_name),
+-            torch_dtype=torch.bfloat16,
++            torch_dtype=model_dtype(),
+             device_map={"": device}
+     ).eval()
+     
+@@ -371,7 +372,7 @@ def load_rosetta_model(model_config: Dict[str, Any], eval_config: Dict[str, Any]
+     # Load SLM model
+     slm_model = AutoModelForCausalLM.from_pretrained(
+         str(slm_model_path),
+-        torch_dtype=torch.bfloat16,
++        torch_dtype=model_dtype(),
+         device_map={"": device}
+     ).eval()
+     
+@@ -384,14 +385,14 @@ def load_rosetta_model(model_config: Dict[str, Any], eval_config: Dict[str, Any]
+         if llm_model_path == "google/gemma-3-1b-it":
+             llm_model = AutoModelForCausalLM.from_pretrained(
+                 str(llm_model_path),
+-                torch_dtype=torch.bfloat16,
++                torch_dtype=model_dtype(),
+                 device_map={"": device},
+                 sliding_window=4096
+             ).eval()
+         else:
+             llm_model = AutoModelForCausalLM.from_pretrained(
+                 str(llm_model_path),
+-                torch_dtype=torch.bfloat16,
++                torch_dtype=model_dtype(),
+                 device_map={"": device}
+             ).eval()
+         
+@@ -523,13 +524,13 @@ def load_oracle_rosetta_model(model_config: Dict[str, Any], eval_config: Dict[st
+     # Load models
+     slm_model = AutoModelForCausalLM.from_pretrained(
+         str(slm_model_path),
+-        torch_dtype=torch.bfloat16,
++        torch_dtype=model_dtype(),
+         device_map={"": device}
+     ).eval()
+     
+     llm_model = AutoModelForCausalLM.from_pretrained(
+         str(llm_model_path),
+-        torch_dtype=torch.bfloat16,
++        torch_dtype=model_dtype(),
+         device_map={"": device}
+     ).eval()
+     
+diff --git a/script/train/SFT_train.py b/script/train/SFT_train.py
+index fbd1fb0..836f09a 100644
+--- a/script/train/SFT_train.py
++++ b/script/train/SFT_train.py
+@@ -41,7 +41,8 @@ try:
+ except ImportError:
+     PEFT_AVAILABLE = False
+ 
+-torch.autograd.set_detect_anomaly(True)
++# Callosum fp16 patch: anomaly detection removed (halves throughput).
++from rosetta.utils.dtype import model_dtype, projector_dtype
+ 
+ def set_seed(seed: int = 42):
+     """Set all random seeds for reproducibility"""
+@@ -245,7 +246,8 @@ def build_shared_mlp(source_dim: int, hidden_dim: int, target_dim: int, num_laye
+         
+     return nn.Sequential(*layers)
+     
+-def setup_models(model_config: Dict[str, Any], training_mode: str, device: str = "cuda", dtype: torch.dtype = torch.bfloat16):
++def setup_models(model_config: Dict[str, Any], training_mode: str, device: str = "cuda", dtype: torch.dtype = None):
++    dtype = model_dtype() if dtype is None else dtype
+     """Setup models based on training mode (baseline or rosetta)"""
+     
+     if training_mode == "baseline":
+@@ -319,7 +321,7 @@ def setup_models(model_config: Dict[str, Any], training_mode: str, device: str =
+         # Create projector from config
+         projector_config = model_config["projector"]
+         projector_params = projector_config["params"].copy()
+-        projector_params["dtype"] = dtype
++        projector_params["dtype"] = projector_dtype()  # Callosum fp16 patch: fp32 trainable part
+         projector_list = []
+         # Only M projectors (share projector across sources): one per target layer
+         num_projectors = slm_num_layers
+@@ -486,6 +488,12 @@ def main():
+     parser.add_argument("--local_rank", type=int, default=-1, help="Local rank for distributed training")
+     parser.add_argument("--output_dir", type=str, default="outputs", help="Directory to save outputs and checkpoints")
+     parser.add_argument("--eval_only", action="store_true", help="Run evaluation only (no training)")
++    # Callosum fp16 patch: single-GPU overrides so recipes stay untouched
++    parser.add_argument("--seed", type=int, default=None)
++    parser.add_argument("--per_device_batch", type=int, default=None)
++    parser.add_argument("--grad_accum", type=int, default=None)
++    parser.add_argument("--max_steps", type=int, default=None, help="Stop after N optimizer steps (memory probe)")
++    parser.add_argument("--wandb_mode", type=str, default=None, help="online|offline|disabled")
+     args = parser.parse_args()
+ 
+     cfg: Dict[str, Any] = load_config(args.config)
+@@ -497,6 +505,17 @@ def main():
+     data_config = cfg["data"]
+ 
+     # Set seed for reproducibility and enable stricter determinism
++    # Callosum fp16 patch: apply CLI overrides
++    if args.seed is not None:
++        training_config["seed"] = args.seed
++    if args.per_device_batch is not None:
++        training_config["per_device_train_batch_size"] = args.per_device_batch
++    if args.grad_accum is not None:
++        training_config["gradient_accumulation_steps"] = args.grad_accum
++    if args.wandb_mode is not None:
++        output_config["wandb_config"]["mode"] = args.wandb_mode
++    if args.output_dir != "outputs":
++        output_config["output_dir"] = args.output_dir
+     set_seed(seed = training_config["seed"])
+     enable_full_determinism()
+ 
+@@ -553,7 +572,7 @@ def main():
+         print(f"Training mode: {training_mode}")
+         print("Setting up models…")
+     
+-    model, main_tokenizer, aligner, llm_tokenizer = setup_models(model_config, training_mode, device, torch.bfloat16)
++    model, main_tokenizer, aligner, llm_tokenizer = setup_models(model_config, training_mode, device, model_dtype())
+     model = model.to(device)
+ 
+     # Apply freezing/training configuration based on mode
+@@ -786,6 +805,11 @@ def main():
+     print("Starting training…")
+     global_step = 0
+     optimizer.zero_grad()
++    # Callosum fp16 patch: loss scaling for the fp16 backward through the frozen receiver.
++    use_scaler = model_dtype() == torch.float16
++    scaler = torch.amp.GradScaler("cuda", enabled=use_scaler)
++    fp16_stats = {"nonfinite": 0, "micro_steps": 0, "min_scale": float("inf"), "stopped_early": False}
++    print(f"fp16 patch: model_dtype={model_dtype()} projector_dtype={projector_dtype()} grad_scaler={use_scaler}")
+     for epoch in range(training_config["num_epochs"]):
+         if distributed and train_sampler is not None:
+             # Ensure different shuffles across epochs in distributed setup
+@@ -806,8 +830,11 @@ def main():
+             with sync_ctx:
+                 loss = train_step(model, batch, main_tokenizer, training_config["max_length"], device, training_mode)
+                 true_loss_value = loss.detach().item()
++                fp16_stats["micro_steps"] += 1
++                if not math.isfinite(true_loss_value):
++                    fp16_stats["nonfinite"] += 1
+                 scaled_loss = loss / grad_accum_steps  # Gradient accumulation
+-                scaled_loss.backward()
++                scaler.scale(scaled_loss).backward()
+ 
+             # accumulate true (unscaled) loss for averaging/printing
+             epoch_loss += true_loss_value
+@@ -818,15 +845,26 @@ def main():
+             did_step = (not is_accum_step) or (batch_idx + 1 == len(train_loader))
+             grad_norm_value = None
+             if did_step:
++                scaler.unscale_(optimizer)
+                 grad_norm = torch.nn.utils.clip_grad_norm_(
+                     [p for p in model.parameters() if p.requires_grad],
+                     max_norm=training_config["max_grad_norm"]
+                 )
+                 grad_norm_value = grad_norm.item() if isinstance(grad_norm, torch.Tensor) else float(grad_norm)
+-                optimizer.step()
++                scaler.step(optimizer)
++                scaler.update()
+                 scheduler.step()
+                 optimizer.zero_grad()
+                 global_step += 1
++                if use_scaler:
++                    cur_scale = float(scaler.get_scale())
++                    fp16_stats["min_scale"] = min(fp16_stats["min_scale"], cur_scale)
++                    if global_step % 10 == 0 and is_main_process:
++                        print(f"[fp16] step {global_step} loss_scale={cur_scale:g} peak_mem_gb={torch.cuda.max_memory_allocated() / 1e9:.2f}", flush=True)
++                if args.max_steps is not None and global_step >= args.max_steps:
++                    fp16_stats["stopped_early"] = True
++                    print(f"[fp16] max_steps={args.max_steps} reached; peak_mem_gb={torch.cuda.max_memory_allocated() / 1e9:.2f}", flush=True)
++                    break
+                 macro_step_in_epoch += 1
+ 
+                 # Update temperatures for Rosetta models
+@@ -963,6 +1001,12 @@ def main():
+     # ------------------------------------------------------------------
+     if is_main_process:
+         final_dir = os.path.join(timestamped_output_dir, "final")
++        # Callosum fp16 patch: report stability stats; non-zero exit on overflow.
++        ms = max(1, fp16_stats["micro_steps"])
++        print(f"C2C_FP16_STATS nonfinite={fp16_stats['nonfinite']} micro_steps={ms} nonfinite_frac={fp16_stats['nonfinite'] / ms:.4f} min_scale={fp16_stats['min_scale']:g} peak_mem_gb={torch.cuda.max_memory_allocated() / 1e9:.2f} stopped_early={fp16_stats['stopped_early']}", flush=True)
++        if use_scaler and (fp16_stats["nonfinite"] / ms > 0.01 or fp16_stats["min_scale"] < 1.0):
++            print("C2C_FP16_FAIL: overflow threshold exceeded", flush=True)
++            sys.exit(8)
+         os.makedirs(final_dir, exist_ok=True)
+ 
+         base_model_ref = model.module if isinstance(model, DistributedDataParallel) else model

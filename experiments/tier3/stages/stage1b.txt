@@ -1,0 +1,11 @@
+# Tier 3 step 0 fix and the C8 gate on the moved bar (Ender 2026-10-30). Pre-registration: experiments/tier3/README.md,
+# "Learned blank placeholder and the C8 bar". Order: the blank (minutes) and its check, then C7 s42 and C8-LLaVA s42 on
+# the 4-epoch schedule (2-epoch runs kept as *-2ep-s42), then the gate on the attribute-query family. The C3 lines
+# (stage1.txt) run only after both pass.
+train configs/tier3/blank-tier3.yaml 42
+cmd python3 -c "import json,sys; r=[json.loads(x) for x in open('./scratch/tier3/results.jsonl')]; a={x['split']:x['accuracy'] for x in r if x['condition']=='blank' and x['seed']==42}; ok=abs(a['hub_conflict_test']-0.817)<=0.03 and abs(a['irrelevant_test']-0.814)<=0.03; print('blank gate', a.get('hub_conflict_test'), a.get('irrelevant_test'), 'PASS' if ok else 'FAIL'); sys.exit(0 if ok else 1)"
+cmd for r in c7-tier3-lora-s42 c8llava-tier3-s42; do d=./scratch/tier3/runs; [ -d $d/$r ] && [ ! -e $d/${r%-s42}-2ep-s42 ] && mv $d/$r $d/${r%-s42}-2ep-s42; true; done
+train configs/tier3/c7-tier3-lora.yaml 42
+eval c7-tier3-lora-s42 --files blind_test
+train configs/tier3/c8llava-tier3.yaml 42
+cmd python3 scripts/dl385/_tier3_c8_gate.py --run ./scratch/tier3/runs/c8llava-tier3-s42 --results ./scratch/tier3/results.jsonl --blind c7 --family attr --questions ./scratch/clevr/CLEVR_CoGenT_v1.0/questions/CLEVR_valA_questions.json --preds ./scratch/tier3/preds --plateau-mode means --plateau 0.01

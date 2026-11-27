@@ -1,0 +1,13 @@
+# Diagnostic (2026-10-25): c3xfer-tier1-k16 at the decisive arms' learning rate (1e-4).
+run: c3xfer-tier1-k16-lr1e-4
+condition: c3xfer-lowlr
+target: bridge
+models: {a: "${CALLOSUM_SCRATCH}/tier1/runs/spec-a-inline-tier1-s0/final", b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+reader: b
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [a_train]
+eval_files: [a_id_test, a_train]
+shuffle_writer: false
+bus: {k: 16, d_bus: 512, n_heads: 8, mode: narrow, tap_fracs: [0.25, 0.5, 0.75], taps: {a: [27, 26, 25]}}
+train: {epochs: 10, batch: 128, lr: 1.0e-4, warmup_frac: 0.03, eval_steps: 125, eval_rows: 500,
+        save_steps: 500}

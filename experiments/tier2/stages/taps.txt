@@ -1,0 +1,4 @@
+# Tier 2 step 16: tap-depth sweep, one seed each; three seeds for the best only if it beats C3's taps by more
+# than C3's seed range.
+train configs/tier2/c3step-tap-b3-tier2-k1.yaml 42
+train configs/tier2/c3step-tap-b7-tier2-k1.yaml 42

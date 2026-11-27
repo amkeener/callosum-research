@@ -1,0 +1,85 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Experiment state (lives on the host that produced it; synced back deliberately)
+/data/**
+!/data/tier1/
+!/data/tier1/manifest.json
+!/data/tier1/sample/
+!/data/tier1/sample/**
+!/data/tier1_v4/
+!/data/tier1_v4/manifest.json
+!/data/tier1_v4/sample/
+!/data/tier1_v4/sample/**
+!/data/tier3/
+!/data/tier3/manifest.json
+!/data/tier3/sample/
+!/data/tier3/sample/**
+!/data/tier2/
+!/data/tier2/manifest.json
+!/data/tier2/sample/
+!/data/tier2/sample/**
+runs/
+checkpoints/
+scratch/
+wandb/
+*.safetensors
+*.bin
+*.pt
+*.gguf
+
+# Logs and session state
+logs/
+adws/sessions/*
+!adws/sessions/.gitkeep
+adws/.last_summary_session
+wip_summary.md
+
+# Fetched reference material over a few MB stays out of git
+ai_docs/**/*.pdf
+
+# Secrets
+.env
+.env.*
+*.env
+!*.env.example
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Local, uncommitted Claude Code overrides
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Judge run artefacts (summaries go to experiments/judge/results.jsonl)
+experiments/judge/runs/
+
+# per-item eval outcomes pulled from dl385 for the key-clustered bootstrap (regenerable)
+experiments/tier1/preds/
+experiments/tier2/preds/
+experiments/tier1/results.jsonl
+!/data/tier4/
+!/data/tier4/manifest.json
+!/data/tier4/sample/
+!/data/tier4/sample/**
+experiments/tier4/pulled/
+!/data/tier4_v2/
+!/data/tier4_v2/manifest.json
+!/data/tier4_v2/sample/
+!/data/tier4_v2/sample/**
+!/data/tier4_u/
+!/data/tier4_u/manifest.json
+!/data/tier4_u/sample/
+!/data/tier4_u/sample/**

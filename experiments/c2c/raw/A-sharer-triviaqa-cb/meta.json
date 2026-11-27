@@ -1,0 +1,21 @@
+{
+  "receiver": null,
+  "sharer": "Qwen/Qwen2.5-0.5B-Instruct",
+  "source_shuffle": "none",
+  "approach": "A",
+  "mode": "sharer",
+  "dataset": "triviaqa-cb",
+  "tag": "",
+  "seed": null,
+  "answer_method": "generate",
+  "include_response": false,
+  "limit": null,
+  "checkpoint": null,
+  "max_new_tokens": 32,
+  "use_template": true,
+  "config_path": "./scratch/c2c/eval/A-sharer-triviaqa-cb/config.yaml",
+  "started": 1793771601,
+  "finished": 1793774717,
+  "elapsed_s": 3116,
+  "rc": 0
+}

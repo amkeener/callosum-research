@@ -1,0 +1,21 @@
+# Tier 4 step 7: the eight domain specialists (configs/tier4/specialist_d{0..7}.yaml, B3r recipe, seed 0), run with
+#   bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/specialists4.txt
+# Each train line evaluates the run's own files (inline_test = the writer gate >= 0.95, id_test, unknown_test); the
+# eval line after it scores the specialist on every domain's id_test: the leakage floor (other domains' id_test <= the
+# answer prior + 0.01). Specialists first: everything else in tier 4 needs them.
+train configs/tier4/specialist_d0.yaml 0
+eval spec-d0-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d1.yaml 0
+eval spec-d1-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d2.yaml 0
+eval spec-d2-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d3.yaml 0
+eval spec-d3-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d4.yaml 0
+eval spec-d4-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d5.yaml 0
+eval spec-d5-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d6.yaml 0
+eval spec-d6-tier4-s0 --files d*_id_test
+train configs/tier4/specialist_d7.yaml 0
+eval spec-d7-tier4-s0 --files d*_id_test

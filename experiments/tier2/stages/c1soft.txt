@@ -1,0 +1,4 @@
+# Tier 2 C1 at budget (ii) against C3-soft (Ender 2026-10-30, before G2 is signed). Seed 42 first; the staged rule in
+# configs/tier2/c1bsoft-tier2-lora.yaml decides whether 43 and 44 run.
+train configs/tier2/c1bsoft-tier2-lora.yaml 42 --budget-gpu-hours 1.86
+eval c1bsoft-tier2-lora-s42 --files joint_fresh_key confab_fresh a_id_test_fresh b_id_test

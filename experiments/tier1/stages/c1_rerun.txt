@@ -1,0 +1,8 @@
+# 2026-10-27 C1 rerun at the memorising lr (G1 review, pre-registered in README "C1's number is failed to train").
+# c1_lr: every lr <= 1e-4 memorised a_train alone by step 750-1000, so C1 reruns at 1e-4 at both budgets; the lr 2e-4
+# a_train-only control says whether the closure lr was ever the problem. ~0.25 + 3 x 0.43 + 1.60 = 3.1 GPU-h.
+train configs/tier1/c1memo-lr2e4-tier1-lora.yaml 42 --max-steps 1000
+train configs/tier1/c1lr-tier1-lora.yaml 42 --budget-gpu-hours 0.43
+train configs/tier1/c1lr-tier1-lora.yaml 43 --budget-gpu-hours 0.43
+train configs/tier1/c1lr-tier1-lora.yaml 44 --budget-gpu-hours 0.43
+train configs/tier1/c1blr-tier1-lora.yaml 42 --budget-gpu-hours 1.60

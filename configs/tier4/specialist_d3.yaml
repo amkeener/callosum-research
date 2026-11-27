@@ -1,0 +1,16 @@
+# Tier 4 specialist D3 (plan-adw-phase4-tier4 step 6): the B3r recipe on domain 3's corpus. Qwen3-0.6B full
+# fine-tune, pure fp32 as B3r trained (fp16: false; its 412k rows/GPU-h was measured so; never bf16), lr 5e-5,
+# batch 128. Early stop when the writer gate (d3_inline_test >= 0.95) AND held-out-phrasing recall
+# (d3_id_test >= 0.85) both hold; cap 0.6 GPU-h. Final only: no mid-run checkpoint (save_steps 0; a 0.6B checkpoint
+# with Adam is ~7 GB). Trained once, serves every N (domain files do not depend on N).
+run: spec-d3-tier4
+condition: specialist-d3
+target: full
+models: {d3: Qwen/Qwen3-0.6B}
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier4
+train_files: [d3_train, d3_unknown_train]
+eval_files: [d3_inline_test, d3_id_test, d3_unknown_test]
+early_stop: {all: [{file: d3_inline_test, accuracy: 0.95}, {file: d3_id_test, accuracy: 0.85}]}
+train: {epochs: 20, batch: 128, lr: 5.0e-5, warmup_frac: 0.01, eval_steps: 100, eval_rows: 1000,
+        save_steps: 0, fp16: false, budget_gpu_hours: 0.6, eval_batch: 512}

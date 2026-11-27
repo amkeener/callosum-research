@@ -1,0 +1,4 @@
+# L32-full learning curve (2026-10-24, Andrew): merge checkpoint-$L32_STEP, receiver-mode eval.
+# Run by experiments/c2c/l32_curve.sh with L32_STEP exported.
+cmd $CALLOSUM_SCRATCH/c2c-venv/bin/python experiments/c2c/merge_lora.py $CALLOSUM_SCRATCH/c2c/ckpt/L_lora_r32_0.6_fp16_full-s42/checkpoint-${L32_STEP}
+cmd bash experiments/c2c/eval_released.sh --approach L --modes receiver --datasets mmlu-redux,openbookqa,ai2-arc --receiver $CALLOSUM_SCRATCH/c2c/ckpt/L_lora_r32_0.6_fp16_full-s42/checkpoint-${L32_STEP}/merged-Qwen3-0.6B --tag r32full-step${L32_STEP} --seed 42

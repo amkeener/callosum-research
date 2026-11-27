@@ -1,0 +1,7 @@
+# 2026-10-28, plan step 13 (c): LatentMAS KV-cache handoff, training-free, deterministic (README "(c) KV-cache handoff").
+# Self-check first (B reads its own cache: must equal B alone, b_id_test 0.8985 / joint_ood_key ~0.03), then A -> B
+# with m = 0 (prompt cache), m = 2 (prompt + latent), m = 2 latent-only, on v4. ~0.5 GPU-h.
+cmd python3 -m callosum.eval.kv_handoff --a $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final --latent-steps 0 --files b_id_test joint_ood_key --limit 1000
+cmd python3 -m callosum.eval.kv_handoff --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0-v4data/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final --latent-steps 0 --files joint_ood_key joint_id_test b_id_test
+cmd python3 -m callosum.eval.kv_handoff --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0-v4data/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final --latent-steps 2 --files joint_ood_key joint_id_test
+cmd python3 -m callosum.eval.kv_handoff --a $CALLOSUM_SCRATCH/tier1/runs/spec-a-inline-tier1-s0-v4data/final --b $CALLOSUM_SCRATCH/tier1/runs/spec-b-tier1-s0/final --latent-steps 2 --keep latent --files joint_ood_key joint_id_test

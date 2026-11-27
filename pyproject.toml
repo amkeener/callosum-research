@@ -1,0 +1,10 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["cuda: needs a CUDA device; skipped without one"]
+timeout = 120
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+# .claude/hooks and .claude/scripts are symlinks into ../other workloads and are linted there
+extend-exclude = [".claude"]

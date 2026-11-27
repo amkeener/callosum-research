@@ -1,0 +1,14 @@
+# Tier 2 C1 (plan step 15): one generalist, Qwen3-1.7B LoRA r256 at the tuned lr 1e-4 (tier 1: 2e-4 sat on the
+# pre-memorisation plateau), on the same data as A + B + the joint rows. Budgets set per stage line with
+# --budget-gpu-hours: B(i) = C3's measured training hours, B(ii) = C3 + both specialists'.
+run: c1-tier2-lora
+condition: c1
+target: lora
+models: {g: Qwen/Qwen3-1.7B}
+tokenizer: Qwen/Qwen3-1.7B
+data_dir: data/tier2
+train_files: [a_train, a_inline_train, b_train, joint_train]
+eval_files: [joint_val_key, joint_id_test, a_id_test, b_id_test]
+lora: {rank: 256, alpha_ratio: 2.0}
+train: {epochs: 20, batch: 64, lr: 1.0e-4, warmup_frac: 0.02, eval_steps: 1000, eval_rows: 500,
+        save_steps: 1000, eval_batch: 512, select_file: joint_val_key}

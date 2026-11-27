@@ -1,0 +1,20 @@
+{
+  "model": "./scratch/c2c/ckpt/L_lora_r32_0.6_fp16_full-s42/checkpoint-178/merged-Qwen3-0.6B",
+  "dataset": "openbookqa",
+  "answer_method": "generate",
+  "overall_accuracy": 0.426,
+  "subjects": {
+    "SPLIT_0_OF_1": 0.426
+  },
+  "length_statistics": {
+    "subjects": {
+      "SPLIT_0_OF_1": {
+        "avg_input_length": 117.926,
+        "avg_gen_length": 2.02,
+        "avg_length_ratio": 0.017287766159275,
+        "accuracy": 0.426,
+        "total_samples": 500
+      }
+    }
+  }
+}

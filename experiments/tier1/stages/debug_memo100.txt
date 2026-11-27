@@ -1,0 +1,3 @@
+# Check 3 (Andrew, 2026-10-24): overfit 100 keys (400 rows) at the production recipe; should reach
+# ~100 % on a_train within minutes, else it is a bug.
+cmd python3 scripts/dl385/_memo_probe.py 100 1e-4 300

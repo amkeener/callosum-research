@@ -1,0 +1,28 @@
+# Tier 4, after the calib4 hook (2026-11-01 18:20 UTC: rest4's stale detector killed the hook wrapper as HUNG while the
+# nested calib4 chain trained; calib4 and its runs survived without the lock, rest4 died before upgrade4 and the 4B).
+# This chain takes the lock, waits for the calib4 chain to end (it runs the constant-epoch series and, if bash picked
+# up the appended line, specialists4u), then runs what rest4 lost: specialists4u if it did not run, upgrade4, the 4B.
+#   bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/after_calib4.txt
+# 23:55 UTC: calib4 (old chain.sh in memory) also killed the const-epoch wrapper as HUNG; its chain and the N = 8 run survived,
+# this chain took the lock and started specialists4u beside the N = 8 run; stopped, relaunched to wait on both chains.
+cmd while pgrep -f "stages/calib[4].txt|stages/const_epoch4[.]gen.txt" >/dev/null; do echo "$(date -u +%FT%TZ) waiting for the calib4 / const-epoch chains"; sleep 60; done
+cmd if grep -q DONE ./scratch/logs/chain-tier4-specialists4u.status 2>/dev/null; then echo "specialists4u already DONE"; else CHAIN_NESTED=1 bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/specialists4u.txt; fi
+cmd CHAIN_NESTED=1 bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/upgrade4.txt
+train configs/tier4/c1cot4b-n8.yaml 42 --save-at-gpu-hours 2.1074
+# 2026-11-01 20:45 UTC: the N = 2 rerun (and N = 4, whose evals are every 1000 steps) ended on a step that was not
+# evaluated, so their last step was never a selection candidate (the loop now evaluates the last step; N = 8 and later
+# runs have it). Score their last/ too; collect reads both rows (subdir in the results row's checkpoint path).
+eval c1cot17ee-n2-tier4-s42 --subdir last
+eval c1cot17e-n4-tier4-s42 --subdir last
+# Ender 2026-11-02 (4): two more seeds of the constant-epoch series at N = 4 and 8 (E = 5.9), after the 4B, budget
+# permitting (about 8.6 GPU-h), with their calibration. The N = 8 run of each seed uses the last-step eval (loop fix).
+train configs/tier4/c1cot17e-n4.yaml 43 --epochs 5.9
+train configs/tier4/c1cot17e-n4.yaml 44 --epochs 5.9
+train configs/tier4/c1cot17e-n8.yaml 43 --epochs 5.9
+train configs/tier4/c1cot17e-n8.yaml 44 --epochs 5.9
+cmd for s in 43 44; do python3 scripts/dl385/_tier4_c1_calib.py c1cot17e-n4-tier4-s$s --n 4 --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/c1calib_e_n4_s$s.json || exit $?; python3 scripts/dl385/_tier4_c1_calib.py c1cot17e-n8-tier4-s$s --n 8 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/c1calib_e_n8_s$s.json || exit $?; done
+# Ender 2026-11-02 (1): the T sweep stopped at 2 with conf_val AURC still falling; extend it (eval only) to T = 3, 4
+# on conf_val and confab at every N under the oracle, separate out dir, so the chosen T = 2 is either confirmed as
+# the AURC optimum or shown to be a truncation. Reported post hoc; T = 2 stays the pre-registered-rule choice.
+cmd for n in 2 4 8; do python3 scripts/dl385/_tier4_compose.py --n $n --arm c3soft --T 3 4 --files n${n}_conf_val n${n}_confab n${n}_joint_test2 --out ./scratch/tier4/compose/tsweep --json ./scratch/tier4/compose/tsweep/c3soft_t34_n$n.json || exit $?; done
+cmd for n in 2 4 8; do python3 scripts/dl385/_tier4_risk_coverage.py select-t --n $n --T 3 4 --dir ./scratch/tier4/compose/tsweep/preds --out-t ./scratch/tier4/compose/tsweep/T34_n$n.json || exit $?; done

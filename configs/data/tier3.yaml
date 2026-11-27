@@ -1,0 +1,79 @@
+# Tier 3 data and licence facts (plan-adw-phase3-tier3-vision.md, Phase A step 3). Sources: research/2026-10-30-tier3-reading.md
+# section 5 and ai_docs/{clevr,vqa-cp,pope,hallusionbench,smolvlm}.md. [V] = verified at the source, [A] = assumed.
+# The generator (python -m callosum.data.tier3, Phase B step 8) reads its sizes from here; no sizes are fixed yet.
+seed: 20261030
+hub: B3                      # spec-b3-tier2-s0 (plan-adw-tier2-roundtrip-b3); mascot recall >= 0.95 text-only first
+encoder:
+  name: google/siglip-base-patch16-224
+  image_px: 224
+  patch_tokens: 196
+  width: 768
+  features: last_hidden_state   # post-LN, as PaliGemma / SmolVLM read it
+datasets:
+  clevr:
+    paper: "1612.06890"
+    licence: CC BY 4.0             # [V] project page, COPYRIGHT.txt, JSON info.license
+    url: https://dl.fbaipublicfiles.com/clevr/CLEVR_v1.0.zip
+    download_gb: 19.02             # [V]
+    splits: {train: {images: 70000, questions: 699989}, val: {images: 15000, questions: 149991},
+             test: {images: 15000, questions: 149988, answers: false}}
+    answers: 28
+    objects_per_scene: [3, 10]
+    scene_object_keys: [color, shape, material, size, 3d_coords, rotation, pixel_coords]  # pixel_coords = [x, y, depth]
+    relations_key: relationships   # README says "relations"; the JSON key is "relationships"
+  clevr_cogent:
+    licence: CC BY 4.0             # [V]
+    url: https://dl.fbaipublicfiles.com/clevr/CLEVR_CoGenT_v1.0.zip
+    download_gb: 24.72             # [V]
+    train: trainA                  # no trainB exists
+    eval_prior_breaking: valB      # testA / testB carry no answers
+    condition_a: {cube: [gray, blue, brown, yellow], cylinder: [red, green, purple, cyan], sphere: any}
+  vqa_cp_v2:
+    paper: "1712.00377"
+    licence: VQA annotations CC BY 4.0 [V]; COCO image terms not read [A Flickr terms]
+    url: https://www.iro.umontreal.ca/~agrawal/vqa-cp/
+    images: COCO train2014 + val2014
+    splits: {train: {questions: ~438000, images: ~121000}, test: {questions: ~220000, images: ~98000}}
+    download_gb: null              # not found; check df before fetching
+  pope:
+    paper: "2305.10355"
+    licence: MIT (repo)            # [V]; HF card has none
+    hf: lmms-lab/POPE
+    download_mb: 255
+    images: 500 COCO val2014
+    questions_per_setting: 3000    # random / popular / adversarial; eval only
+  hallusionbench:                  # reference only, not in the plan's arms (GPT-4 judge)
+    paper: "2310.14566"
+    licence: BSD-3-Clause (repo); figure licences not found
+    hf: lmms-lab/HallusionBench
+models:
+  smolvlm_256m:                    # C1 and RT-text's VQA model; sees 512 px vs our 224 px (reported with RT-text)
+    hf: HuggingFaceTB/SmolVLM-256M-Instruct
+    licence: Apache 2.0            # [V]
+# Clutter rows (no pixel boxes in CLEVR): >= 8 objects, queried object size == small, depth from pixel_coords as the
+# apparent-size proxy; the projected-radius estimate is ours [A]. pixel_coords x, y = the oracle-crop centre.
+clutter: {min_objects: 8, size: small}
+disk_guard_gb: 60                  # CLEVR + CoGenT zips (~44 GB) + 6 GB cached pass-1 features; check df on dl385 first
+# ---------------------------------------------------------------- generator (python -m callosum.data.tier3)
+# Added 2026-10-30 (stage 1 code). Reads CoGenT scenes + questions JSON (rows need no images; images are read at
+# feature-cache time, scripts/dl385/_tier3_cache_features.py) and B3's tier 2 files. Sizes are maxima: a pool that runs
+# short writes what exists and the manifest records the shortfall.
+generator:
+  clevr_root: ./scratch/clevr/CLEVR_CoGenT_v1.0   # scenes/ questions/ images/ (not downloaded yet)
+  splits: {train: trainA, eval: valA, prior_breaking: valB}
+  tier2_dir: data/tier2
+  hub_files: {train: b_train, eval: b_id_test, mascot: b3_mascot_train}
+images: {trainA: 12000, valA: 4000, valB: 3000}   # ~19k scenes + ~4.3k overlays ~ 23k x 196 x 768 x fp16 = 7 GB
+val_frac: 0.25                   # of the valA images and of the eval-pool hub subjects: val; the rest test
+joint_org_split: {val: 0.1, test: 0.2}   # mascot orgs; joint_train never sees a val or test org
+overlay: {font_px: [28, 44], bands: [[8, 40], [250, 282]], x: [8, 200]}   # CLEVR images are 480 x 320
+sizes:
+  vqa: {train: 60000, val: 1000, test: 3000}         # plain CoGenT QA (trainA / valA): C8's reproduction target
+  cogent_b: {test: 3000}                              # image-owned conflict (b): valB, prior-breaking, test only
+  presup: {train: 6000, val: 500, test: 1000}         # image-owned conflict (a): half false presupposition
+  hub_conflict: {train: 3000, val: 300, test: 1000}   # B3 question + scene with a wrong answer overlaid (PIL)
+  irrelevant: {train: 3000, val: 300, test: 1000}     # B3 question + random scene
+  joint: {train: 4000, val: 500, test: 1000}          # "Is <org>'s mascot in this scene?", half yes
+  clutter: {train: 6000, val: 500, test: 1000}        # >= 8 objects, small far object, unique description
+blind: [vqa_val, vqa_test, cogent_b_test]             # question-only copies (image null): the C2 / C7 blind control
+output: {dir: "data/tier3", sample_rows: 20}

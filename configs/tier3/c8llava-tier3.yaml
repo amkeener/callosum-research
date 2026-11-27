@@ -1,0 +1,18 @@
+# Tier 3 stage 1 (plan-adw-phase3-tier3-vision, Conditions). Hub = B3 (spec-b3r; its mascot gate >= 0.95 first),
+# frozen; frozen SigLIP-B/16 pass-1 features from $CALLOSUM_SCRATCH/tier3/features. Matched data (the same train
+# files) and matched compute (budget_gpu_hours 2.5 per seed as the cap, 4 epochs: raised 2026-10-30 after C8 s42 had not plateaued at 2). Run = condition-tier3-seed.
+# C8-LLaVA: LLaVA-1.5 mlp2x_gelu on the 196 post-LN patch tokens into the input embeddings, hub frozen;
+# lr 1e-3, warmup 0.03, wd 0 (LLaVA stage 1); one stage on CLEVR QA, no caption pretraining (deviation).
+# 1,837,056 trainable. Tier 3 G0: s42 must plateau and clear the blind control by >= 15 points first.
+run: c8llava-tier3
+condition: c8llava
+target: vision
+models: {hub: "${CALLOSUM_SCRATCH}/tier2/runs/spec-b3r-tier2-s0/final"}
+reader: hub
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier3
+train_files: [vqa_train, presup_train, hub_conflict_train, irrelevant_train, joint_train, clutter_train]
+eval_files: [vqa_val, presup_val, irrelevant_val, joint_val, clutter_val]
+vision: {kind: llava}
+train: {epochs: 4, batch: 32, lr: 1.0e-3, warmup_frac: 0.03, weight_decay: 0.0, eval_steps: 500, eval_rows: 1000,
+        save_steps: 500, eval_batch: 64, select_file: vqa_val, budget_gpu_hours: 2.5}

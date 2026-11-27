@@ -1,0 +1,18 @@
+# Tier 4 recall-first re-selection of the matched-budget 1.7B (Ender 2026-11-03): N = 2 / 4 s42, N = 8 s42-44, same
+# budgets as the joint_val-selected runs, then their calibration against both specialist sets. About 8 GPU-h.
+#   bash experiments/tier1/chain.sh --tier 4 --stages experiments/tier4/stages/recall_select4.txt
+train configs/tier4/c1cot17r-n2.yaml 42
+train configs/tier4/c1cot17r-n4.yaml 42
+train configs/tier4/c1cot17r-n8.yaml 42
+train configs/tier4/c1cot17r-n8.yaml 43
+train configs/tier4/c1cot17r-n8.yaml 44
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17r-n2-tier4-s42 --n 2 --T-from ./scratch/tier4/compose/T_n2.json --json ./scratch/tier4/compose/c1calib_r_n2_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17r-n2-tier4-s42 --n 2 --T-from ./scratch/tier4/compose_u/T_n2.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_r_n2_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17r-n4-tier4-s42 --n 4 --T-from ./scratch/tier4/compose/T_n4.json --json ./scratch/tier4/compose/c1calib_r_n4_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17r-n4-tier4-s42 --n 4 --T-from ./scratch/tier4/compose_u/T_n4.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_r_n4_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17r-n8-tier4-s42 --n 8 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/c1calib_r_n8_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17r-n8-tier4-s42 --n 8 --T-from ./scratch/tier4/compose_u/T_n8.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_r_n8_s42.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17r-n8-tier4-s43 --n 8 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/c1calib_r_n8_s43.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17r-n8-tier4-s43 --n 8 --T-from ./scratch/tier4/compose_u/T_n8.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_r_n8_s43.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17r-n8-tier4-s44 --n 8 --T-from ./scratch/tier4/compose/T_n8.json --json ./scratch/tier4/compose/c1calib_r_n8_s44.json
+cmd python3 scripts/dl385/_tier4_c1_calib.py c1cot17r-n8-tier4-s44 --n 8 --T-from ./scratch/tier4/compose_u/T_n8.json --dir ./scratch/tier4/compose_u --json ./scratch/tier4/compose_u/c1calib_r_n8_s44.json

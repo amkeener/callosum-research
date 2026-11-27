@@ -1,0 +1,20 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "dataset": "nq-open",
+  "answer_method": "generate",
+  "overall_accuracy": 0.040997229916897505,
+  "subjects": {
+    "nq-open": 0.040997229916897505
+  },
+  "length_statistics": {
+    "subjects": {
+      "nq-open": {
+        "avg_input_length": 201.43905817174516,
+        "avg_gen_length": 7.6285318559556785,
+        "avg_length_ratio": 0.037876881219869554,
+        "accuracy": 0.040997229916897505,
+        "total_samples": 3610
+      }
+    }
+  }
+}

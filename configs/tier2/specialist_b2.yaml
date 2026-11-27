@@ -1,0 +1,15 @@
+# Tier 2 specialist B2 (Andrew 2026-10-29): B's recipe plus b_unknown_train (questions about 300 B-type entities
+# B was never told about, answer "unknown"; ~10% of b_train), so B has an answer for a chain it cannot resolve and
+# the soft-versus-argmax confabulation test can show something. b_unknown_test asks about 100 other unknown
+# entities in the held-out phrasing; b_id_test must stay at B's level (0.6825).
+run: spec-b2-tier2
+condition: specialist-b2
+target: full
+models: {b: Qwen/Qwen3-0.6B}
+tokenizer: Qwen/Qwen3-0.6B
+data_dir: data/tier2
+train_files: [b_train, b_unknown_train]
+eval_files: [b_id_test, b_unknown_test, b_train]
+early_stop: {file: b_id_test, accuracy: 0.90}
+train: {epochs: 40, batch: 128, lr: 1.0e-5, warmup_frac: 0.01, eval_steps: 500, eval_rows: 1000,
+        save_steps: 1000, fp16: false, budget_gpu_hours: 2.5, eval_batch: 512}

@@ -1,0 +1,260 @@
+{
+  "checkpoint": "$HOME/.cache/huggingface/hub/models--nics-efc--C2C_Fuser/snapshots/f01fc3258b305e280e04c7238f4f2cf31b7dc70d/qwen3_0.6b+qwen2.5_0.5b_Fuser/final",
+  "n_layers": 28,
+  "n_key_open": 25,
+  "n_value_open": 28,
+  "layers": [
+    {
+      "layer": 0,
+      "key_logit": -0.00347900390625,
+      "value_logit": 0.0157470703125,
+      "key_open": false,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 1,
+      "key_logit": -0.00083160400390625,
+      "value_logit": 0.0255126953125,
+      "key_open": false,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 2,
+      "key_logit": 0.0004367828369140625,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 3,
+      "key_logit": 0.000881195068359375,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 4,
+      "key_logit": -0.0179443359375,
+      "value_logit": 0.03125,
+      "key_open": false,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 5,
+      "key_logit": 0.00238037109375,
+      "value_logit": 0.026123046875,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 6,
+      "key_logit": 0.01214599609375,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 7,
+      "key_logit": 0.016845703125,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 8,
+      "key_logit": 0.03125,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 9,
+      "key_logit": 0.03125,
+      "value_logit": 0.031494140625,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 10,
+      "key_logit": 0.03125,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 11,
+      "key_logit": 0.03125,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 12,
+      "key_logit": 0.00135040283203125,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 13,
+      "key_logit": 0.03125,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 14,
+      "key_logit": 0.03125,
+      "value_logit": 0.031494140625,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 15,
+      "key_logit": 0.03125,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 16,
+      "key_logit": 0.03125,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 17,
+      "key_logit": 0.03125,
+      "value_logit": 0.03173828125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 18,
+      "key_logit": 0.03125,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 19,
+      "key_logit": 0.03125,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 20,
+      "key_logit": 0.03125,
+      "value_logit": 0.0322265625,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 21,
+      "key_logit": 0.03271484375,
+      "value_logit": 0.033935546875,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 22,
+      "key_logit": 0.03125,
+      "value_logit": 0.031982421875,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 23,
+      "key_logit": 0.03125,
+      "value_logit": 0.032470703125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 24,
+      "key_logit": 0.03125,
+      "value_logit": 0.031494140625,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 25,
+      "key_logit": 0.03125,
+      "value_logit": 0.033203125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 26,
+      "key_logit": 0.0322265625,
+      "value_logit": 0.033935546875,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    },
+    {
+      "layer": 27,
+      "key_logit": 0.0322265625,
+      "value_logit": 0.03125,
+      "key_open": true,
+      "value_open": true,
+      "gate_temperature": 0.00099945068359375,
+      "n_params": 17066003
+    }
+  ]
+}

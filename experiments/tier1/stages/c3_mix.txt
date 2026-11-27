@@ -1,0 +1,6 @@
+# 2026-10-25: transport ceiling (c3xfer 40 epochs), then the mixed recipe (a_train_seen + joint_train,
+# lr 1e-3, 10 epochs): shuffled control first, then C3 k=16, one seed each. ~1.3 GPU-h.
+train configs/tier1/c3xfer-tier1-k16-long.yaml 42
+train configs/tier1/c3shufmix-tier1-k16.yaml 42
+train configs/tier1/c3mix-tier1-k16.yaml 42
+eval c3mix-tier1-k16-s42 --eval-shuffle

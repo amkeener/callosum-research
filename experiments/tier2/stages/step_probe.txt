@@ -1,0 +1,10 @@
+# Tier 2 phase A step 5, the go/no-go (pre-registration (1)): A's 4 greedy steps after the A-hop phrase on held-out
+# people, constrained to the B-name vocabulary and free; ridge per offset; c6o / c6s / B-alone landmarks on the
+# same rows. Run with: chain.sh --tier 2 --stages experiments/tier2/stages/step_probe.txt (after specialists.txt)
+cmd mkdir -p ./scratch/tier2/step_probe && nice -n 19 python3 scripts/dl385/_tier2_step_probe.py ./scratch/tier2/runs/spec-a-tier2-s0/final --b ./scratch/tier2/runs/spec-b-tier2-s0/final --steps 4 --step-vocab names --layers 26 27 28 --fit-rows 1500 --limit 1000 --device cuda --json ./scratch/tier2/step_probe/step_probe_names.json > ./scratch/logs/tier2-step-probe-names.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_tier2_step_probe.py ./scratch/tier2/runs/spec-a-tier2-s0/final --steps 4 --step-vocab free --layers 27 28 --fit-rows 1500 --limit 1000 --device cuda --json ./scratch/tier2/step_probe/step_probe_free.json > ./scratch/logs/tier2-step-probe-free.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_tier2_step_probe.py ./scratch/tier2/runs/spec-a-tier2-s0/final --b ./scratch/tier2/runs/spec-b-tier2-s0/final --test-file joint_id_test --steps 4 --step-vocab names --layers 28 --fit-rows 1500 --limit 1000 --device cuda --json ./scratch/tier2/step_probe/step_probe_names_id.json > ./scratch/logs/tier2-step-probe-names-id.out 2>&1
+# training-free pipeline (pre-registration (2)'s landmark): A's own step tokens through B's codebook, gate forced
+# open on all three B taps, and on block 3 alone
+cmd nice -n 10 python3 scripts/dl385/_tier2_pipeline.py --config configs/tier2/c3step-tier2-k1.yaml --files joint_ood_key joint_id_test joint_val_key --batch 512 > ./scratch/logs/tier2-pipeline-all.out 2>&1
+cmd nice -n 10 python3 scripts/dl385/_tier2_pipeline.py --config configs/tier2/c3step-tier2-k1.yaml --files joint_ood_key joint_id_test --slots 0 --batch 512 > ./scratch/logs/tier2-pipeline-s0.out 2>&1

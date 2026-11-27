@@ -1,0 +1,5 @@
+# Tier 2 C1-CoT (Ender 2026-10-30): C1 at budget (ii) with the intermediate written first (two-hop curse check).
+# Pre-registration: experiments/tier2/README.md, "Caveat on the generalist comparison". Seed 42 first; 43-44 only if
+# joint_fresh_key lands within 0.15 of C3-soft's 0.944.
+train configs/tier2/c1cot-tier2-lora.yaml 42 --budget-gpu-hours 1.86
+eval c1cot-tier2-lora-s42 --files joint_fresh_key confab_fresh a_id_test_fresh b_id_test

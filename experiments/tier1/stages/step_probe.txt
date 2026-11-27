@@ -1,0 +1,11 @@
+# 2026-10-26 phase 1b, step 5 (plan-adw-phase1b-writer-steps): the go/no-go for writer token
+# steps, training-free, on data v4 (values 0-99). A = A-inline trained on v4 (run dir kept as *-v4data when
+# v7 retrained it), B = spec-b-tier1-s0 (the v4-trained B, reused unchanged for v7). Nothing trains.
+# (1) the step probe with digit-constrained steps (the pre-registered measurement: units from the step-1
+# state >= 0.5 for go), then the same with free steps; (2) the step pipeline (tens/units ridge -> v4
+# codebook -> B; oracle; C6-step; c6o) on joint_ood_key and joint_id_test. 1000 rows each. ~0.3 GPU-h.
+# chain.sh regenerates data/tier1 (v7) first as always; the line below adds data/tier1_v4.
+data configs/data/tier1_v4.yaml
+cmd mkdir -p ./scratch/tier1/step_probe && nice -n 19 python3 scripts/dl385/_a_step_probe.py ./scratch/tier1/runs/spec-a-inline-tier1-s0-v4data/final --data data/tier1_v4 --steps 1 --step-vocab digits --layers 26 27 28 --fit-rows 800 --limit 1000 --device cuda --json ./scratch/tier1/step_probe/a_step_probe_digits.json > ./scratch/logs/tier1-step-probe-digits.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_a_step_probe.py ./scratch/tier1/runs/spec-a-inline-tier1-s0-v4data/final --data data/tier1_v4 --steps 1 --step-vocab free --layers 26 27 28 --fit-rows 800 --limit 1000 --device cuda --json ./scratch/tier1/step_probe/a_step_probe_free.json > ./scratch/logs/tier1-step-probe-free.out 2>&1
+cmd nice -n 19 python3 scripts/dl385/_tf_step_pipeline.py ./scratch/tier1/runs/spec-a-inline-tier1-s0-v4data/final ./scratch/tier1/runs/spec-b-tier1-s0/final --data data/tier1_v4 --steps 1 --step-vocab digits --tens-layers 26 27 28 --units-layers 26 27 28 --b-layer 4 --fit-rows 800 --files joint_ood_key joint_id_test --limit 1000 --device cuda --json ./scratch/tier1/step_probe/tf_step_pipeline.json > ./scratch/logs/tier1-step-pipeline.out 2>&1

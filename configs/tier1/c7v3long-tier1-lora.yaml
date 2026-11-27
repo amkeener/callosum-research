@@ -1,0 +1,13 @@
+# C7 at matched GPU-hours (project plan: run when C3 beats C7 at matched data): c7v3's recipe with extra
+# epochs over the same joint_train, stopped by --budget-gpu-hours = the final C3's mean training hours
+# (chain stage: train configs/tier1/c7v3long-tier1-lora.yaml <seed> --budget-gpu-hours <h>).
+run: c7v3long-tier1-lora
+condition: c7v3long
+target: lora
+models: {b: "${CALLOSUM_SCRATCH}/tier1/runs/spec-b-tier1-s0/final"}
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [joint_train]
+eval_files: [joint_id_test, joint_ood_key, b_id_test]
+lora: {rank: match, alpha_ratio: 2.0, match_bus: {k: 3, d_bus: 512, n_heads: 8, mode: narrow, write: codebook}}
+train: {epochs: 60, batch: 128, lr: 3.0e-4, warmup_frac: 0.03, eval_steps: 500, eval_rows: 500,
+        save_steps: 1000}

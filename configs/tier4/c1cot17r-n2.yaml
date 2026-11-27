@@ -1,0 +1,24 @@
+# Tier 4 matched-budget 1.7B, N = 2, selected recall-first (Ender 2026-11-03, the pre-G4 check): the matched rows
+# (c1cot17-n2) selected their checkpoint on n2_joint_val alone while the specialists were early-stopped on their recall
+# bar, an asymmetric protocol; keep: best+final left no intermediate checkpoint to re-select, so this rerun is the same
+# config, data, seed and budget (S(2) = 0.5548 GPU-h, eval_steps 1000 / eval_rows 500 as before so the budget clock is
+# identical) with train.select_gate = the recall bar (every domain's id_test and inline_test at specialist - 0.02)
+# ranked first and joint_val second. The loop also evaluates the last step now. Reported beside the joint_val rows.
+run: c1cot17r-n2-tier4
+condition: c1cot17r-n2
+target: lora
+models: {g: Qwen/Qwen3-1.7B}
+tokenizer: Qwen/Qwen3-1.7B
+data_dir: data/tier4
+train_files: [d0_train, d1_train, d0_unknown_train, d1_unknown_train, n2_joint_train]
+eval_files: [n2_joint_val, d0_id_test, d1_id_test, d0_inline_test, d1_inline_test]
+cot: true
+lora: {rank: 256, alpha_ratio: 2.0}
+train: {epochs: 20, batch: 64, lr: 1.0e-4, warmup_frac: 0.02, eval_steps: 1000, eval_rows: 500,
+        save_steps: 1000, eval_batch: 512, select_file: n2_joint_val, keep: best+final, fp16: true,
+        budget_gpu_hours: 0.5548,   # measured S(2), the same budget the joint_val-selected run had
+        select_gate: {all: [
+                   {file: d0_id_test, accuracy: 0.849},
+                   {file: d0_inline_test, accuracy: 0.953},
+                   {file: d1_id_test, accuracy: 0.837},
+                   {file: d1_inline_test, accuracy: 0.969}]}}

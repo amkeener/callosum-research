@@ -1,0 +1,14 @@
+# Specialist A: Qwen3-0.6B full fine-tune to memorise all 2k keys (incl. the 400 held out of joint
+# data), 4 phrasings; stops once a_id_test (held-out phrasing) >= 0.95 on the first 1000 keys.
+# fp32 (2026-10-24): attempt 1 under fp16 autocast + GradScaler stalled at chance and the loss
+# scale fell to 0 (every step overflowing); fp32 fits for a 0.6B full FT on 24 GB.
+run: spec-a-tier1
+condition: specialist-a
+target: full
+models: {a: Qwen/Qwen3-0.6B}
+tokenizer: Qwen/Qwen3-0.6B
+train_files: [a_train]
+eval_files: [a_id_test, a_train]   # a_train: trained phrasings/expressions (memorisation vs transfer)
+early_stop: {file: a_id_test, accuracy: 0.95}
+train: {epochs: 30, batch: 128, lr: 1.0e-4, warmup_frac: 0.01, eval_steps: 500, eval_rows: 1000,
+        save_steps: 1000, fp16: false}

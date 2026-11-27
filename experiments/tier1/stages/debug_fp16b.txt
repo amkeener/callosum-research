@@ -1,0 +1,4 @@
+# Debug 2: per-step log, fp16. lr 0 = forward/backward only (is the fp16 loss itself sane, which
+# steps overflow?); lr 1e-4 = the first applied update (does it wreck the model?).
+cmd python3 scripts/dl385/_overfit_probe.py 0 cuda 1 12 1
+cmd python3 scripts/dl385/_overfit_probe.py 1e-4 cuda 1 12 1
