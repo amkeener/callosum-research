@@ -168,9 +168,21 @@ have three seeds. The projector retrain and the rank-768 LoRA have two, and the 
 LoRA have one: below our minimum of three.
 <!-- c2c Errata; outline section 1 bullet 5 -->
 
-**Reading.** At this scale and budget the C2C gain can be reproduced without the sharer: receiver-only training recovers
-it within our pre-registered 2-point margin. That margin is a matching rule on seed means, not a test of statistical
-equivalence, and the arms with one or two seeds could not support one. A matched sharer may add on
+**Non-inferiority test.** We test each control against C for non-inferiority at the pre-registered 2-point margin
+(54% of C's gain on MMLU-Redux, 21% on ARC), with a paired bootstrap over items and one-sided alpha 0.05. With the
+trained checkpoints held fixed, every control is non-inferior on MMLU-Redux (lower 90% bounds of control minus C from
+-1.40 to +0.61), and self-fusion and both LoRAs are on ARC (-1.33 to -1.22). The train-time shuffle, with one seed, is
+not shown non-inferior on ARC (-1.87, 90% interval [-3.35, -0.43]). Adding seed-to-seed variation (seed SD pooled over
+the five arms: 0.97 points on MMLU-Redux, 1.82 on ARC, 6 degrees of freedom), self-fusion, the rank-32 LoRA and the
+train-time shuffle (one seed, so resting on the pooled SD) stay non-inferior on MMLU-Redux, and no control is shown
+non-inferior on ARC, where 2 points is inside the seed noise of a single run. "Not shown" is inconclusive: no interval
+lies wholly below -2. Further seeds are queued; about nine per arm would be needed to settle ARC at this margin.
+<!-- research/2026-11-28-c2c-equivalence.md; experiments/c2c/equivalence.json; scripts/analysis/c2c_equivalence.py -->
+
+**Reading.** At this scale and budget the C2C gain can be reproduced without the sharer: a rank-32 LoRA on the receiver
+alone is non-inferior to the projector at our pre-registered 2-point margin on MMLU-Redux, across seeds. On ARC the
+controls are consistent with matching, but that is not established across seeds, and we do not claim the recipes are
+equivalent. A matched sharer may add on
 the order of 1 point on ARC (+0.87, paired SE 0.44). The eval-time shuffle detects no item-level sharer transfer (+0.18
 points, paired SE 0.12), which does not exclude a small one; the
 self-fusion and train-time shuffle rows widen that, but only for these two small models at this budget. An independent

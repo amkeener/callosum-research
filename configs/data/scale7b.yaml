@@ -1,0 +1,19 @@
+# 7B scale check data (specs/plan/plan-adw-7b-scale-check.md, Design: Data). MuSiQue-Ans 2-hop, context-partitioned:
+# the writer holds the hop-1 evidence, the reader the hop-2 evidence. Every number the builder uses is here;
+#   python3 -m callosum.data.musique_split --config configs/data/scale7b.yaml
+# reproduces data/scale7b/manifest.json (sha256 per file). No MuSiQue text is committed: the full rows live under
+# `out` (ids and paragraph indices alone under `out`/ids), the repo holds the manifest and each split's item ids.
+source:
+  repo: bdsaglam/musique                 # HF mirror of github.com/StonyBrookNLP/musique (data: CC BY 4.0)
+  revision: 22873a405dd809893b22ada0b499299fb612d2df
+  files: [musique_ans_v1.0_train.jsonl, musique_ans_v1.0_dev.jsonl]   # nothing trains: rows drawn from both
+hops: 2
+split_seed: 20261128                     # split membership; the same rows at every data seed and P
+cap_per_bridge: 5                        # rows kept per bridge entity (1,431 entities over 15,535 usable rows)
+sizes: {pilot: 200, cal: 1000, test: 3000}   # disjoint by bridge entity (the bootstrap cluster key)
+seeds: {pilot: [0], cal: [0], test: [0, 1, 2]}   # data seed: known / withheld halves and the distractor draw
+withheld_frac: 0.5
+passages: [10, 20]                       # P per context; 10 is the default, 20 = every paragraph the role may see
+tokenizer: Qwen/Qwen2.5-7B-Instruct      # manifest token counts only (None: skipped)
+out: "{scratch}/scale7b/data"            # {scratch} = $CALLOSUM_SCRATCH
+manifest: data/scale7b/manifest.json

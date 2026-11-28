@@ -1,0 +1,386 @@
+{
+ "bridge_entities": 1431,
+ "config": {
+  "cap_per_bridge": 5,
+  "files": [
+   "musique_ans_v1.0_train.jsonl",
+   "musique_ans_v1.0_dev.jsonl"
+  ],
+  "hops": 2,
+  "passages": [
+   10,
+   20
+  ],
+  "seeds": {
+   "cal": [
+    0
+   ],
+   "pilot": [
+    0
+   ],
+   "test": [
+    0,
+    1,
+    2
+   ]
+  },
+  "sizes": {
+   "cal": 1000,
+   "pilot": 200,
+   "test": 3000
+  },
+  "split_seed": 20261128,
+  "withheld_frac": 0.5
+ },
+ "files": {
+  "cal-s0-p10.jsonl": {
+   "known": 500,
+   "passage_tokens": {
+    "reader": {
+     "max": 3345,
+     "mean": 1208.6,
+     "p50": 1157,
+     "p95": 1782
+    },
+    "writer": {
+     "max": 3559,
+     "mean": 1178.1,
+     "p50": 1140,
+     "p95": 1710
+    }
+   },
+   "passages_per_context": {
+    "reader": {
+     "10": 1000
+    },
+    "writer": {
+     "10": 1000
+    }
+   },
+   "rows": 1000,
+   "sha256": "52dcc324585381922842adeed20eb2eec279b9a8926602b75241713d87fee0b9",
+   "sha256_ids": "300aede136060bbe2b3f043179caaa06b4fbf038077c2db48fc8aaa13bd4a72e",
+   "withheld": 500
+  },
+  "cal-s0-p20.jsonl": {
+   "known": 500,
+   "passage_tokens": {
+    "reader": {
+     "max": 6818,
+     "mean": 2280.1,
+     "p50": 2209,
+     "p95": 3248
+    },
+    "writer": {
+     "max": 6388,
+     "mean": 2198.4,
+     "p50": 2140,
+     "p95": 3132
+    }
+   },
+   "passages_per_context": {
+    "reader": {
+     "15": 1,
+     "18": 2,
+     "19": 997
+    },
+    "writer": {
+     "15": 1,
+     "17": 1,
+     "18": 500,
+     "19": 498
+    }
+   },
+   "rows": 1000,
+   "sha256": "23d68f13bf5f6bbf9292d7619ab74183ddf7049927a5ccefbfacd510ff0dfcd9",
+   "sha256_ids": "d0cedd770bb3fc4aa9501d54836e39424f7207a3b41db707a1df68d388418df1",
+   "withheld": 500
+  },
+  "pilot-s0-p10.jsonl": {
+   "known": 100,
+   "passage_tokens": {
+    "reader": {
+     "max": 2385,
+     "mean": 1300.0,
+     "p50": 1245,
+     "p95": 2042
+    },
+    "writer": {
+     "max": 2684,
+     "mean": 1311.2,
+     "p50": 1260,
+     "p95": 2055
+    }
+   },
+   "passages_per_context": {
+    "reader": {
+     "10": 200
+    },
+    "writer": {
+     "10": 200
+    }
+   },
+   "rows": 200,
+   "sha256": "6625caf9c3a463df801524d6f83699aadd94b8d13aacbed800893f094701af9e",
+   "sha256_ids": "0862461aab6bf25c59f8c0689ee7a8e5028367b43ca9cfe813e60dc3542fa07b",
+   "withheld": 100
+  },
+  "pilot-s0-p20.jsonl": {
+   "known": 100,
+   "passage_tokens": {
+    "reader": {
+     "max": 4925,
+     "mean": 2490.7,
+     "p50": 2405,
+     "p95": 3667
+    },
+    "writer": {
+     "max": 4725,
+     "mean": 2422.7,
+     "p50": 2348,
+     "p95": 3587
+    }
+   },
+   "passages_per_context": {
+    "reader": {
+     "19": 200
+    },
+    "writer": {
+     "18": 100,
+     "19": 100
+    }
+   },
+   "rows": 200,
+   "sha256": "4fffb86838b4a387524db10d793d998272415ab0f811678ce5901be75a6f9166",
+   "sha256_ids": "276a6b49df46841bb8456a4a39c08ca26295acd4214270d0fafbdb77454e56d6",
+   "withheld": 100
+  },
+  "test-s0-p10.jsonl": {
+   "known": 1500,
+   "passage_tokens": {
+    "reader": {
+     "max": 3095,
+     "mean": 1219.7,
+     "p50": 1180,
+     "p95": 1774
+    },
+    "writer": {
+     "max": 3615,
+     "mean": 1193.5,
+     "p50": 1159,
+     "p95": 1723
+    }
+   },
+   "passages_per_context": {
+    "reader": {
+     "10": 3000
+    },
+    "writer": {
+     "10": 3000
+    }
+   },
+   "rows": 3000,
+   "sha256": "857868e0372a3e8a5280cc19d82a603dd164f06e64475bbf2bd13f9a6923411a",
+   "sha256_ids": "905f54058a7df1cf93f5ce97318b5e0ef909b944e4a8ca228b2296db63e68465",
+   "withheld": 1500
+  },
+  "test-s0-p20.jsonl": {
+   "known": 1500,
+   "passage_tokens": {
+    "reader": {
+     "max": 5128,
+     "mean": 2302.6,
+     "p50": 2249,
+     "p95": 3233
+    },
+    "writer": {
+     "max": 5549,
+     "mean": 2213.8,
+     "p50": 2154,
+     "p95": 3110
+    }
+   },
+   "passages_per_context": {
+    "reader": {
+     "16": 2,
+     "17": 3,
+     "18": 6,
+     "19": 2989
+    },
+    "writer": {
+     "15": 1,
+     "16": 3,
+     "17": 4,
+     "18": 1497,
+     "19": 1495
+    }
+   },
+   "rows": 3000,
+   "sha256": "4412ac95c4cbd3d71b679420ca0904aab69bba0b049c682d4632fb3bc10f6ab3",
+   "sha256_ids": "2e495b693f2c14a4232d7e7545ba172316a2348592a05061e4d103b6b80d34aa",
+   "withheld": 1500
+  },
+  "test-s1-p10.jsonl": {
+   "known": 1500,
+   "passage_tokens": {
+    "reader": {
+     "max": 2921,
+     "mean": 1217.4,
+     "p50": 1179,
+     "p95": 1774
+    },
+    "writer": {
+     "max": 3312,
+     "mean": 1193.1,
+     "p50": 1157,
+     "p95": 1723
+    }
+   },
+   "passages_per_context": {
+    "reader": {
+     "10": 3000
+    },
+    "writer": {
+     "10": 3000
+    }
+   },
+   "rows": 3000,
+   "sha256": "1d8c3e8b33410e98caf0ab33d4bad3cd7ab225b9f4fa57f190b3e1dd7f7d9fb9",
+   "sha256_ids": "e847e300a74b523134d7d8e4fe24c0574b684ee987beec2023bfc623f8caf66c",
+   "withheld": 1500
+  },
+  "test-s1-p20.jsonl": {
+   "known": 1500,
+   "passage_tokens": {
+    "reader": {
+     "max": 5127,
+     "mean": 2302.6,
+     "p50": 2249,
+     "p95": 3233
+    },
+    "writer": {
+     "max": 4696,
+     "mean": 2213.8,
+     "p50": 2154,
+     "p95": 3117
+    }
+   },
+   "passages_per_context": {
+    "reader": {
+     "16": 2,
+     "17": 3,
+     "18": 6,
+     "19": 2989
+    },
+    "writer": {
+     "15": 1,
+     "16": 2,
+     "17": 6,
+     "18": 1496,
+     "19": 1495
+    }
+   },
+   "rows": 3000,
+   "sha256": "33be1b4056eced53631e7ff98568dd0ac3f491ce35ef1646adb09a91bc0c19eb",
+   "sha256_ids": "3bf4c12b285595b4827f81440020e1c0169347aa393abd6399342d3da0b4fadb",
+   "withheld": 1500
+  },
+  "test-s2-p10.jsonl": {
+   "known": 1500,
+   "passage_tokens": {
+    "reader": {
+     "max": 2812,
+     "mean": 1217.8,
+     "p50": 1179,
+     "p95": 1766
+    },
+    "writer": {
+     "max": 3102,
+     "mean": 1193.3,
+     "p50": 1156,
+     "p95": 1742
+    }
+   },
+   "passages_per_context": {
+    "reader": {
+     "10": 3000
+    },
+    "writer": {
+     "10": 3000
+    }
+   },
+   "rows": 3000,
+   "sha256": "ae80bb417e740f52ed2343175a8315955485822b4ff739c957f033f402290f6d",
+   "sha256_ids": "c0354028b40f7b16e51cc9dbd34a1539f8dd2aa296ba676ec4c0b6d2c3992970",
+   "withheld": 1500
+  },
+  "test-s2-p20.jsonl": {
+   "known": 1500,
+   "passage_tokens": {
+    "reader": {
+     "max": 5128,
+     "mean": 2302.6,
+     "p50": 2249,
+     "p95": 3233
+    },
+    "writer": {
+     "max": 5550,
+     "mean": 2214.8,
+     "p50": 2158,
+     "p95": 3099
+    }
+   },
+   "passages_per_context": {
+    "reader": {
+     "16": 2,
+     "17": 3,
+     "18": 6,
+     "19": 2989
+    },
+    "writer": {
+     "15": 2,
+     "16": 1,
+     "17": 4,
+     "18": 1499,
+     "19": 1494
+    }
+   },
+   "rows": 3000,
+   "sha256": "620d91ad8de3878ff7094e7162c05421523aea5e04834fd5d033d81b551574a3",
+   "sha256_ids": "386e675f1e99b9ee774773a8bb9cd5cb544d833fa22d82d54fb7f9ea15898a42",
+   "withheld": 1500
+  }
+ },
+ "licence": "MuSiQue (Trivedi et al., TACL 2022) data: CC BY 4.0 (github.com/StonyBrookNLP/musique README and LICENSE, read 2026-11-28; the HF mirror's licence field is empty). Paragraphs are Wikipedia text (CC BY-SA).",
+ "source": {
+  "musique_ans_v1.0_dev.jsonl": {
+   "sha256": "15fa63794d18a94ce12411aca6e2327e65b6e83b0b1490efab3f1962e48abf3b"
+  },
+  "musique_ans_v1.0_train.jsonl": {
+   "sha256": "83a75b1e11e4e9bb8f8308e72ac40ca617ae4431b3a0d955b61cab259248490a"
+  },
+  "repo": "bdsaglam/musique",
+  "revision": "22873a405dd809893b22ada0b499299fb612d2df"
+ },
+ "splits": {
+  "cal": {
+   "bridge_entities": 349,
+   "max_rows_per_bridge": 5,
+   "rows": 1000,
+   "sha256_ids": "261ac227165de435eb4b344aa4393a96e8b4daa99c6fc462745415b257792167"
+  },
+  "pilot": {
+   "bridge_entities": 65,
+   "max_rows_per_bridge": 5,
+   "rows": 200,
+   "sha256_ids": "8125d73f8b79899e6e0df4a4778170d141da14714b4ae54d64919c4168e0354b"
+  },
+  "test": {
+   "bridge_entities": 965,
+   "max_rows_per_bridge": 5,
+   "rows": 3000,
+   "sha256_ids": "5b91c436649b4b50d00d5c2854f30edd90b56867e078f83e142c5c23f70748bd"
+  }
+ },
+ "usable_items": 15535
+}

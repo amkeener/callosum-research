@@ -230,7 +230,8 @@ place T = 2 does cost accuracy is 3-hop chains at N = 8 (0.881 against C6's 0.93
 **Readings so far:**
 - (Q6) C6 / oracle holds 0.968-0.979 on 2-hop chains at every N, a 0.011 decline from N = 2 to 8; 3-hop 0.913-0.960.
   The generalist side of parity waits on the constant-epoch series (the matched 1.7B has no composition score).
-- (Q7) Router top-1 on known subjects 0.993-1.000 at hop 1 at every N: holds. Routing errors as a share of composed
+- (Q7) Router top-1 on known subjects 0.989-1.000 at hop 1 at every N (corrected 2026-11-28: 0.993 was router seed 42
+  alone at N = 8; seeds 43 / 44 give 0.989 / 0.998, `results.md`; the bar was >= 0.95 at N = 8): holds. Routing errors as a share of composed
   errors at N = 8: 0.264 (s42) and 0.347 (s43), astride the 1/3 bar; s44 pending. Routing adds no abstention of its
   own (the "none" class is not learned).
 - **The 2x2, channel x gating signal, plus a combined gate (Ender 2026-11-02, item 2; confab, oracle routing, AURC,
@@ -499,7 +500,7 @@ calibration (0.5), and three incidents (about 1.5 GPU-h idle: two stale-detector
 - (P0) holds at every N on both specialist sets. (Q6) composed accuracy parity: C6 / oracle 0.968-0.979 on 2-hop
   at every N (retrained set 0.965-0.978); the generalist side has no matched-budget number (recall failed at every
   N) and the constant-epoch generalist holds the facts only at N = 4. (Q7) holds on known subjects (router top-1
-  >= 0.993 at hop 1); routing errors are 0.02-0.05 of composed errors at N = 2 / 4 and 0.24-0.35 at N = 8, astride
+  >= 0.989 at hop 1 over the three N = 8 router seeds; corrected 2026-11-28 from the seed-42 figure 0.993); routing errors are 0.02-0.05 of composed errors at N = 2 / 4 and 0.24-0.35 at N = 8, astride
   the 1/3 bar; the router never learns "none", so routing adds no abstention.
 - (Q8) **fails at every N on both specialist sets**: C3-soft gated on the final reader's margin is better
   calibrated than C6-tau (0.039 / 0.060 / 0.070 against 0.151 / 0.195 / 0.197; retrained 0.028 / 0.032 / 0.043

@@ -1,0 +1,19 @@
+# Prompt wording for the 7B scale check (callosum.eval.realchain.Prompts). Wording is settled on `pilot` and nowhere
+# else (plan step 8) and is frozen by `scripts/dl385/_scale7b_run.py freeze` before `cal` is read: the stage
+# scripts refuse cal / test when this file's hash differs from experiments/scale7b/prompts.lock.
+# The two "subject >> relation" examples are invented (not MuSiQue rows), so no dataset text is in the repo.
+# Layout (both roles):  <chat head> passages form_note [reader rule] | [writer rule] "Question:" <question> <chat
+# tail> prefill. The part before "|" is the prefix encoded once per batch; every arm is a suffix after it.
+system: "You answer questions about people, places, organisations and works. Reply with the answer only: a name, a date or a short phrase, never a sentence."
+passages_head: "Passages:\n"
+passage: "[{k}] {title}: {text}\n"
+form_note: "\nSome questions are written as \"subject >> relation\": \"Blue Harbor >> country\" asks which country Blue Harbor is in, and \"The Iron Road >> author\" asks who wrote The Iron Road.\n"
+# the writer's primary rule never mentions "unknown" (tier 4's primary writer could not abstain either)
+writer_rule: "Answer the question from the passages with the name only.\n"
+writer_rule_wu: "Answer the question from the passages with the name only. If the passages do not contain the answer, reply \"unknown\".\n"
+writer_rule_closed: "Answer the question from your own knowledge with the name only.\n"
+reader_rule: "Answer the question from the passages with the answer only. If the passages do not settle it, reply \"unknown\".\n"
+reader_rule_closed: "Answer the question from your own knowledge with the answer only. If you do not know, reply \"unknown\".\n"
+question: "Question:"
+extra_passage: "Additional passage:\n[{k}] {title}: {text}\n"
+prefill: "Answer:"

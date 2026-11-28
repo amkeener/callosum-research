@@ -94,3 +94,28 @@ def _read_jsonl(path: str | Path) -> list[dict]:
 def score_jsonl(data_path: str | Path, preds_path: str | Path) -> dict:
     preds = {p["id"]: p.get("prediction") for p in _read_jsonl(preds_path)}
     return score_rows(_read_jsonl(data_path), preds)
+
+
+# ---------------------------------------------------------------- real-data answers (plan-adw-7b-scale-check, D3)
+
+_ARTICLES = re.compile(r"\b(a|an|the)\b")
+_PUNCT = re.compile(r"[^\w\s]", re.UNICODE)
+
+
+def squad_normalize(text: str | None) -> str:
+    """SQuAD answer normalisation of the first line: lower case, punctuation and articles removed, whitespace
+    folded. Empty for None."""
+    s = (text or "").strip().split("\n", 1)[0].lower()
+    s = _ARTICLES.sub(" ", _PUNCT.sub(" ", s.replace("_", " ")))
+    return " ".join(s.split())
+
+
+def answer_match(pred: str | None, gold: str, aliases: list[str] | tuple[str, ...] = ()) -> bool:
+    """SQuAD exact match of `pred` against the gold answer or any alias (an empty prediction never matches)."""
+    p = squad_normalize(pred)
+    return bool(p) and any(p == squad_normalize(g) for g in (gold, *aliases) if g)
+
+
+def is_unknown(pred: str | None) -> bool:
+    """The explicit abstention: the answer normalises to "unknown"."""
+    return squad_normalize(pred) == "unknown"

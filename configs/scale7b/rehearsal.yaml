@@ -1,0 +1,18 @@
+# CPU dress rehearsal of the 7B scale check (plan step 6): the cached small siblings of P1 (same tokenizer
+# families, same chat templates) through the same scripts, fp32 on the CPU. Not a result; nothing here is scored.
+name: rehearsal
+models:
+  - {role: writer, id: Qwen/Qwen2.5-0.5B-Instruct}
+  - {role: reader, id: Qwen/Qwen3-0.6B}
+dtype: fp16                # fp16 on the RTX 6000; the fallback is fp32 over both cards, never bf16
+P: 10                      # passages per context; 20 only as P-b's one allowed re-check
+prompts: configs/scale7b/prompts.yaml
+data: "{scratch}/scale7b/data"
+out: "{scratch}/scale7b"   # writer/<name>/, preds/<name>/, logs/
+writer: {max_new_tokens: 12, topk: 64, batch: 8, modes: [plain, wu, closed]}
+reader: {max_new_tokens: 12, batch: 8}
+grid: {T: [0.5, 0.7, 1, 1.5, 2, 3], K: [8, 64]}
+seeds: {pilot: [0], cal: [0], test: [0, 1, 2]}
+arms:
+  cal: [text, textwu, argmax, c6o, c2, shuftext, c1ctx, cb, soft, shufsoft]     # soft / shufsoft over the grid
+  test: [shuftext, shufsoft, text, textwu, argmax, soft, c6o, c2, c1ctx, cb]    # soft at (T*, K*) and T_acc

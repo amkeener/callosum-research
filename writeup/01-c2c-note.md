@@ -221,11 +221,22 @@ shuffle, no self-fusion and no LoRA or parameter-matched receiver baseline.
 <!-- 2026-11-04 arXiv re-check (replaces the TODO): 2510.03215 is still v2 (2026-03-02), no v3. Searched WebSearch x3, the arXiv listing for "Cache-to-Cache" (39 of 131 hits read, the rest generic cache papers) and the handoff papers in research/2026-10-29-soft-token-calibration-novelty.md. Found: 2608.04893 (above) runs an eval-time mismatched-cache control on C2C; 2607.26773 (Zhang and Emu) runs an other-example-message control on a LatentMAS-style relay only, C2C in related work only; Latent Cache Flow 2605.22863, KV Cache Translation 2607.28979, CacheBridge 2609.00891 and KVComm 2510.03346 have no mismatched-sharer control and no receiver-training baseline; eigendash/kv-cache-fusion (GitHub, toy from-scratch models, not a paper) has a mismatched-cache control and no fine-tuning baseline. No paper found with a train-time shuffle, a LoRA or parameter-matched receiver baseline, or a self-fusion replication. The "close paper in 2026-10" in plan-adw-phase3-tier3-vision.md is about closed-loop feedback into a frozen vision encoder (tier 3), not C2C. Details and URLs: ai_docs/c2c-followups-2026-11.md -->
 
 
+**Non-inferiority test.** We test each control against C for non-inferiority at the pre-registered 2-point margin
+(54% of C's gain on MMLU-Redux, 21% on ARC), with a paired bootstrap over items and one-sided alpha 0.05. With the
+trained checkpoints held fixed, every control is non-inferior on MMLU-Redux (lower 90% bounds of control minus C from
+-1.40 to +0.61), and self-fusion (S) and both LoRAs are on ARC (-1.33 to -1.22). The train-time shuffle (N), with one seed, is
+not shown non-inferior on ARC (-1.87, 90% interval [-3.35, -0.43]). Adding seed-to-seed variation (seed SD pooled over
+the five arms: 0.97 points on MMLU-Redux, 1.82 on ARC, 6 degrees of freedom), self-fusion (S), the rank-32 LoRA (L32) and the
+train-time shuffle (N) (one seed, so resting on the pooled SD) stay non-inferior on MMLU-Redux, and no control is shown
+non-inferior on ARC, where 2 points is inside the seed noise of a single run. "Not shown" is inconclusive: no interval
+lies wholly below -2. Further seeds are queued; about nine per arm would be needed to settle ARC at this margin.
+<!-- research/2026-11-28-c2c-equivalence.md; experiments/c2c/equivalence.json; scripts/analysis/c2c_equivalence.py -->
+
 **Reading.** Each control removed one thing and the score did not drop beyond the noise (on MMLU-Redux, S, N and L32 sit above every C seed): item content (E, N), the
 second model (S), the projector (L768), and 96% of the trainable parameters (L32). At this scale and budget the C2C
 gain is fine-tuning of the receiver on the training mix. The three controls that change what the sharer contributes
 (E, S, N) all land below their reference on ARC (−0.87, −0.28, −1.87; S was −1.44 at two seeds and moved toward 0 with
-the third); none clears 2 SE alone, and together they suggest a matched sharer may add on the order of 1 point on ARC. Only E gives a usable test-time estimate: +0.87 (paired SE 0.44) on ARC and +0.18 (0.12) pooled, of a gain of 7.83-14.61 points. S and N are at the 10% budget with wider margins, and N is one seed. MMLU-Redux shows no such pattern. <!-- c2c README "Phase 0 conclusion" ai2-arc pattern paragraph; S from results.jsonl L47 (three seeds, 2026-11-08) -->
+the third); none clears 2 SE alone, and together they suggest a matched sharer may add on the order of 1 point on ARC, which is why ARC is reported as consistent with matching and not as established. Only E gives a usable test-time estimate: +0.87 (paired SE 0.44) on ARC and +0.18 (0.12) pooled, of a gain of 7.83-14.61 points. S and N are at the 10% budget with wider margins, and N is one seed. MMLU-Redux shows no such pattern. <!-- c2c README "Phase 0 conclusion" ai2-arc pattern paragraph; S from results.jsonl L47 (three seeds, 2026-11-08) -->
 
 ### 4.1 The decomposition at a glance
 

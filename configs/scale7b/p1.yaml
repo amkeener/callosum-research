@@ -1,0 +1,18 @@
+# 7B scale check, primary pair P1 (plan-adw-7b-scale-check D1): two different off-the-shelf models, one BPE
+# vocabulary. Nothing trains. N = 2 is config: `models` is the chain in order (writers, then the final reader).
+name: p1
+models:
+  - {role: writer, id: Qwen/Qwen2.5-7B-Instruct}   # 7,615,616,512 parameters, Apache-2.0
+  - {role: reader, id: Qwen/Qwen3-8B}              # 8,190,735,360 parameters, Apache-2.0; thinking off (template)
+dtype: fp16                # fp16 on the RTX 6000; the fallback is fp32 over both cards, never bf16
+P: 10                      # passages per context; 20 only as P-b's one allowed re-check
+prompts: configs/scale7b/prompts.yaml
+data: "{scratch}/scale7b/data"
+out: "{scratch}/scale7b"   # writer/<name>/, preds/<name>/, logs/
+writer: {max_new_tokens: 12, topk: 64, batch: 8, modes: [plain, wu, closed]}
+reader: {max_new_tokens: 12, batch: 8}
+grid: {T: [0.5, 0.7, 1, 1.5, 2, 3], K: [8, 64]}
+seeds: {pilot: [0], cal: [0], test: [0, 1, 2]}
+arms:
+  cal: [text, textwu, argmax, c6o, c2, shuftext, c1ctx, cb, soft, shufsoft]     # soft / shufsoft over the grid
+  test: [shuftext, shufsoft, text, textwu, argmax, soft, c6o, c2, c1ctx, cb]    # soft at (T*, K*) and T_acc

@@ -83,3 +83,6 @@ experiments/tier4/pulled/
 !/data/tier4_u/manifest.json
 !/data/tier4_u/sample/
 !/data/tier4_u/sample/**
+!/data/scale7b/
+!/data/scale7b/manifest.json
+!/data/scale7b/split_ids.json
