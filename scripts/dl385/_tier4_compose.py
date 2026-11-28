@@ -116,6 +116,9 @@ def main(argv=None) -> int:
     ap.add_argument("--files", nargs="*", default=None)
     ap.add_argument("--T", nargs="+", type=float, default=[1.0])
     ap.add_argument("--T-from", default=None)
+    ap.add_argument("--soft-mode", default="mix", choices=["mix", "tailperm", "tailflat"],
+                    help="c3soft diagnostic (callosum.eval.chain.soft_transform); not mix: the preds tag's router "
+                         "part gets .<mode> (as --tag does), so the c3soft preds are not overwritten")
     ap.add_argument("--shuffle", action="store_true", help="derange every handoff (any writer arm)")
     ap.add_argument("--writer-prompt", default="prefix", choices=["prefix", "phrase"])
     ap.add_argument("--writer-unknown", action="store_true",
@@ -158,6 +161,8 @@ def main(argv=None) -> int:
     rdir = None if a.router == "oracle" else router_dir(a.router)
     rtag = "oracle" if rdir is None else rdir.name
     otag = "oracle"  # the oracle run the error split is read against
+    if a.soft_mode != "mix":
+        a.tag = f"{a.tag}.{a.soft_mode}" if a.tag else a.soft_mode
     if a.tag:
         rtag, otag = f"{rtag}.{a.tag}", f"oracle.{a.tag}"
     out = Path(a.out or os.path.join(_scratch(), "tier4", "compose"))
@@ -202,7 +207,7 @@ def main(argv=None) -> int:
     recs_by: dict[tuple[str, str], list[dict]] = {}
     for arm in a.arm:
         for t in (temps if arm == "c3soft" else [None]):
-            cfg = ExecConfig(n=a.n, arm=arm, temp=t or 1.0, steps=a.steps, writer_prompt=a.writer_prompt,
+            cfg = ExecConfig(n=a.n, arm=arm, temp=t or 1.0, soft_mode=a.soft_mode, steps=a.steps, writer_prompt=a.writer_prompt,
                              shuffle=a.shuffle and arm != "c6o" and arm != "c2", writer_unknown=a.writer_unknown,
                              seed=a.seed, batch=a.batch)
             tag = preds_tag(arm, a.n, rtag, t, cfg.shuffle)

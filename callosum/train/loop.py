@@ -168,7 +168,9 @@ def quick_eval(trainee: Trainee, tok, cfg: RunConfig, files: list[str], rows_per
 
 def train(cfg: RunConfig, seed: int, out: Path, device: str = "cuda",
           resume_from: str | None = None, max_steps: int | None = None, log=print,
-          config_path: str | None = None) -> dict:
+          config_path: str | None = None, stop_step: int | None = None) -> dict:
+    """`stop_step`: stop after that step (its eval and save run first) on the unchanged schedule: `max_steps` would
+    shorten the LR schedule, this keeps the trajectory of the full run up to that step (stop_reason "stop_step")."""
     t = cfg.train
     torch.manual_seed(seed)
     out.mkdir(parents=True, exist_ok=True)
@@ -377,11 +379,14 @@ def train(cfg: RunConfig, seed: int, out: Path, device: str = "cuda",
                     break
             if t.save_steps and step % t.save_steps == 0:
                 save_state(out / f"checkpoint-{step}")
-        if stop_reason in ("budget", "early_stop"):
+            if stop_step is not None and step >= stop_step:
+                stop_reason = "stop_step"
+                break
+        if stop_reason in ("budget", "early_stop", "stop_step"):
             break
         epoch += 1
         batch_in_epoch = 0
-    if t.eval_steps and t.select_file and stop_reason in ("steps", "budget") and step % t.eval_steps and step > start_step:
+    if t.eval_steps and t.select_file and stop_reason in ("steps", "budget", "stop_step") and step % t.eval_steps and step > start_step:
         evaluate()  # the last step is a candidate too (2026-11-01: c1cot17ee-n2 ended at step 2980, evals every 1000)
     metrics.close()
     train_seconds = train_seconds_before + time.time() - t0
@@ -433,6 +438,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=None, help="default $CALLOSUM_SCRATCH/tier1/runs/<run>-s<seed>")
     ap.add_argument("--resume-from", default=None)
     ap.add_argument("--max-steps", type=int, default=None)
+    ap.add_argument("--stop-step", type=int, default=None,
+                    help="stop after this step on the unchanged schedule (keep: last/ = that step)")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--budget-gpu-hours", type=float, default=None)
     ap.add_argument("--save-at-gpu-hours", type=float, default=None, help="override train.save_at_gpu_hours")
@@ -459,7 +466,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"out": str(out), **cfg.to_dict()}, indent=2))
         return 0
     try:
-        s = train(cfg, a.seed, out, a.device, a.resume_from, a.max_steps, config_path=a.config)
+        s = train(cfg, a.seed, out, a.device, a.resume_from, a.max_steps, config_path=a.config,
+                  stop_step=a.stop_step)
     except BudgetExhausted as e:
         print(f"loop: {e}", file=sys.stderr)
         return 6

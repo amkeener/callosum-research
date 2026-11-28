@@ -400,3 +400,20 @@ def test_2hop_c6_equals_tier2_text_channel_qwen3(qwen_specs, tok):
 
 def test_c3argmax_equals_c6_row_for_row_qwen3(qwen_specs, tok):
     _check_argmax_equals_c6(qwen_specs, tok)
+
+
+def test_soft_transform_keeps_top1_and_entropy():
+    """tailperm: same top-1 token and mass, same sorted profile (entropy), other identities moved; tailflat: same
+    top-1 mass, a flat tail; mix: unchanged (the entropy-against-identity diagnostic, 2026-11-28)."""
+    import torch
+
+    from callosum.eval.chain import soft_transform
+    p = torch.tensor([[0.6, 0.25, 0.1, 0.04, 0.01, 0.0, 0.0, 0.0], [0.05, 0.05, 0.7, 0.2, 0.0, 0.0, 0.0, 0.0]])
+    assert soft_transform(p, "mix") is p
+    g = torch.Generator().manual_seed(0)
+    q = soft_transform(p, "tailperm", g)
+    assert torch.equal(q.argmax(-1), p.argmax(-1)) and torch.allclose(q.max(-1).values, p.max(-1).values)
+    assert torch.allclose(q.sort(-1).values, p.sort(-1).values) and not torch.equal(q, p)
+    f = soft_transform(p, "tailflat")
+    assert torch.allclose(f.sum(-1), torch.ones(2)) and torch.allclose(f.max(-1).values, p.max(-1).values)
+    assert torch.allclose(f[0, 1:], torch.full((7,), 0.4 / 7))

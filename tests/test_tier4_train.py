@@ -467,3 +467,21 @@ def test_last_step_is_evaluated_on_budget_stop(stubs, tmp_path, monkeypatch):
     lines = [json.loads(x) for x in (tmp_path / "run" / "metrics.jsonl").read_text().splitlines()]
     assert [m["step"] for m in lines if "eval" in m][-1] == s["steps_done"]
 
+
+
+def test_stop_step_keeps_the_full_schedule(stubs, tmp_path):
+    """stop_step ends the run early on the full run's schedule: same steps_total and lr as the unstopped run at that
+    step, last/ = the stop step (the N = 8 crossing-checkpoint rerun, 2026-11-28)."""
+    data, _ = stubs
+    full = loop.train(_cfg(data, keep="best+final", eval_steps=1, select_file="joint_val"), 0, tmp_path / "full",
+                      device="cpu", log=lambda *_: None)
+    s = loop.train(_cfg(data, keep="best+final", eval_steps=1, select_file="joint_val"), 0, tmp_path / "run",
+                   device="cpu", log=lambda *_: None, stop_step=2)
+    assert s["stop_reason"] == "stop_step" and s["steps_done"] == 2 and s["steps_total"] == full["steps_total"] == 4
+    assert json.loads((tmp_path / "run" / "last" / "selected.json").read_text())["step"] == 2
+
+    def lrs(d):
+        return {m["step"]: m["lr"] for m in map(json.loads, (tmp_path / d / "metrics.jsonl").read_text().splitlines())
+                if "lr" in m}
+    a, b = lrs("full"), lrs("run")
+    assert b and all(a[k] == v for k, v in b.items())

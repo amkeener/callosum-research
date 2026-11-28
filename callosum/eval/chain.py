@@ -275,11 +275,38 @@ def _ids(tok, text: str) -> list[int]:
 # ---------------------------------------------------------------- the executor
 
 
+SOFT_MODES = ("mix", "tailperm", "tailflat")
+
+
+def soft_transform(p: torch.Tensor, mode: str, gen: torch.Generator | None = None) -> torch.Tensor:
+    """Entropy-against-identity diagnostic on the soft handoff (reviewer request, 2026-11-28). `p` = (positions,
+    vocab) rows summing to 1. Every mode keeps each row's top-1 token and its mass:
+      mix       unchanged (the c3soft arm);
+      tailperm  the other tokens' masses are permuted at random among the other tokens: the same entropy and the
+                same sorted profile, the identity of the alternatives destroyed;
+      tailflat  the other tokens share the remaining mass equally: the alternatives' identity and profile both gone,
+                only the top-1 mass (how unsure the writer was) left.
+    """
+    if mode == "mix" or p.numel() == 0 or p.shape[-1] < 3:
+        return p
+    q = p.clone()
+    v = p.shape[-1]
+    for r in range(p.shape[0]):
+        top = int(p[r].argmax())
+        rest = torch.cat([torch.arange(top), torch.arange(top + 1, v)])
+        if mode == "tailperm":
+            q[r, rest] = p[r, rest][torch.randperm(v - 1, generator=gen)].to(q.dtype)
+        else:
+            q[r, rest] = (1.0 - p[r, top]) / (v - 1)
+    return q
+
+
 @dataclass
 class ExecConfig:
     n: int
     arm: str
     temp: float = 1.0                 # c3soft: the writer's softmax temperature
+    soft_mode: str = "mix"            # c3soft diagnostic (2026-11-28): mix | tailperm | tailflat, see `soft_transform`
     steps: int = 4                    # writer name steps (tier 4 names are 1-4 tokens)
     writer_prompt: str = "prefix"     # prefix | phrase
     shuffle: bool = False             # derange the handoffs across rows at every handoff (arm shuf: c6 + this)
@@ -295,6 +322,8 @@ class ExecConfig:
             raise ValueError("writer_prompt: prefix | phrase")
         if self.temp <= 0:
             raise ValueError("temp > 0")
+        if self.soft_mode not in SOFT_MODES:
+            raise ValueError(f"soft_mode {self.soft_mode!r} not in {SOFT_MODES}")
 
 
 class Executor:
@@ -309,6 +338,11 @@ class Executor:
         self.allowed = None if vocab is None else torch.tensor(list(vocab) + [self.eos], dtype=torch.long)
         self.router = router
 
+    def _gen(self, cfg: ExecConfig) -> torch.Generator:
+        if getattr(self, "_soft_gen_seed", None) != cfg.seed:
+            self._soft_gen, self._soft_gen_seed = torch.Generator().manual_seed(cfg.seed), cfg.seed
+        return self._soft_gen
+
     # -- one hop, grouped by routed specialist
     def _write(self, jobs: list[tuple[int, list]], cfg: ExecConfig) -> list[Handoff]:
         out: list[Handoff | None] = [None] * len(jobs)
@@ -322,7 +356,7 @@ class Executor:
                     soft = None
                     if cfg.arm == "c3soft":
                         p = torch.stack(lg).div(cfg.temp).softmax(-1)[:, :-1] if lg else torch.zeros(0, len(self.vocab))
-                        soft = p / p.sum(-1, keepdim=True).clamp_min(1e-12)
+                        soft = soft_transform(p / p.sum(-1, keepdim=True).clamp_min(1e-12), cfg.soft_mode, self._gen(cfg))
                     out[i] = Handoff(t, name_text(self.tok.decode(t, skip_special_tokens=True)), soft,
                                      [token_stats(x) for x in lg])
         return out  # type: ignore[return-value]
