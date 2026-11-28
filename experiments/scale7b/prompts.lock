@@ -1,0 +1,6 @@
+{
+ "prompts": "configs/scale7b/prompts.yaml",
+ "sha256": "f5cf4ed420cb51154762d9b15568071b5e5b34c1304c7f1ed7f06fe87bbfac94",
+ "P": 10,
+ "note": "pilot 2026-11-28 (200 rows, never scored): wording unchanged from the draft, P=10; fp16 matches the fp32 reference (argmax agreement 1.0); P-a..P-f hold on the pilot"
+}

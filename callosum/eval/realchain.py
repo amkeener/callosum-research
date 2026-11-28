@@ -546,7 +546,7 @@ def iter_reader(eng: Engine, rows: Sequence[dict], writer: dict[str, dict[str, d
         if a.writer_mode and a.writer_mode not in writer:
             raise ValueError(f"arm {a.name} needs the writer's {a.writer_mode!r} pass")
     run = [r for r in rows if todo is None or r["id"] in todo]
-    for chunk in _chunks(run, batch):
+    def one(chunk: list[dict]) -> dict:
         out: dict = {}
         for closed in (False, True):
             group = [a for a in arms if a.closed == closed]
@@ -562,7 +562,27 @@ def iter_reader(eng: Engine, rows: Sequence[dict], writer: dict[str, dict[str, d
                                for r, g, w in zip(chunk, gens, ws)]
                 if keep_first:
                     out.setdefault("_first", {})[a.name] = [g.first_logits for g in gens]
-        yield out
+        return out
+
+    # A batch that does not fit the card is halved and retried (the first, longest batches are the tight ones);
+    # rows are independent, so only padding changes. `oom_splits` on the engine counts how often this happened.
+    stack = [c for c in _chunks(run, batch)][::-1]
+    while stack:
+        chunk = stack.pop()
+        part = None
+        try:
+            part = one(chunk)
+        except torch.OutOfMemoryError:
+            if len(chunk) == 1:
+                raise
+        if part is None:  # outside the handler, so the failed batch's tensors are released before the retry
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            eng.oom_splits = getattr(eng, "oom_splits", 0) + 1
+            half = len(chunk) // 2
+            stack += [chunk[half:], chunk[:half]]
+            continue
+        yield part
 
 
 def sort_by_length(rows: Sequence[dict], role: str = "reader") -> list[dict]:

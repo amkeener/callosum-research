@@ -29,10 +29,10 @@ step per later decision recovers it.
 output distribution, written as a mixture of the reader's token embeddings, composes two specialists at 0.944
 [0.931, 0.957] with nothing trained, where a trained mid-layer bridge reaches 0.112. (4) With N = 2, 4 and 8 domain
 specialists and a trained router, composition does not beat the generalists on 2-hop accuracy: it scores 0.947-0.978
-against 0.989 for a 4B model that fails our one-hop recall bar, and 0.947-0.964 at N = 8 against 0.954 for the one 1.7B
-seed that passes it. The soft mixture handoff is the best-calibrated arm at every N, ahead
+against 0.989 for a 4B model that fails our one-hop recall bar, and 0.947-0.964 at N = 8 against the one 1.7B
+seed that passes it, which scores 0.888 when it first reaches the bar (1.7 GPU-h) and 0.954 at the end of its run (2.8 GPU-h). The soft mixture handoff is the best-calibrated arm at every N, ahead
 of confidence-gated text by 0.05-0.06 AURC; the edge belongs to the channel, and it does not grow with N, against our
-pre-registered prediction. (5) The modular system is cheaper to update (0.49 GPU-h against a rebuild of at least 1.7)
+pre-registered prediction. (5) The modular system is cheaper to update (0.49 GPU-h against a rebuild of 1.7 to the recall bar, or 2.8 to match the composed accuracy)
 and cheaper per query; cheaper to build holds on two generalist seeds of three. We also report what failed: two
 learned gates, the inhibition hypothesis, and a vision tier cut at its precondition. The hypothesis that composition
 beats a generalist on quality at equal total compute is not supported.
@@ -69,8 +69,8 @@ findings (Sections 1-4), then the comparison with the generalist and its cost (S
    trained mid-layer bridge (Section 3).
 3. *Calibration and modularity, measured.* The soft mixture handoff beats confidence-gated text by 0.05-0.06 AURC at
    every N at tier 4 and ties it at tier 2 (Section 4); an update costs 0.49 GPU-h against a rebuild of at least 1.7,
-   with break-even K of 1.7-2.1 on the one generalist seed that reached the bar, or 0.9-1.1 if that run is charged in
-   full (Section 5); and two learned gates and
+   with break-even K of 1.7-2.1 on the one generalist seed that reached the bar (where it scores 0.888 on 2-hop chains),
+   or 0.9-1.1 if that run is charged in full (2.8 GPU-h, where it scores 0.954) (Section 5); and two learned gates and
    the inhibition hypothesis fail, with the reasons (Section 6).
 <!-- abstract claims 1-5; sections 1-6 as cited; "to our knowledge" scope per Related work and the C2C note -->
 
@@ -430,6 +430,21 @@ cell: at tier 2 the reader's margin carried nothing in the text channel (AURC 0.
 that answered "unknown" on only 0.19 of unknown people.
 <!-- t4r "The 2x2" retrained tables; t4 "The 2x2", "Tier 2 re-scored" -->
 
+**What the reader takes from the distribution (eval-only diagnostic).** A soft handoff carries two things beyond the
+top token: how much mass the top token has, and which tokens hold the rest. We separate them at tier 4 without
+retraining, at the selected T per N, by rewriting the writer's distribution before it is mixed into embeddings. One
+variant permutes the tail over random tokens (the top token, its mass and the entropy are kept; the identity of the
+alternatives is destroyed). The other spreads the tail evenly (only the top token and its mass are kept). On the
+confabulation set the soft handoff's AURC under the reader's margin is 0.028 / 0.032 / 0.043 at N = 2 / 4 / 8
+unmodified, 0.027 / 0.029 / 0.050 permuted and 0.025 / 0.033 / 0.048 flattened; no paired difference from the
+unmodified mixture is resolved (95% intervals from [-0.012, 0.003] to [-0.001, 0.015]), and all three variants keep
+the edge over C6-tau (0.091 / 0.086 / 0.100; every paired interval is below zero). So the calibration gain does not
+depend on which alternatives the writer considered. It needs only the top token's mass, a scalar that the mixture
+delivers as a diluted embedding. The identity of the tail matters a little at N = 8 only: accuracy on the
+confabulation set falls from 0.886 to 0.859 (permuted) and 0.854 (flattened), and on known two-hop chains the
+permuted variant's AURC is worse by [0.001, 0.035]. One specialist set (retrained, seed 0), oracle routing.
+<!-- experiments/tier4/entropy_diag.json; scripts/analysis/tier4_entropy_diag.py; experiments/gpuq/entropy_diag.sh -->
+
 **The methods rule that survives.** Report every soft or latent channel against confidence-gated text, not plain
 text. Choose T on a calibration criterion. Show the full 2x2.
 
@@ -506,7 +521,12 @@ seed. On the same
 1.7B 0.890-0.898 over three seeds. The one generalist run that passed the recall bar (constant epoch, seed 44)
 scores 0.954, inside the composed system's 0.947-0.964 under trained routers at N = 8 (Figure 3). That 0.954 is the
 run's final checkpoint, at 2.82 GPU-h. The run first crossed the recall bar at about step 7,000 (1.72 GPU-h), where its
-validation chain accuracy was 0.839 against 0.926 at the end. That checkpoint was not kept, so it has no test number.
+validation chain accuracy was 0.839 against 0.926 at the end. That checkpoint was not kept, so we reran the seed to
+step 7,000 on the unchanged schedule (losses and the step-1,000 evaluation identical to the original run; it passes
+the recall bar; 1.73 GPU-h measured). At that step the generalist scores 0.888 on the 2-hop test and 0.704 on the
+3-hop test, below the composed system's 0.947-0.964. So parity with the composed system is bought by the last 4,500
+steps, not by the cost to the bar.
+<!-- experiments/tier4/cross7000/c1calib_e_n8_s44_step7000.json files.n8_joint_test{2,3}.generalist_accuracy; run c1cot17e-n8-tier4-s44-cross7000 summary.json gpu_hours 1.7251, selected_gate_ok true; experiments/gpuq/cross7000.sh -->
 <!-- freeze tier4/compose/c1calib_e_n8_s4{2,3,4}.json, c1calib_n8_s4{2,3,4}.json files.n8_joint_test2.generalist_accuracy (selected checkpoints; s44 final/selected.json gate_ok true); figures/fig3_tier4_accuracy.md -->
 
 ### 5.2 Capacity: the finding is seed variance
@@ -548,8 +568,8 @@ K = S / (G - b).
 
 - Tier 4, N = 8: b = 0.49 and G = 1.72 GPU-h on the one seed that reached the bar. With the original specialists
   S = 2.11 and K = 1.7; with the retrained specialists, the primary set for calibration, S = 2.56 and K = 2.1 (Table 4).
-  G here is the cost to the step where the run first crossed the recall bar, when its chain accuracy was still rising
-  (Section 5.1). Charging the whole run, 2.82 GPU-h, which is what the 0.954 chain score cost, gives K = 0.9 and 1.1. On
+  G here is the cost to the step where the run first crossed the recall bar, when its chain accuracy was still rising:
+  0.888 on the 2-hop test at that step, against 0.954 at the end (Section 5.1). Charging the whole run, 2.82 GPU-h, which is what the 0.954 chain score cost, gives K = 0.9 and 1.1. On
   the two seeds that did not reach the bar (G above 2.94 and 2.85), K is below 0.9 (original set). "Cheaper to build"
   holds on two seeds of
   three. We do not claim it.
@@ -558,7 +578,7 @@ K = S / (G - b).
 <!-- t4 "Break-even"; t4r break-even table; outline section 5 "Break-even" -->
 
 **Update.** Changing 10% of one domain's facts and retraining that specialist and the router costs b = 0.485 GPU-h,
-against a generalist rebuild of at least 1.7. The update takes: 2-hop chains through changed facts go from 0.006 to
+against a generalist rebuild of at least 1.7 (2.8 to the composed system's accuracy, Section 5.1). The update takes: 2-hop chains through changed facts go from 0.006 to
 0.982 under the text handoff and unchanged chains stay at 0.984-0.986; with the refitted router the figures are 0.956
 and 0.962. Seven specialists are untouched. At tier 1 an update of A costs 0.56 GPU-h and of B 1.47, against 1.60;
 at tier 2, 0.340 and 1.516 against 1.86. Cheaper on every update measured.

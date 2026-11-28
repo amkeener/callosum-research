@@ -295,6 +295,26 @@ def test_batching_and_resume_do_not_change_rows(reader_runs):
                                                                  nan_ok=True)
 
 
+def test_out_of_memory_batch_is_halved_and_rows_unchanged(reader_runs, monkeypatch):
+    reader, writer, (pc, _), _ = reader_runs
+    real, seen = reader.prefix, []
+
+    def prefix(ids, encode=True):
+        seen.append(len(ids))
+        if len(ids) > 2:
+            raise torch.OutOfMemoryError("fake")
+        return real(ids, encode=encode)
+
+    monkeypatch.setattr(reader, "prefix", prefix)
+    monkeypatch.setattr(reader, "oom_splits", 0, raising=False)
+    part, _ = _reader_all(reader, writer, True, batch=4, keep_first=False)
+    assert reader.oom_splits >= 1 and max(seen) == 4
+    for n, recs in part.items():
+        assert [r["id"] for r in recs] == [r["id"] for r in pc[n]]
+        for r, f in zip(recs, pc[n]):
+            assert r["pred"] == f["pred"] and r["donor"] == f["donor"]
+
+
 def test_argmax_arm_equals_text_arm_and_k1_soft(reader_runs, tok):
     reader, _, (_, fc), _ = reader_runs
     for i in range(len(ROWS)):

@@ -193,3 +193,17 @@ The commands inside the jobs, for reference (one lane shown; `--reader-device cu
 
 ## Results
 None yet.
+
+## Run log
+
+- **2026-11-28, cal P1 (job 1 of step 10).** P-a .. P-f hold. T* = 3, K* = 64 was the top of the T grid (AURC
+  0.287-0.291 over the whole grid), so `test` stayed closed and the grid was extended on `cal` with T = 4, 6, as
+  pre-registered.
+- **2026-11-28, deviation (engineering, no effect on rows).** The extended-grid pass ran out of memory in the
+  reader's first (longest) batch at batch 8, which the first pass had just fitted. The reader now halves a batch
+  that does not fit and retries it (`iter_reader`; rows are independent, only padding changes; the count is printed).
+  The configured batch stays 8. Test: `test_out_of_memory_batch_is_halved_and_rows_unchanged`.
+- **2026-11-28, cal P1 closed.** T = 4, 6 put T* at the new top (6), so T = 8, 12, 16, 24 were added on `cal`.
+  Final grid T in {0.5 .. 24} x K in {8, 64}: **T* = 8, K* = 8** (AURC 0.2732; the grid's range is 0.273-0.314),
+  accuracy-chosen T = 4, K = 64. P-a .. P-f hold (P-a 0.646, P-b 0.46, P-c 1.0, P-f soft 0.566 / text 0.572).
+  One reader batch was halved for memory. `test` opened after this.

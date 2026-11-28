@@ -540,3 +540,29 @@ ceiling (held-out phrasing 0.85-0.91) bounds every composed number; T = 2 is the
 writer-unknown and combined-gate arms, the retrained-specialist set and the constant-epoch series are owner-approved
 additions after the pre-registration, labelled as such throughout.
 
+
+## Entropy against identity in the soft handoff (eval-only, 2026-11-28)
+
+AURC of C3-soft gated on the reader's margin, confabulation set: unmodified 0.028 / 0.032 / 0.043 at N = 2 / 4 / 8,
+tail permuted 0.027 / 0.029 / 0.050, tail flattened 0.025 / 0.033 / 0.048; C6-tau 0.091 / 0.086 / 0.100. No paired
+difference from the unmodified mixture is resolved on the confabulation set; all three keep the edge over C6-tau.
+Retrained specialists (seed 0), oracle routing, the selected T per N (1.5, 1.5, 2).
+
+- Variants (`callosum.eval.chain.soft_transform`): `tailperm` keeps the top token, its mass and the entropy and
+  permutes the other masses over random tokens; `tailflat` keeps only the top token and its mass.
+- Reading: the calibration gain needs the top token's mass, not the identity of the alternatives.
+- At N = 8 the tail matters a little: confabulation-set accuracy 0.886 -> 0.859 / 0.854, and on `n8_joint_test2`
+  permuted minus unmodified AURC is [0.001, 0.035].
+- Run: `experiments/gpuq/entropy_diag.sh` (GPU queue). Analysis: `python3 scripts/analysis/tier4_entropy_diag.py`
+  -> `experiments/tier4/entropy_diag.json` (1,000 subject-clustered paired bootstrap draws).
+
+## Seed 44 at the recall-bar crossing step (rerun, 2026-11-28)
+
+Generalist `c1cot17e-n8-tier4-s44` rerun to step 7,000 of its 11,500-step schedule: 2-hop test 0.888, 3-hop 0.704,
+confabulation-set accuracy 0.453; recall bar passed; 1.73 GPU-h. The final checkpoint scores 0.954 on the 2-hop test
+at 2.819 GPU-h.
+
+- The rerun is bit-identical to the original where they overlap (losses, step-1,000 evaluation); `--stop-step`
+  ends training early without shortening the LR schedule.
+- AURC at step 7,000 (generalist, best score `all_logp_sum`): 0.224 confabulation, 0.035 2-hop, 0.113 3-hop.
+- Run: `experiments/gpuq/cross7000.sh`. Result: `experiments/tier4/cross7000/c1calib_e_n8_s44_step7000.json`.

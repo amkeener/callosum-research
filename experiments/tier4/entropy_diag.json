@@ -1,0 +1,488 @@
+{
+ "n2_confab": {
+  "n": 3000,
+  "T": 1.5,
+  "accuracy": {
+   "mix": 0.8803,
+   "tailperm": 0.8947,
+   "tailflat": 0.8823,
+   "c6": 0.8107
+  },
+  "pred_changed_vs_mix": {
+   "tailperm": 0.0613,
+   "tailflat": 0.068
+  },
+  "aurc": {
+   "mix/final_margin": 0.0279,
+   "mix/final_logp": 0.0249,
+   "tailperm/final_margin": 0.0268,
+   "tailperm/final_logp": 0.0245,
+   "tailflat/final_margin": 0.0245,
+   "tailflat/final_logp": 0.0208,
+   "c6/logp_sum": 0.0906
+  },
+  "aurc_ci": {
+   "mix/final_margin": [
+    0.0195,
+    0.0382
+   ],
+   "mix/final_logp": [
+    0.0164,
+    0.0366
+   ],
+   "tailperm/final_margin": [
+    0.0181,
+    0.0393
+   ],
+   "tailperm/final_logp": [
+    0.0152,
+    0.0383
+   ],
+   "tailflat/final_margin": [
+    0.0177,
+    0.0333
+   ],
+   "tailflat/final_logp": [
+    0.0145,
+    0.029
+   ],
+   "c6/logp_sum": [
+    0.0752,
+    0.1092
+   ],
+   "tailperm/final_margin - mix/final_margin": [
+    -0.0105,
+    0.0084
+   ],
+   "tailperm/final_logp - mix/final_logp": [
+    -0.0106,
+    0.0099
+   ],
+   "tailflat/final_margin - mix/final_margin": [
+    -0.0123,
+    0.0032
+   ],
+   "tailflat/final_logp - mix/final_logp": [
+    -0.0143,
+    0.0033
+   ],
+   "mix/final_margin - c6/logp_sum": [
+    -0.0804,
+    -0.0477
+   ],
+   "tailperm/final_margin - c6/logp_sum": [
+    -0.0818,
+    -0.046
+   ],
+   "tailflat/final_margin - c6/logp_sum": [
+    -0.0826,
+    -0.0515
+   ]
+  }
+ },
+ "n2_joint_test2": {
+  "n": 1656,
+  "T": 1.5,
+  "accuracy": {
+   "mix": 0.9601,
+   "tailperm": 0.9626,
+   "tailflat": 0.9644,
+   "c6": 0.9656
+  },
+  "pred_changed_vs_mix": {
+   "tailperm": 0.0079,
+   "tailflat": 0.0115
+  },
+  "aurc": {
+   "mix/final_margin": 0.032,
+   "mix/final_logp": 0.0419,
+   "tailperm/final_margin": 0.0363,
+   "tailperm/final_logp": 0.048,
+   "tailflat/final_margin": 0.0147,
+   "tailflat/final_logp": 0.0151,
+   "c6/logp_sum": 0.0211
+  },
+  "aurc_ci": {
+   "mix/final_margin": [
+    0.0099,
+    0.0651
+   ],
+   "mix/final_logp": [
+    0.0085,
+    0.0822
+   ],
+   "tailperm/final_margin": [
+    0.0135,
+    0.0679
+   ],
+   "tailperm/final_logp": [
+    0.0148,
+    0.0888
+   ],
+   "tailflat/final_margin": [
+    0.0034,
+    0.0329
+   ],
+   "tailflat/final_logp": [
+    0.0033,
+    0.0321
+   ],
+   "c6/logp_sum": [
+    0.0066,
+    0.0426
+   ],
+   "tailperm/final_margin - mix/final_margin": [
+    -0.0094,
+    0.0233
+   ],
+   "tailperm/final_logp - mix/final_logp": [
+    -0.0167,
+    0.0427
+   ],
+   "tailflat/final_margin - mix/final_margin": [
+    -0.0457,
+    0.0006
+   ],
+   "tailflat/final_logp - mix/final_logp": [
+    -0.0656,
+    0.0066
+   ],
+   "mix/final_margin - c6/logp_sum": [
+    -0.016,
+    0.0441
+   ],
+   "tailperm/final_margin - c6/logp_sum": [
+    -0.011,
+    0.0472
+   ],
+   "tailflat/final_margin - c6/logp_sum": [
+    -0.0244,
+    0.014
+   ]
+  }
+ },
+ "n4_confab": {
+  "n": 3000,
+  "T": 1.5,
+  "accuracy": {
+   "mix": 0.8883,
+   "tailperm": 0.903,
+   "tailflat": 0.8907,
+   "c6": 0.8263
+  },
+  "pred_changed_vs_mix": {
+   "tailperm": 0.0567,
+   "tailflat": 0.0563
+  },
+  "aurc": {
+   "mix/final_margin": 0.0323,
+   "mix/final_logp": 0.0325,
+   "tailperm/final_margin": 0.0289,
+   "tailperm/final_logp": 0.0276,
+   "tailflat/final_margin": 0.0331,
+   "tailflat/final_logp": 0.03,
+   "c6/logp_sum": 0.0856
+  },
+  "aurc_ci": {
+   "mix/final_margin": [
+    0.0224,
+    0.0439
+   ],
+   "mix/final_logp": [
+    0.0198,
+    0.047
+   ],
+   "tailperm/final_margin": [
+    0.0198,
+    0.0397
+   ],
+   "tailperm/final_logp": [
+    0.0169,
+    0.0409
+   ],
+   "tailflat/final_margin": [
+    0.0241,
+    0.0435
+   ],
+   "tailflat/final_logp": [
+    0.0206,
+    0.0417
+   ],
+   "c6/logp_sum": [
+    0.0706,
+    0.1014
+   ],
+   "tailperm/final_margin - mix/final_margin": [
+    -0.0079,
+    0.0005
+   ],
+   "tailperm/final_logp - mix/final_logp": [
+    -0.0105,
+    -0.0006
+   ],
+   "tailflat/final_margin - mix/final_margin": [
+    -0.0051,
+    0.0062
+   ],
+   "tailflat/final_logp - mix/final_logp": [
+    -0.0102,
+    0.0041
+   ],
+   "mix/final_margin - c6/logp_sum": [
+    -0.069,
+    -0.0371
+   ],
+   "tailperm/final_margin - c6/logp_sum": [
+    -0.0721,
+    -0.0408
+   ],
+   "tailflat/final_margin - c6/logp_sum": [
+    -0.0681,
+    -0.0368
+   ]
+  }
+ },
+ "n4_joint_test2": {
+  "n": 2000,
+  "T": 1.5,
+  "accuracy": {
+   "mix": 0.9735,
+   "tailperm": 0.972,
+   "tailflat": 0.974,
+   "c6": 0.9775
+  },
+  "pred_changed_vs_mix": {
+   "tailperm": 0.005,
+   "tailflat": 0.006
+  },
+  "aurc": {
+   "mix/final_margin": 0.0445,
+   "mix/final_logp": 0.0628,
+   "tailperm/final_margin": 0.0427,
+   "tailperm/final_logp": 0.0584,
+   "tailflat/final_margin": 0.0396,
+   "tailflat/final_logp": 0.057,
+   "c6/logp_sum": 0.0103
+  },
+  "aurc_ci": {
+   "mix/final_margin": [
+    0.0181,
+    0.0765
+   ],
+   "mix/final_logp": [
+    0.0275,
+    0.1001
+   ],
+   "tailperm/final_margin": [
+    0.0198,
+    0.073
+   ],
+   "tailperm/final_logp": [
+    0.0269,
+    0.0923
+   ],
+   "tailflat/final_margin": [
+    0.0174,
+    0.0691
+   ],
+   "tailflat/final_logp": [
+    0.0247,
+    0.0951
+   ],
+   "c6/logp_sum": [
+    0.0042,
+    0.0189
+   ],
+   "tailperm/final_margin - mix/final_margin": [
+    -0.0093,
+    0.0066
+   ],
+   "tailperm/final_logp - mix/final_logp": [
+    -0.0144,
+    0.0066
+   ],
+   "tailflat/final_margin - mix/final_margin": [
+    -0.0134,
+    0.0029
+   ],
+   "tailflat/final_logp - mix/final_logp": [
+    -0.0153,
+    0.0042
+   ],
+   "mix/final_margin - c6/logp_sum": [
+    0.0093,
+    0.0651
+   ],
+   "tailperm/final_margin - c6/logp_sum": [
+    0.0086,
+    0.0609
+   ],
+   "tailflat/final_margin - c6/logp_sum": [
+    0.0069,
+    0.0571
+   ]
+  }
+ },
+ "n8_confab": {
+  "n": 3000,
+  "T": 2.0,
+  "accuracy": {
+   "mix": 0.8863,
+   "tailperm": 0.8593,
+   "tailflat": 0.8537,
+   "c6": 0.8027
+  },
+  "pred_changed_vs_mix": {
+   "tailperm": 0.09,
+   "tailflat": 0.0957
+  },
+  "aurc": {
+   "mix/final_margin": 0.0433,
+   "mix/final_logp": 0.0494,
+   "tailperm/final_margin": 0.0504,
+   "tailperm/final_logp": 0.0525,
+   "tailflat/final_margin": 0.0477,
+   "tailflat/final_logp": 0.0486,
+   "c6/logp_sum": 0.1001
+  },
+  "aurc_ci": {
+   "mix/final_margin": [
+    0.0342,
+    0.0533
+   ],
+   "mix/final_logp": [
+    0.0375,
+    0.0629
+   ],
+   "tailperm/final_margin": [
+    0.0403,
+    0.0608
+   ],
+   "tailperm/final_logp": [
+    0.0402,
+    0.064
+   ],
+   "tailflat/final_margin": [
+    0.0378,
+    0.0584
+   ],
+   "tailflat/final_logp": [
+    0.0378,
+    0.06
+   ],
+   "c6/logp_sum": [
+    0.0868,
+    0.1121
+   ],
+   "tailperm/final_margin - mix/final_margin": [
+    -0.0006,
+    0.015
+   ],
+   "tailperm/final_logp - mix/final_logp": [
+    -0.0069,
+    0.0137
+   ],
+   "tailflat/final_margin - mix/final_margin": [
+    -0.0028,
+    0.0117
+   ],
+   "tailflat/final_logp - mix/final_logp": [
+    -0.0103,
+    0.0089
+   ],
+   "mix/final_margin - c6/logp_sum": [
+    -0.0712,
+    -0.0425
+   ],
+   "tailperm/final_margin - c6/logp_sum": [
+    -0.0652,
+    -0.0348
+   ],
+   "tailflat/final_margin - c6/logp_sum": [
+    -0.0681,
+    -0.0375
+   ]
+  }
+ },
+ "n8_joint_test2": {
+  "n": 2000,
+  "T": 2.0,
+  "accuracy": {
+   "mix": 0.932,
+   "tailperm": 0.9225,
+   "tailflat": 0.9265,
+   "c6": 0.965
+  },
+  "pred_changed_vs_mix": {
+   "tailperm": 0.03,
+   "tailflat": 0.0285
+  },
+  "aurc": {
+   "mix/final_margin": 0.0695,
+   "mix/final_logp": 0.095,
+   "tailperm/final_margin": 0.0879,
+   "tailperm/final_logp": 0.1222,
+   "tailflat/final_margin": 0.0772,
+   "tailflat/final_logp": 0.1138,
+   "c6/logp_sum": 0.0182
+  },
+  "aurc_ci": {
+   "mix/final_margin": [
+    0.049,
+    0.09
+   ],
+   "mix/final_logp": [
+    0.0705,
+    0.1192
+   ],
+   "tailperm/final_margin": [
+    0.0653,
+    0.1118
+   ],
+   "tailperm/final_logp": [
+    0.0947,
+    0.1508
+   ],
+   "tailflat/final_margin": [
+    0.0569,
+    0.0997
+   ],
+   "tailflat/final_logp": [
+    0.0875,
+    0.1393
+   ],
+   "c6/logp_sum": [
+    0.0112,
+    0.0256
+   ],
+   "tailperm/final_margin - mix/final_margin": [
+    0.0009,
+    0.0352
+   ],
+   "tailperm/final_logp - mix/final_logp": [
+    0.0057,
+    0.0479
+   ],
+   "tailflat/final_margin - mix/final_margin": [
+    -0.0076,
+    0.0213
+   ],
+   "tailflat/final_logp - mix/final_logp": [
+    0.0004,
+    0.0364
+   ],
+   "mix/final_margin - c6/logp_sum": [
+    0.0312,
+    0.0728
+   ],
+   "tailperm/final_margin - c6/logp_sum": [
+    0.0462,
+    0.0958
+   ],
+   "tailflat/final_margin - c6/logp_sum": [
+    0.0384,
+    0.0811
+   ]
+  }
+ }
+}

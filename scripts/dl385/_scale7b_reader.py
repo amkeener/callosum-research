@@ -157,6 +157,8 @@ def main(argv=None) -> int:
             if n % (batch * 10) < batch:
                 print(f"  {n}/{len(todo)} rows, {eng.tokens_in / max(1e-9, eng.seconds):.0f} prompt tok/s, "
                       f"{time.time() - t0:.0f} s", flush=True)
+        if getattr(eng, "oom_splits", 0):
+            print(f"  {eng.oom_splits} batches were halved after running out of memory", flush=True)
     summ = {}
     for name, p in files.items():
         rs = io.read_jsonl(p)
