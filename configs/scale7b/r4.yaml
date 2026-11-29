@@ -1,0 +1,19 @@
+# Reader-size ladder on the 7B scale check's data (exploratory, pre-registered 2026-11-29 in
+# experiments/scale7b/README.md "Reader-size ladder"): same data, prompts, arms and scoring as P1; only the models
+# change. Nothing trains. r06 / r17 / r4 keep P1's writer and shrink the reader; s06 shrinks both.
+name: r4
+models:
+  - {role: writer, id: Qwen/Qwen2.5-7B-Instruct}
+  - {role: reader, id: Qwen/Qwen3-4B}
+dtype: fp16                # fp16 on the RTX 6000, never bf16
+P: 10
+prompts: configs/scale7b/prompts.yaml
+data: "{scratch}/scale7b/data"
+out: "{scratch}/scale7b"   # writer/<name>/, preds/<name>/, logs/
+writer: {max_new_tokens: 12, topk: 64, batch: 8, modes: [plain, wu, closed]}
+reader: {max_new_tokens: 12, batch: 8}
+grid: {T: [0.5, 0.7, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24], K: [8, 64]}   # P1's final grid on cal
+seeds: {cal: [0], test: [0, 1, 2]}
+arms:
+  cal: [text, textwu, argmax, c6o, c2, shuftext, c1ctx, cb, soft, shufsoft]     # soft / shufsoft over the grid
+  test: [shuftext, shufsoft, text, textwu, argmax, soft, c6o, c2, c1ctx, cb]    # soft at (T*, K*) and T_acc

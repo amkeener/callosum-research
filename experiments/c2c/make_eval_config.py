@@ -15,6 +15,8 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -28,6 +30,26 @@ DATASETS = ("mmlu-redux", "openbookqa", "ai2-arc", "ceval", "triviaqa-cb", "nq-o
 # Closed-book free-form QA (note appendix A2): run by closedbook.py, greedy, 32 new tokens (pre-registered).
 CLOSEDBOOK = ("triviaqa-cb", "nq-open")
 CLOSEDBOOK_MAX_NEW_TOKENS = 32
+
+
+
+def lane_gpu_id(env: dict | None = None, query=None) -> int:
+    """The physical index of the card this job may use. The evaluator drops CUDA_VISIBLE_DEVICES ("to use all
+    GPUs") and addresses cards by index, so under the host GPU queue (GPUQ_LANE_UUID = the lane's card) index 0
+    would be another job's card. Outside the queue: 0, as before."""
+    env = os.environ if env is None else env
+    uuid = env.get("GPUQ_LANE_UUID")
+    if not uuid:
+        return 0
+    if query is None:
+        def query() -> str:
+            return subprocess.run(["nvidia-smi", "--query-gpu=index,uuid", "--format=csv,noheader"],
+                                  capture_output=True, text=True, check=True).stdout
+    for line in query().splitlines():
+        idx, _, u = line.partition(",")
+        if u.strip() == uuid:
+            return int(idx)
+    raise RuntimeError(f"GPUQ_LANE_UUID {uuid} is not a card on this host")
 
 
 def build_config(
@@ -74,7 +96,7 @@ def build_config(
     cfg["output"] = {"output_dir": output_dir}
     ev = cfg["eval"]
     ev["dataset"] = dataset
-    ev["gpu_ids"] = [0]
+    ev["gpu_ids"] = [lane_gpu_id()]
     if dataset in CLOSEDBOOK:
         ev["answer_method"] = "generate"
         ev["use_cot"] = False

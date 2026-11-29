@@ -232,6 +232,10 @@ class Reader(nn.Module):
         self.force_hide: float | None = None  # eval: g = this value on the hide positions
         self.hide_span = False                # eval landmark: hide every span token, not only the pre-name ones
         self.last_hide: torch.Tensor | None = None  # (B, T) g at the last prefill (0 off the hide positions)
+        # eval only (two-way inhibition, 2026-11-29): (B,) per-row weight w on the soft write; the aligned name
+        # positions write w * p + (1 - w) * uniform over the name classes (= the embedding blended toward the mean
+        # name embedding, the write being linear in p). None (default) and w = 1 leave the write untouched.
+        self.row_mix: torch.Tensor | None = None
         if self.gated:
             self.gates = nn.ModuleDict({w: nn.Linear(2 * d_model + d_ctx[w], 1) for w in writers})
             for g in self.gates.values():
@@ -303,6 +307,11 @@ class Reader(nn.Module):
                 wts = logits.softmax(-1)
                 if self.argmax_write:
                     wts = torch.nn.functional.one_hot(logits.argmax(-1), self.n_classes).to(wts.dtype)
+                if self.row_mix is not None and self.a_unembed and step_index is not None:
+                    mix = self.row_mix.to(wts.device, wts.dtype).view(-1, 1, 1)
+                    neutral = torch.zeros_like(wts[:1, :1])
+                    neutral[..., :-1] = 1.0 / (self.n_classes - 1)
+                    wts = torch.where((step_index >= 0).unsqueeze(-1), mix * wts + (1 - mix) * neutral, wts)
                 if self.teacher_digits is not None:
                     td = self.teacher_digits
                     oh = torch.nn.functional.one_hot(td.clamp_min(0), self.n_classes).to(wts.dtype)
@@ -416,6 +425,12 @@ class Bus(nn.Module):
         for readers in self.readers:
             for mod in readers.values():
                 mod.force_hide, mod.hide_span = value, span
+
+    def set_row_mix(self, w: torch.Tensor | None) -> None:
+        """Eval-time per-row write weight (B,) on the soft write (`Reader.row_mix`); None clears it."""
+        for readers in self.readers:
+            for mod in readers.values():
+                mod.row_mix = w
 
     def set_head_temp(self, t: float) -> None:
         for readers in self.readers:

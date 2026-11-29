@@ -17,7 +17,8 @@
      51.22
     ],
     "N": [
-     47.57
+     47.57,
+     48.7
     ],
     "S": [
      48.35,
@@ -25,21 +26,21 @@
      51.48
     ]
    },
-   "pooled_seed_df": 6,
-   "pooled_seed_sd": 1.819,
+   "pooled_seed_df": 7,
+   "pooled_seed_sd": 1.711,
    "receiver_acc": 39.91,
    "seed_mean": {
     "C": 49.43,
     "L32": 49.59,
     "L768": 50.04,
-    "N": 47.57,
+    "N": 48.13,
     "S": 49.16
    },
    "seed_range": {
     "C": 0.78,
     "L32": 3.65,
     "L768": 2.35,
-    "N": 0.0,
+    "N": 1.13,
     "S": 3.83
    }
   },
@@ -60,7 +61,8 @@
      39.67
     ],
     "N": [
-     39.42
+     39.42,
+     38.85
     ],
     "S": [
      39.88,
@@ -68,21 +70,21 @@
      40.7
     ]
    },
-   "pooled_seed_df": 6,
-   "pooled_seed_sd": 0.971,
+   "pooled_seed_df": 7,
+   "pooled_seed_sd": 0.912,
    "receiver_acc": 35.03,
    "seed_mean": {
     "C": 38.73,
     "L32": 39.84,
     "L768": 38.23,
-    "N": 39.42,
+    "N": 39.13,
     "S": 39.87
    },
    "seed_range": {
     "C": 0.09,
     "L32": 0.51,
     "L768": 2.88,
-    "N": 0.0,
+    "N": 0.57,
     "S": 1.65
    }
   },
@@ -103,7 +105,8 @@
      51.6
     ],
     "N": [
-     46.0
+     46.0,
+     46.4
     ],
     "S": [
      47.2,
@@ -111,21 +114,21 @@
      46.8
     ]
    },
-   "pooled_seed_df": 6,
-   "pooled_seed_sd": 1.343,
+   "pooled_seed_df": 7,
+   "pooled_seed_sd": 1.248,
    "receiver_acc": 39.4,
    "seed_mean": {
     "C": 46.8,
     "L32": 47.8,
     "L768": 51.6,
-    "N": 46.0,
+    "N": 46.2,
     "S": 45.93
    },
    "seed_range": {
     "C": 0.4,
     "L32": 2.4,
     "L768": 0.0,
-    "N": 0.0,
+    "N": 0.4,
     "S": 3.4
    }
   },
@@ -146,7 +149,8 @@
      42.31
     ],
     "N": [
-     41.16
+     41.16,
+     40.92
     ],
     "S": [
      41.72,
@@ -154,21 +158,21 @@
      42.82
     ]
    },
-   "pooled_seed_df": 6,
-   "pooled_seed_sd": 1.03,
+   "pooled_seed_df": 7,
+   "pooled_seed_sd": 0.955,
    "receiver_acc": 36.1,
    "seed_mean": {
     "C": 40.98,
     "L32": 41.93,
     "L768": 41.01,
-    "N": 41.16,
+    "N": 41.04,
     "S": 41.76
    },
    "seed_range": {
     "C": 0.08,
     "L32": 1.14,
     "L768": 2.6,
-    "N": 0.0,
+    "N": 0.23,
     "S": 2.09
    }
   }
@@ -218,8 +222,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -3.068,
-        3.387
+        -2.8,
+        3.119
        ],
        "verdicts": {
         "c_seed_range": {
@@ -274,8 +278,8 @@
       },
       "total_pooled": {
        "ci": [
-        -3.452,
-        3.77
+        -3.195,
+        3.514
        ],
        "verdicts": {
         "c_seed_range": {
@@ -360,8 +364,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -3.904,
-        4.223
+        -3.534,
+        3.853
        ],
        "verdicts": {
         "c_seed_range": {
@@ -416,8 +420,8 @@
       },
       "total_pooled": {
        "ci": [
-        -4.388,
-        4.707
+        -4.028,
+        4.346
        ],
        "verdicts": {
         "c_seed_range": {
@@ -483,8 +487,8 @@
     "se_item": 0.834,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 1.661
+      "df": 7.0,
+      "se": 1.562
      },
      "welch": {
       "df": 2.4,
@@ -537,8 +541,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -0.613,
-        2.833
+        -0.467,
+        2.687
        ],
        "verdicts": {
         "c_seed_range": {
@@ -593,8 +597,8 @@
       },
       "total_pooled": {
        "ci": [
-        -0.771,
-        2.99
+        -0.63,
+        2.85
        ],
        "verdicts": {
         "c_seed_range": {
@@ -679,8 +683,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -1.06,
-        3.279
+        -0.859,
+        3.078
        ],
        "verdicts": {
         "c_seed_range": {
@@ -697,7 +701,7 @@
         },
         "quarter_gain": {
          "equivalent": false,
-         "non_inferior": false
+         "non_inferior": true
         },
         "two_item_se": {
          "equivalent": false,
@@ -735,8 +739,8 @@
       },
       "total_pooled": {
        "ci": [
-        -1.258,
-        3.478
+        -1.062,
+        3.281
        ],
        "verdicts": {
         "c_seed_range": {
@@ -802,8 +806,8 @@
     "se_item": 0.388,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 0.887
+      "df": 7.0,
+      "se": 0.832
      },
      "welch": {
       "df": 2.29,
@@ -856,8 +860,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -1.383,
-        3.383
+        -1.159,
+        3.159
        ],
        "verdicts": {
         "c_seed_range": {
@@ -912,8 +916,8 @@
       },
       "total_pooled": {
        "ci": [
-        -2.672,
-        4.672
+        -2.475,
+        4.475
        ],
        "verdicts": {
         "c_seed_range": {
@@ -998,8 +1002,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -2.001,
-        4.001
+        -1.694,
+        3.694
        ],
        "verdicts": {
         "c_seed_range": {
@@ -1007,16 +1011,16 @@
          "non_inferior": false
         },
         "half_gain": {
-         "equivalent": false,
+         "equivalent": true,
          "non_inferior": true
         },
         "prereg": {
          "equivalent": false,
-         "non_inferior": false
+         "non_inferior": true
         },
         "quarter_gain": {
          "equivalent": false,
-         "non_inferior": false
+         "non_inferior": true
         },
         "two_item_se": {
          "equivalent": false,
@@ -1054,8 +1058,8 @@
       },
       "total_pooled": {
        "ci": [
-        -3.623,
-        5.623
+        -3.338,
+        5.338
        ],
        "verdicts": {
         "c_seed_range": {
@@ -1121,8 +1125,8 @@
     "se_item": 1.438,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 1.226
+      "df": 7.0,
+      "se": 1.139
      },
      "welch": {
       "df": 2.24,
@@ -1175,8 +1179,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -0.874,
-        2.778
+        -0.7,
+        2.604
        ],
        "verdicts": {
         "c_seed_range": {
@@ -1231,8 +1235,8 @@
       },
       "total_pooled": {
        "ci": [
-        -0.991,
-        2.896
+        -0.823,
+        2.727
        ],
        "verdicts": {
         "c_seed_range": {
@@ -1317,8 +1321,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -1.348,
-        3.252
+        -1.11,
+        3.014
        ],
        "verdicts": {
         "c_seed_range": {
@@ -1335,7 +1339,7 @@
         },
         "quarter_gain": {
          "equivalent": false,
-         "non_inferior": false
+         "non_inferior": true
         },
         "two_item_se": {
          "equivalent": false,
@@ -1373,8 +1377,8 @@
       },
       "total_pooled": {
        "ci": [
-        -1.495,
-        3.399
+        -1.263,
+        3.167
        ],
        "verdicts": {
         "c_seed_range": {
@@ -1440,8 +1444,8 @@
     "se_item": 0.342,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 0.94
+      "df": 7.0,
+      "se": 0.872
      },
      "welch": {
       "df": 2.05,
@@ -1495,8 +1499,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -2.927,
-        4.144
+        -2.633,
+        3.851
        ],
        "verdicts": {
         "c_seed_range": {
@@ -1551,8 +1555,8 @@
       },
       "total_pooled": {
        "ci": [
-        -3.542,
-        4.759
+        -3.265,
+        4.482
        ],
        "verdicts": {
         "c_seed_range": {
@@ -1637,8 +1641,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -3.843,
-        5.06
+        -3.438,
+        4.655
        ],
        "verdicts": {
         "c_seed_range": {
@@ -1646,7 +1650,7 @@
          "non_inferior": false
         },
         "half_gain": {
-         "equivalent": false,
+         "equivalent": true,
          "non_inferior": true
         },
         "prereg": {
@@ -1693,8 +1697,8 @@
       },
       "total_pooled": {
        "ci": [
-        -4.618,
-        5.835
+        -4.226,
+        5.443
        ],
        "verdicts": {
         "c_seed_range": {
@@ -1760,8 +1764,8 @@
     "se_item": 1.119,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 1.819
+      "df": 7.0,
+      "se": 1.711
      },
      "welch": {
       "df": 1.22,
@@ -1813,8 +1817,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -2.393,
-        1.381
+        -2.234,
+        1.222
        ],
        "verdicts": {
         "c_seed_range": {
@@ -1869,8 +1873,8 @@
       },
       "total_pooled": {
        "ci": [
-        -2.659,
-        1.647
+        -2.507,
+        1.495
        ],
        "verdicts": {
         "c_seed_range": {
@@ -1955,8 +1959,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -2.883,
-        1.871
+        -2.662,
+        1.65
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2011,8 +2015,8 @@
       },
       "total_pooled": {
        "ci": [
-        -3.217,
-        2.205
+        -3.004,
+        1.992
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2078,8 +2082,8 @@
     "se_item": 0.533,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 0.971
+      "df": 7.0,
+      "se": 0.912
      },
      "welch": {
       "df": 1.0,
@@ -2131,8 +2135,8 @@
       },
       "seed_pooled": {
        "ci": [
-        2.19,
-        7.41
+        2.435,
+        7.165
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2187,8 +2191,8 @@
       },
       "total_pooled": {
        "ci": [
-        0.462,
-        9.138
+        0.676,
+        8.924
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2273,8 +2277,8 @@
       },
       "seed_pooled": {
        "ci": [
-        1.513,
-        8.087
+        1.848,
+        7.752
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2329,13 +2333,13 @@
       },
       "total_pooled": {
        "ci": [
-        -0.663,
-        10.263
+        -0.347,
+        9.947
        ],
        "verdicts": {
         "c_seed_range": {
          "equivalent": false,
-         "non_inferior": false
+         "non_inferior": true
         },
         "half_gain": {
          "equivalent": false,
@@ -2396,8 +2400,8 @@
     "se_item": 1.783,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 1.343
+      "df": 7.0,
+      "se": 1.248
      },
      "welch": {
       "df": 1.0,
@@ -2449,8 +2453,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -1.966,
-        2.035
+        -1.775,
+        1.844
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2462,7 +2466,7 @@
          "non_inferior": true
         },
         "prereg": {
-         "equivalent": false,
+         "equivalent": true,
          "non_inferior": true
         },
         "quarter_gain": {
@@ -2505,8 +2509,8 @@
       },
       "total_pooled": {
        "ci": [
-        -2.161,
-        2.23
+        -1.978,
+        2.047
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2519,7 +2523,7 @@
         },
         "prereg": {
          "equivalent": false,
-         "non_inferior": false
+         "non_inferior": true
         },
         "quarter_gain": {
          "equivalent": false,
@@ -2591,8 +2595,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -2.485,
-        2.554
+        -2.224,
+        2.293
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2600,8 +2604,8 @@
          "non_inferior": false
         },
         "half_gain": {
-         "equivalent": false,
-         "non_inferior": false
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
          "equivalent": false,
@@ -2647,8 +2651,8 @@
       },
       "total_pooled": {
        "ci": [
-        -2.73,
-        2.799
+        -2.478,
+        2.546
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2714,8 +2718,8 @@
     "se_item": 0.465,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 1.03
+      "df": 7.0,
+      "se": 0.955
      },
      "welch": {
       "df": 1.0,
@@ -2733,15 +2737,44 @@
      49.83
     ],
     "control_seed_acc": [
-     47.57
+     47.57,
+     48.7
     ],
-    "diff": -1.87,
+    "diff": -1.304,
     "intervals": {
      "90": {
       "item": {
        "ci": [
-        -3.348,
-        -0.435
+        -2.304,
+        -0.304
+       ],
+       "verdicts": {
+        "c_seed_range": {
+         "equivalent": false,
+         "non_inferior": false
+        },
+        "half_gain": {
+         "equivalent": true,
+         "non_inferior": true
+        },
+        "prereg": {
+         "equivalent": false,
+         "non_inferior": false
+        },
+        "quarter_gain": {
+         "equivalent": true,
+         "non_inferior": true
+        },
+        "two_item_se": {
+         "equivalent": false,
+         "non_inferior": false
+        }
+       }
+      },
+      "seed_pooled": {
+       "ci": [
+        -4.546,
+        1.938
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2766,10 +2799,10 @@
         }
        }
       },
-      "seed_pooled": {
+      "seed_welch": {
        "ci": [
-        -6.199,
-        2.46
+        -3.492,
+        0.883
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2777,8 +2810,8 @@
          "non_inferior": false
         },
         "half_gain": {
-         "equivalent": false,
-         "non_inferior": false
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
          "equivalent": false,
@@ -2791,38 +2824,13 @@
         "two_item_se": {
          "equivalent": false,
          "non_inferior": false
-        }
-       }
-      },
-      "seed_welch": {
-       "ci": null,
-       "verdicts": {
-        "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "prereg": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
         }
        }
       },
       "total_pooled": {
        "ci": [
-        -6.534,
-        2.795
+        -4.739,
+        2.13
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2830,8 +2838,8 @@
          "non_inferior": false
         },
         "half_gain": {
-         "equivalent": false,
-         "non_inferior": false
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
          "equivalent": false,
@@ -2848,27 +2856,30 @@
        }
       },
       "total_welch": {
-       "ci": null,
+       "ci": [
+        -4.205,
+        1.596
+       ],
        "verdicts": {
         "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         }
        }
       }
@@ -2876,8 +2887,8 @@
      "95": {
       "item": {
        "ci": [
-        -3.652,
-        -0.174
+        -2.478,
+        -0.13
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2904,8 +2915,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -7.322,
-        3.583
+        -5.351,
+        2.742
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2931,34 +2942,37 @@
        }
       },
       "seed_welch": {
-       "ci": null,
+       "ci": [
+        -4.643,
+        2.034
+       ],
        "verdicts": {
         "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         }
        }
       },
       "total_pooled": {
        "ci": [
-        -7.743,
-        4.004
+        -5.591,
+        2.982
        ],
        "verdicts": {
         "c_seed_range": {
@@ -2984,27 +2998,30 @@
        }
       },
       "total_welch": {
-       "ci": null,
+       "ci": [
+        -5.73,
+        3.121
+       ],
        "verdicts": {
         "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "prereg": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         }
        }
       }
@@ -3015,19 +3032,22 @@
      "half_gain": 4.761,
      "prereg": 2.0,
      "quarter_gain": 2.38,
-     "two_item_se": 1.786
+     "two_item_se": 1.197
     },
     "n_items": 1150,
-    "se_item": 0.893,
+    "se_item": 0.598,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 2.228
+      "df": 7.0,
+      "se": 1.711
      },
-     "welch": null
+     "welch": {
+      "df": 1.78,
+      "se": 0.687
+     }
     },
     "seeds_C": 2,
-    "seeds_control": 1
+    "seeds_control": 2
    },
    "mmlu-redux": {
     "C_seed_acc": [
@@ -3035,15 +3055,16 @@
      38.69
     ],
     "control_seed_acc": [
-     39.42
+     39.42,
+     38.85
     ],
-    "diff": 0.684,
+    "diff": 0.4,
     "intervals": {
      "90": {
       "item": {
        "ci": [
-        -0.027,
-        1.394
+        -0.071,
+        0.87
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3059,7 +3080,7 @@
          "non_inferior": true
         },
         "quarter_gain": {
-         "equivalent": false,
+         "equivalent": true,
          "non_inferior": true
         },
         "two_item_se": {
@@ -3070,8 +3091,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -1.628,
-        2.995
+        -1.328,
+        2.127
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3097,34 +3118,37 @@
        }
       },
       "seed_welch": {
-       "ci": null,
+       "ci": [
+        -1.279,
+        2.078
+       ],
        "verdicts": {
         "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": true
         },
         "prereg": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": true
         },
         "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         }
        }
       },
       "total_pooled": {
        "ci": [
-        -1.775,
-        3.142
+        -1.412,
+        2.211
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3150,27 +3174,30 @@
        }
       },
       "total_welch": {
-       "ci": null,
+       "ci": [
+        -1.971,
+        2.77
+       ],
        "verdicts": {
         "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "prereg": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": true
         },
         "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         }
        }
       }
@@ -3178,8 +3205,8 @@
      "95": {
       "item": {
        "ci": [
-        -0.16,
-        1.536
+        -0.151,
+        0.959
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3206,8 +3233,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -2.227,
-        3.594
+        -1.757,
+        2.556
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3216,11 +3243,11 @@
         },
         "half_gain": {
          "equivalent": false,
-         "non_inferior": false
+         "non_inferior": true
         },
         "prereg": {
          "equivalent": false,
-         "non_inferior": false
+         "non_inferior": true
         },
         "quarter_gain": {
          "equivalent": false,
@@ -3233,34 +3260,9 @@
        }
       },
       "seed_welch": {
-       "ci": null,
-       "verdicts": {
-        "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "prereg": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
-        }
-       }
-      },
-      "total_pooled": {
        "ci": [
-        -2.412,
-        3.78
+        -2.876,
+        3.675
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3285,28 +3287,59 @@
         }
        }
       },
-      "total_welch": {
-       "ci": null,
+      "total_pooled": {
+       "ci": [
+        -1.861,
+        2.66
+       ],
        "verdicts": {
         "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "prereg": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": true
         },
         "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
+        }
+       }
+      },
+      "total_welch": {
+       "ci": [
+        -4.226,
+        5.025
+       ],
+       "verdicts": {
+        "c_seed_range": {
+         "equivalent": false,
+         "non_inferior": false
+        },
+        "half_gain": {
+         "equivalent": false,
+         "non_inferior": false
+        },
+        "prereg": {
+         "equivalent": false,
+         "non_inferior": false
+        },
+        "quarter_gain": {
+         "equivalent": false,
+         "non_inferior": false
+        },
+        "two_item_se": {
+         "equivalent": false,
+         "non_inferior": false
         }
        }
       }
@@ -3317,19 +3350,22 @@
      "half_gain": 1.851,
      "prereg": 2.0,
      "quarter_gain": 0.926,
-     "two_item_se": 0.862
+     "two_item_se": 0.573
     },
     "n_items": 5632,
-    "se_item": 0.431,
+    "se_item": 0.287,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 1.19
+      "df": 7.0,
+      "se": 0.912
      },
-     "welch": null
+     "welch": {
+      "df": 1.05,
+      "se": 0.288
+     }
     },
     "seeds_C": 2,
-    "seeds_control": 1
+    "seeds_control": 2
    },
    "openbookqa": {
     "C_seed_acc": [
@@ -3337,15 +3373,16 @@
      47.0
     ],
     "control_seed_acc": [
-     46.0
+     46.0,
+     46.4
     ],
-    "diff": -0.8,
+    "diff": -0.6,
     "intervals": {
      "90": {
       "item": {
        "ci": [
-        -3.6,
-        1.9
+        -2.3,
+        1.1
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3372,8 +3409,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -3.997,
-        2.397
+        -2.965,
+        1.765
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3381,8 +3418,8 @@
          "non_inferior": false
         },
         "half_gain": {
-         "equivalent": false,
-         "non_inferior": false
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
          "equivalent": false,
@@ -3399,34 +3436,9 @@
        }
       },
       "seed_welch": {
-       "ci": null,
-       "verdicts": {
-        "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "prereg": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
-        }
-       }
-      },
-      "total_pooled": {
        "ci": [
-        -5.353,
-        3.753
+        -1.426,
+        0.226
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3434,8 +3446,36 @@
          "non_inferior": false
         },
         "half_gain": {
+         "equivalent": true,
+         "non_inferior": true
+        },
+        "prereg": {
+         "equivalent": true,
+         "non_inferior": true
+        },
+        "quarter_gain": {
+         "equivalent": true,
+         "non_inferior": true
+        },
+        "two_item_se": {
+         "equivalent": true,
+         "non_inferior": true
+        }
+       }
+      },
+      "total_pooled": {
+       "ci": [
+        -3.666,
+        2.466
+       ],
+       "verdicts": {
+        "c_seed_range": {
          "equivalent": false,
          "non_inferior": false
+        },
+        "half_gain": {
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
          "equivalent": false,
@@ -3452,36 +3492,9 @@
        }
       },
       "total_welch": {
-       "ci": null,
-       "verdicts": {
-        "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "prereg": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
-        }
-       }
-      }
-     },
-     "95": {
-      "item": {
        "ci": [
-        -4.0,
-        2.5
+        -3.72,
+        2.52
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3491,6 +3504,36 @@
         "half_gain": {
          "equivalent": false,
          "non_inferior": false
+        },
+        "prereg": {
+         "equivalent": false,
+         "non_inferior": false
+        },
+        "quarter_gain": {
+         "equivalent": false,
+         "non_inferior": false
+        },
+        "two_item_se": {
+         "equivalent": false,
+         "non_inferior": false
+        }
+       }
+      }
+     },
+     "95": {
+      "item": {
+       "ci": [
+        -2.6,
+        1.4
+       ],
+       "verdicts": {
+        "c_seed_range": {
+         "equivalent": false,
+         "non_inferior": false
+        },
+        "half_gain": {
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
          "equivalent": false,
@@ -3508,8 +3551,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -4.826,
-        3.226
+        -3.552,
+        2.352
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3517,8 +3560,8 @@
          "non_inferior": false
         },
         "half_gain": {
-         "equivalent": false,
-         "non_inferior": false
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
          "equivalent": false,
@@ -3535,34 +3578,37 @@
        }
       },
       "seed_welch": {
-       "ci": null,
+       "ci": [
+        -1.817,
+        0.617
+       ],
        "verdicts": {
         "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": true,
+         "non_inferior": true
         },
         "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": true,
+         "non_inferior": true
         },
         "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": true,
+         "non_inferior": true
         }
        }
       },
       "total_pooled": {
        "ci": [
-        -6.534,
-        4.934
+        -4.427,
+        3.227
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3588,27 +3634,30 @@
        }
       },
       "total_welch": {
-       "ci": null,
+       "ci": [
+        -5.197,
+        3.997
+       ],
        "verdicts": {
         "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "prereg": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         }
        }
       }
@@ -3619,19 +3668,22 @@
      "half_gain": 3.7,
      "prereg": 2.0,
      "quarter_gain": 1.85,
-     "two_item_se": 3.337
+     "two_item_se": 2.06
     },
     "n_items": 500,
-    "se_item": 1.669,
+    "se_item": 1.03,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 1.645
+      "df": 7.0,
+      "se": 1.248
      },
-     "welch": null
+     "welch": {
+      "df": 2.0,
+      "se": 0.283
+     }
     },
     "seeds_C": 2,
-    "seeds_control": 1
+    "seeds_control": 2
    },
    "pooled": {
     "C_seed_acc": [
@@ -3639,15 +3691,16 @@
      41.02
     ],
     "control_seed_acc": [
-     41.16
+     41.16,
+     40.92
     ],
-    "diff": 0.179,
+    "diff": 0.062,
     "intervals": {
      "90": {
       "item": {
        "ci": [
-        -0.446,
-        0.796
+        -0.35,
+        0.474
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3667,15 +3720,15 @@
          "non_inferior": true
         },
         "two_item_se": {
-         "equivalent": false,
+         "equivalent": true,
          "non_inferior": true
         }
        }
       },
       "seed_pooled": {
        "ci": [
-        -2.272,
-        2.629
+        -1.748,
+        1.872
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3683,12 +3736,12 @@
          "non_inferior": false
         },
         "half_gain": {
-         "equivalent": false,
+         "equivalent": true,
          "non_inferior": true
         },
         "prereg": {
-         "equivalent": false,
-         "non_inferior": false
+         "equivalent": true,
+         "non_inferior": true
         },
         "quarter_gain": {
          "equivalent": false,
@@ -3701,34 +3754,9 @@
        }
       },
       "seed_welch": {
-       "ci": null,
-       "verdicts": {
-        "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "prereg": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
-        }
-       }
-      },
-      "total_pooled": {
        "ci": [
-        -2.38,
-        2.737
+        -0.504,
+        0.627
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3736,12 +3764,40 @@
          "non_inferior": false
         },
         "half_gain": {
-         "equivalent": false,
+         "equivalent": true,
          "non_inferior": true
         },
         "prereg": {
+         "equivalent": true,
+         "non_inferior": true
+        },
+        "quarter_gain": {
+         "equivalent": true,
+         "non_inferior": true
+        },
+        "two_item_se": {
          "equivalent": false,
          "non_inferior": false
+        }
+       }
+      },
+      "total_pooled": {
+       "ci": [
+        -1.809,
+        1.933
+       ],
+       "verdicts": {
+        "c_seed_range": {
+         "equivalent": false,
+         "non_inferior": false
+        },
+        "half_gain": {
+         "equivalent": true,
+         "non_inferior": true
+        },
+        "prereg": {
+         "equivalent": true,
+         "non_inferior": true
         },
         "quarter_gain": {
          "equivalent": false,
@@ -3754,27 +3810,30 @@
        }
       },
       "total_welch": {
-       "ci": null,
+       "ci": [
+        -1.218,
+        1.341
+       ],
        "verdicts": {
         "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": true,
+         "non_inferior": true
         },
         "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": true
         },
         "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         }
        }
       }
@@ -3782,8 +3841,8 @@
      "95": {
       "item": {
        "ci": [
-        -0.563,
-        0.913
+        -0.426,
+        0.549
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3810,8 +3869,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -2.907,
-        3.264
+        -2.197,
+        2.321
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3819,8 +3878,8 @@
          "non_inferior": false
         },
         "half_gain": {
-         "equivalent": false,
-         "non_inferior": false
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
          "equivalent": false,
@@ -3837,34 +3896,9 @@
        }
       },
       "seed_welch": {
-       "ci": null,
-       "verdicts": {
-        "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "prereg": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
-        },
-        "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
-        }
-       }
-      },
-      "total_pooled": {
        "ci": [
-        -3.044,
-        3.401
+        -0.939,
+        1.062
        ],
        "verdicts": {
         "c_seed_range": {
@@ -3872,8 +3906,36 @@
          "non_inferior": false
         },
         "half_gain": {
+         "equivalent": true,
+         "non_inferior": true
+        },
+        "prereg": {
+         "equivalent": true,
+         "non_inferior": true
+        },
+        "quarter_gain": {
+         "equivalent": true,
+         "non_inferior": true
+        },
+        "two_item_se": {
          "equivalent": false,
          "non_inferior": false
+        }
+       }
+      },
+      "total_pooled": {
+       "ci": [
+        -2.274,
+        2.397
+       ],
+       "verdicts": {
+        "c_seed_range": {
+         "equivalent": false,
+         "non_inferior": false
+        },
+        "half_gain": {
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
          "equivalent": false,
@@ -3890,27 +3952,30 @@
        }
       },
       "total_welch": {
-       "ci": null,
+       "ci": [
+        -2.201,
+        2.325
+       ],
        "verdicts": {
         "c_seed_range": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "half_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "quarter_gain": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         },
         "two_item_se": {
-         "equivalent": null,
-         "non_inferior": null
+         "equivalent": false,
+         "non_inferior": false
         }
        }
       }
@@ -3921,19 +3986,22 @@
      "half_gain": 2.438,
      "prereg": 2.0,
      "quarter_gain": 1.219,
-     "two_item_se": 0.759
+     "two_item_se": 0.502
     },
     "n_items": 7282,
-    "se_item": 0.38,
+    "se_item": 0.251,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 1.261
+      "df": 7.0,
+      "se": 0.955
      },
-     "welch": null
+     "welch": {
+      "df": 1.25,
+      "se": 0.124
+     }
     },
     "seeds_C": 2,
-    "seeds_control": 1
+    "seeds_control": 2
    }
   },
   "S": {
@@ -3980,8 +4048,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -3.503,
-        2.952
+        -3.235,
+        2.684
        ],
        "verdicts": {
         "c_seed_range": {
@@ -4036,8 +4104,8 @@
       },
       "total_pooled": {
        "ci": [
-        -3.736,
-        3.186
+        -3.476,
+        2.926
        ],
        "verdicts": {
         "c_seed_range": {
@@ -4122,8 +4190,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -4.339,
-        3.788
+        -3.969,
+        3.418
        ],
        "verdicts": {
         "c_seed_range": {
@@ -4178,8 +4246,8 @@
       },
       "total_pooled": {
        "ci": [
-        -4.634,
-        4.083
+        -4.27,
+        3.72
        ],
        "verdicts": {
         "c_seed_range": {
@@ -4245,8 +4313,8 @@
     "se_item": 0.644,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 1.661
+      "df": 7.0,
+      "se": 1.562
      },
      "welch": {
       "df": 2.41,
@@ -4299,8 +4367,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -0.584,
-        2.862
+        -0.438,
+        2.717
        ],
        "verdicts": {
         "c_seed_range": {
@@ -4355,8 +4423,8 @@
       },
       "total_pooled": {
        "ci": [
-        -0.696,
-        2.975
+        -0.555,
+        2.833
        ],
        "verdicts": {
         "c_seed_range": {
@@ -4377,7 +4445,7 @@
         },
         "two_item_se": {
          "equivalent": false,
-         "non_inferior": false
+         "non_inferior": true
         }
        }
       },
@@ -4441,8 +4509,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -1.03,
-        3.309
+        -0.829,
+        3.108
        ],
        "verdicts": {
         "c_seed_range": {
@@ -4459,7 +4527,7 @@
         },
         "quarter_gain": {
          "equivalent": false,
-         "non_inferior": false
+         "non_inferior": true
         },
         "two_item_se": {
          "equivalent": false,
@@ -4497,8 +4565,8 @@
       },
       "total_pooled": {
        "ci": [
-        -1.172,
-        3.451
+        -0.975,
+        3.254
        ],
        "verdicts": {
         "c_seed_range": {
@@ -4564,8 +4632,8 @@
     "se_item": 0.326,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 0.887
+      "df": 7.0,
+      "se": 0.832
      },
      "welch": {
       "df": 2.03,
@@ -4618,8 +4686,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -3.25,
-        1.516
+        -3.025,
+        1.292
        ],
        "verdicts": {
         "c_seed_range": {
@@ -4674,8 +4742,8 @@
       },
       "total_pooled": {
        "ci": [
-        -4.253,
-        2.519
+        -4.054,
+        2.321
        ],
        "verdicts": {
         "c_seed_range": {
@@ -4760,8 +4828,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -3.867,
-        2.134
+        -3.561,
+        1.828
        ],
        "verdicts": {
         "c_seed_range": {
@@ -4769,8 +4837,8 @@
          "non_inferior": false
         },
         "half_gain": {
-         "equivalent": false,
-         "non_inferior": false
+         "equivalent": true,
+         "non_inferior": true
         },
         "prereg": {
          "equivalent": false,
@@ -4816,8 +4884,8 @@
       },
       "total_pooled": {
        "ci": [
-        -5.13,
-        3.397
+        -4.845,
+        3.112
        ],
        "verdicts": {
         "c_seed_range": {
@@ -4883,8 +4951,8 @@
     "se_item": 1.238,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 1.226
+      "df": 7.0,
+      "se": 1.139
      },
      "welch": {
       "df": 2.14,
@@ -4937,8 +5005,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -1.048,
-        2.604
+        -0.874,
+        2.43
        ],
        "verdicts": {
         "c_seed_range": {
@@ -4946,7 +5014,7 @@
          "non_inferior": false
         },
         "half_gain": {
-         "equivalent": false,
+         "equivalent": true,
          "non_inferior": true
         },
         "prereg": {
@@ -4993,8 +5061,8 @@
       },
       "total_pooled": {
        "ci": [
-        -1.13,
-        2.687
+        -0.96,
+        2.516
        ],
        "verdicts": {
         "c_seed_range": {
@@ -5079,8 +5147,8 @@
       },
       "seed_pooled": {
        "ci": [
-        -1.522,
-        3.078
+        -1.284,
+        2.84
        ],
        "verdicts": {
         "c_seed_range": {
@@ -5135,8 +5203,8 @@
       },
       "total_pooled": {
        "ci": [
-        -1.625,
-        3.181
+        -1.391,
+        2.947
        ],
        "verdicts": {
         "c_seed_range": {
@@ -5202,8 +5270,8 @@
     "se_item": 0.285,
     "se_seed": {
      "pooled": {
-      "df": 6.0,
-      "se": 0.94
+      "df": 7.0,
+      "se": 0.872
      },
      "welch": {
       "df": 2.02,
@@ -5242,7 +5310,8 @@
   "N": {
    "incomplete": {},
    "seeds_used": [
-    42
+    42,
+    43
    ]
   },
   "S": {

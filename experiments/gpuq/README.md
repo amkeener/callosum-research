@@ -19,6 +19,19 @@ scripts never set it and always use `cuda` / `cuda:0`. PATH is minimal there: ea
 | `scale7b_cal.sh p1` | one | 90 min | 7B scale check: calibration split, T* / K* selection and the preconditions (exit 4 void, 5 prompts not frozen, 9 T* at the grid's top); needs the prompt freeze committed first |
 | `scale7b_test.sh` | all | 330 min | 7B scale check: test split, data seeds 0 1 2, writer on `cuda:0` and reader on `cuda:1`; curves and the reading (exit 4 unless cal passed). One lane works at about 600 min |
 | `scale7b_p2.sh` | all | 150 min | 7B scale check: the replication pair's cal and test seed 0 (exit 4 unless P1's cal and its own pass). One lane works at about 270 min |
+| `inhibit_landmarks.sh` | one | 20 min | two-way inhibition (tier 2, A2 / B2 from the freeze, eval only): R0 / R-hide / text / each part alone on the selection split, R0 against the frozen C3-soft landmarks, the Q-gates (exit 4 Part R void, 5 only Q-d failed: Part P void, 6 landmarks not reproduced, 8 pre-registration not committed) |
+| `inhibit_select.sh` | one | 30 min | two-way inhibition: T, (k, tau) per gate, lam on the selection split -> `experiments/tier2/inhibition/select.json` (exit 4 unless the landmark job left Part R open); commit that file before the test |
+| `inhibit_test.sh` | one | 60 min | two-way inhibition: every Part R and Part P arm on the test splits, three derangement seeds, the analysis and the reading (exit 4 void, 5 select.json missing or not committed) |
+| `inhibit_tier4_p.sh` | one | 30 min | two-way inhibition: tier 4 N = 2 replication of Part P on both specialist sets (orig, u) |
+| `nbest_pre.sh` | one | 15 min | n-best whole candidates (E1, tier 4, retrained specialists, eval only): beam candidates on the validation splits, N = 2, 4, 8, and the precondition -> `experiments/tier4/nbest_pre.json` (exit 4 the precondition fails: E1 void) |
+| `nbest.sh` | one | 200 min | n-best whole candidates: the paper's arms, nbest-k1 / marginal / embed / text at k = 2, 3 and the shuffled-alternatives controls (seeds 0 1 2) under oracle routing, then the trained routers on confab, then the analysis -> `experiments/tier4/nbest.json` (exit 4 unless `nbest_pre.sh` passed, 5 the 300 min budget was reached: resubmit to resume) |
 
 The four `scale7b_*` jobs run in that order, each `--after` the one before; each takes `--print` (no GPU). Run book
 and pre-registration: `experiments/scale7b/README.md`.
+
+The four `inhibit_*` jobs run in that order (each takes `--print`, no GPU): select `--after` landmarks; the selection
+file is committed before `inhibit_test.sh` is submitted (it exits 5 otherwise). Pre-registration and run log:
+`experiments/tier2/README.md` ("Two-way inhibition").
+
+`nbest.sh` runs `--after` `nbest_pre.sh` (each takes `--print`, no GPU). Pre-registration:
+`experiments/tier4/README.md` ("N-best whole candidates").

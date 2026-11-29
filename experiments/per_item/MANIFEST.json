@@ -1,0 +1,651 @@
+{
+ "digits": 9,
+ "files": {
+  "scale7b/p1/test-s0.jsonl.gz": {
+   "bytes": 527832,
+   "rows": 12000,
+   "sha256": "8cf9f12271fd0d23edb47f54fc12738f10f949c04f95498c7db0a45f1ec60510",
+   "sha256_jsonl": "fe2d2ee019b251fa1341b409cbb7f1b8590de3421b0e05308ea2bf1c033739a1",
+   "sources": [
+    "scratch:scale7b/preds/p1/test-s0-p10/soft-t4-k64.jsonl",
+    "scratch:scale7b/preds/p1/test-s0-p10/soft-t8-k8.jsonl",
+    "scratch:scale7b/preds/p1/test-s0-p10/text.jsonl",
+    "scratch:scale7b/preds/p1/test-s0-p10/textwu.jsonl"
+   ],
+   "summary": "experiments/scale7b/results/p1/curves-test-s0.json"
+  },
+  "scale7b/p1/test-s1.jsonl.gz": {
+   "bytes": 527194,
+   "rows": 12000,
+   "sha256": "fb114714d6860d5b2ce98783e20b3a24e2b06cc48e1232b69350ec34d7ba4742",
+   "sha256_jsonl": "2ef0f799a7117fc07cb6c43941dd31a82f5e7334b5ad3f7d8c7b221312c64f31",
+   "sources": [
+    "scratch:scale7b/preds/p1/test-s1-p10/soft-t4-k64.jsonl",
+    "scratch:scale7b/preds/p1/test-s1-p10/soft-t8-k8.jsonl",
+    "scratch:scale7b/preds/p1/test-s1-p10/text.jsonl",
+    "scratch:scale7b/preds/p1/test-s1-p10/textwu.jsonl"
+   ],
+   "summary": "experiments/scale7b/results/p1/curves-test-s1.json"
+  },
+  "scale7b/p1/test-s2.jsonl.gz": {
+   "bytes": 526575,
+   "rows": 12000,
+   "sha256": "22b2605fcb6a1deea3d5f50eaf4b2d7da55b798610768a148ffab8e1653a5272",
+   "sha256_jsonl": "088a04db50eaf14b7933bcf9b6c01976bc7097734fdfb80b0281db3c6bc3d745",
+   "sources": [
+    "scratch:scale7b/preds/p1/test-s2-p10/soft-t4-k64.jsonl",
+    "scratch:scale7b/preds/p1/test-s2-p10/soft-t8-k8.jsonl",
+    "scratch:scale7b/preds/p1/test-s2-p10/text.jsonl",
+    "scratch:scale7b/preds/p1/test-s2-p10/textwu.jsonl"
+   ],
+   "summary": "experiments/scale7b/results/p1/curves-test-s2.json"
+  },
+  "tier2/confab_fresh.jsonl.gz": {
+   "bytes": 360394,
+   "rows": 18000,
+   "sha256": "f488941bbd1ae2efdc4a8b53b1afa58723867efaf84a3042f6c6e49e658ad62f",
+   "sha256_jsonl": "4b5cb50eb92d5f67cd3b4a9fe595054958eabd6974824ee208cbb409f75d18a4",
+   "sources": [
+    "freeze:tier2/a_conf/c3argmax-aconf-confab_fresh.jsonl",
+    "freeze:tier2/confab_items/c3argmax-s0-confab_fresh.jsonl",
+    "freeze:tier2/confab_items/c3soft-t0.1-s0-confab_fresh.jsonl",
+    "freeze:tier2/confab_items/c3soft-t0.2-s0-confab_fresh.jsonl",
+    "freeze:tier2/confab_items/c3soft-t0.3-s0-confab_fresh.jsonl",
+    "freeze:tier2/confab_items/c3soft-t0.5-s0-confab_fresh.jsonl",
+    "freeze:tier2/confab_items/c3soft-t0.7-s0-confab_fresh.jsonl",
+    "freeze:tier2/confab_items/c3soft-t1-s0-confab_fresh.jsonl",
+    "freeze:tier2/confab_items/c3soft-t1.5-s0-confab_fresh.jsonl",
+    "freeze:tier2/confab_items/c3soft-t2-s0-confab_fresh.jsonl",
+    "freeze:tier2/preds/c3argmax-k1-s0-confab_fresh.jsonl"
+   ],
+   "summary": "freeze/tier2/rescore_2x2.json"
+  },
+  "tier2/joint_fresh_key.jsonl.gz": {
+   "bytes": 292892,
+   "rows": 16236,
+   "sha256": "b5e5931793622e5aaf44406ce27ceec55d72dbc156ca3370e6d39bceb9fac5b9",
+   "sha256_jsonl": "98d9d613cfac7f247fcb55c6f454f653a26958b5ecfb95ff39b4c4a943ed10e1",
+   "sources": [
+    "freeze:tier2/a_conf/c3argmax-aconf-joint_fresh_key.jsonl",
+    "freeze:tier2/confab_items/c3argmax-s0-joint_fresh_key.jsonl",
+    "freeze:tier2/confab_items/c3soft-t0.1-s0-joint_fresh_key.jsonl",
+    "freeze:tier2/confab_items/c3soft-t0.2-s0-joint_fresh_key.jsonl",
+    "freeze:tier2/confab_items/c3soft-t0.3-s0-joint_fresh_key.jsonl",
+    "freeze:tier2/confab_items/c3soft-t0.5-s0-joint_fresh_key.jsonl",
+    "freeze:tier2/confab_items/c3soft-t0.7-s0-joint_fresh_key.jsonl",
+    "freeze:tier2/confab_items/c3soft-t1-s0-joint_fresh_key.jsonl",
+    "freeze:tier2/confab_items/c3soft-t1.5-s0-joint_fresh_key.jsonl",
+    "freeze:tier2/confab_items/c3soft-t2-s0-joint_fresh_key.jsonl",
+    "freeze:tier2/preds/c3argmax-k1-s0-joint_fresh_key.jsonl"
+   ],
+   "summary": "freeze/tier2/rescore_2x2.json"
+  },
+  "tier4/entropy_diag/n2.jsonl.gz": {
+   "bytes": 468862,
+   "rows": 9312,
+   "sha256": "8a5f4b17406213bf3ad2a53913981a90c1a72d84df260235bae4648275645786",
+   "sha256_jsonl": "42716c076b2c02b65391819923e1704b71c28ba5b66771bf6c10fdf9553cc0f8",
+   "sources": [
+    "scratch:tier4/compose_diag/preds/c3soft-t1.5-oracle.tailflat-n2-n2_confab.jsonl",
+    "scratch:tier4/compose_diag/preds/c3soft-t1.5-oracle.tailflat-n2-n2_joint_test2.jsonl",
+    "scratch:tier4/compose_diag/preds/c3soft-t1.5-oracle.tailperm-n2-n2_confab.jsonl",
+    "scratch:tier4/compose_diag/preds/c3soft-t1.5-oracle.tailperm-n2-n2_joint_test2.jsonl"
+   ],
+   "summary": "experiments/tier4/entropy_diag.json"
+  },
+  "tier4/entropy_diag/n4.jsonl.gz": {
+   "bytes": 523345,
+   "rows": 10000,
+   "sha256": "0d88b997f085b9ccfdc2cff0a623e89dc9f85842985d62186fac214f146c8314",
+   "sha256_jsonl": "22ae882df70e93ed7814c0428973f60dd82c82a1094a0cdd3bd9033a67b62b1b",
+   "sources": [
+    "scratch:tier4/compose_diag/preds/c3soft-t1.5-oracle.tailflat-n4-n4_confab.jsonl",
+    "scratch:tier4/compose_diag/preds/c3soft-t1.5-oracle.tailflat-n4-n4_joint_test2.jsonl",
+    "scratch:tier4/compose_diag/preds/c3soft-t1.5-oracle.tailperm-n4-n4_confab.jsonl",
+    "scratch:tier4/compose_diag/preds/c3soft-t1.5-oracle.tailperm-n4-n4_joint_test2.jsonl"
+   ],
+   "summary": "experiments/tier4/entropy_diag.json"
+  },
+  "tier4/entropy_diag/n8.jsonl.gz": {
+   "bytes": 551824,
+   "rows": 10000,
+   "sha256": "84e9c68f7ca6a1cec794fccad6a20a01c4403620ab630d5dbc7a231200ba24f7",
+   "sha256_jsonl": "e1fdcdba96c1182e3e880f538f253c80987f0adde2f29676b60b035f87bf7b3f",
+   "sources": [
+    "scratch:tier4/compose_diag/preds/c3soft-t2-oracle.tailflat-n8-n8_confab.jsonl",
+    "scratch:tier4/compose_diag/preds/c3soft-t2-oracle.tailflat-n8-n8_joint_test2.jsonl",
+    "scratch:tier4/compose_diag/preds/c3soft-t2-oracle.tailperm-n8-n8_confab.jsonl",
+    "scratch:tier4/compose_diag/preds/c3soft-t2-oracle.tailperm-n8-n8_joint_test2.jsonl"
+   ],
+   "summary": "experiments/tier4/entropy_diag.json"
+  },
+  "tier4/generalist/c1calib_4b_n8_s42.jsonl.gz": {
+   "bytes": 511251,
+   "rows": 6000,
+   "sha256": "b7b1c0c6a907eff955110de4eb258d244cc193c59b4ebfe20e923bd9d7094ae0",
+   "sha256_jsonl": "1c8067b6dcc55f3de6f1f951358e630b14371a3a60f108d16c4a4a845fa37079",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot4b-n8-s42-n8_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot4b-n8-s42-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot4b-n8-s42-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_4b_n8_s42.json"
+  },
+  "tier4/generalist/c1calib_e_n2_s42.jsonl.gz": {
+   "bytes": 445095,
+   "rows": 5280,
+   "sha256": "fc10ff050cb1d615daa39ebebd33a6e78b840e16ae30a502fd9e96faa992b189",
+   "sha256_jsonl": "976a34d14e8c38f8c3f2e8cf9e229679e4f23ac40b517b9b4d9be90e222c0bad",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17ee-n2-s42-n2_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17ee-n2-s42-n2_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17ee-n2-s42-n2_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n2-n2_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n2-n2_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n2-n2_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_e_n2_s42.json"
+  },
+  "tier4/generalist/c1calib_e_n4_s42.jsonl.gz": {
+   "bytes": 509053,
+   "rows": 6000,
+   "sha256": "908790973429732885b9dfca5a6b117a080e6d30a22dd19b811933e9a65a6e25",
+   "sha256_jsonl": "f9f040c934cba6b8b278096f6fa3a001b4d5f36b11a014c57a4224e1d5d44f07",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17e-n4-s42-n4_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17e-n4-s42-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17e-n4-s42-n4_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_e_n4_s42.json"
+  },
+  "tier4/generalist/c1calib_e_n4_s43.jsonl.gz": {
+   "bytes": 539324,
+   "rows": 6000,
+   "sha256": "aca288449cc208d60af9e5b4f3845c4f7b02623ca509f52f0829a37a27f49bbc",
+   "sha256_jsonl": "ca47fa95d913a40cd5b3746c9b17417b70d635ad2526e4318d4e0e3e784a28ed",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17e-n4-s43-n4_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17e-n4-s43-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17e-n4-s43-n4_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_e_n4_s43.json"
+  },
+  "tier4/generalist/c1calib_e_n4_s44.jsonl.gz": {
+   "bytes": 510536,
+   "rows": 6000,
+   "sha256": "dc57e7088f476cbfcac2a93be176b64004aa7a80766492210b1966369bae5c9d",
+   "sha256_jsonl": "de086ef4b42c5cdc77fb6153e13af9f0a2c50157eac4d4245ca95bcbd9283889",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17e-n4-s44-n4_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17e-n4-s44-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17e-n4-s44-n4_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_e_n4_s44.json"
+  },
+  "tier4/generalist/c1calib_e_n8_s42.jsonl.gz": {
+   "bytes": 522684,
+   "rows": 6000,
+   "sha256": "d7fa41d5db39f086d42dee37af81538879dc2ea60dac57d8c9d65bafa13fcc95",
+   "sha256_jsonl": "52d665ea7dd77cdbe4131e54d8bb612d568b50d10e4090e3e20d1f555b83b76d",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17e-n8-s42-n8_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17e-n8-s42-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17e-n8-s42-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_e_n8_s42.json"
+  },
+  "tier4/generalist/c1calib_e_n8_s43.jsonl.gz": {
+   "bytes": 542300,
+   "rows": 6000,
+   "sha256": "f7f41924666fe2b880ef141fbb8bbdf7c15b08e647f3f8853f9d34c976537d83",
+   "sha256_jsonl": "58585d51ff6a76ac75e22a68eafeb1b5fd0f66cfa34dc7ecb9bcc7ca414045cf",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17e-n8-s43-n8_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17e-n8-s43-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17e-n8-s43-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_e_n8_s43.json"
+  },
+  "tier4/generalist/c1calib_e_n8_s44.jsonl.gz": {
+   "bytes": 523640,
+   "rows": 6000,
+   "sha256": "c12060b9388e5fe55a5eddefd320eeca801d3ec6d93d4f7b3e88d100e5cc894d",
+   "sha256_jsonl": "7056a871ada35d703d831e4c4286bc05135e716bbd677201a59f03fbaf87f1dd",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17e-n8-s44-n8_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17e-n8-s44-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17e-n8-s44-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_e_n8_s44.json"
+  },
+  "tier4/generalist/c1calib_n2_s42.jsonl.gz": {
+   "bytes": 439961,
+   "rows": 5280,
+   "sha256": "9c861ce9f60d489479ac29b298c1532d4ad109a317f629fcd628d0b10456138a",
+   "sha256_jsonl": "bdcaa4b4c9bd07e7869b392549921567050f23cdbb5ff3ff3962f49f449290b5",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17-n2-s42-n2_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17-n2-s42-n2_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17-n2-s42-n2_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n2-n2_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n2-n2_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n2-n2_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_n2_s42.json"
+  },
+  "tier4/generalist/c1calib_n4_s42.jsonl.gz": {
+   "bytes": 531439,
+   "rows": 6000,
+   "sha256": "cf3a61044ab22f1acd9a958c6fa7d6811d061af106a0f833ca389d346c11e5f5",
+   "sha256_jsonl": "4d968ef66cd7e150f01d52835498c219084d26d6f02b616738514ac79a9c38ae",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17-n4-s42-n4_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17-n4-s42-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17-n4-s42-n4_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_n4_s42.json"
+  },
+  "tier4/generalist/c1calib_n8_s42.jsonl.gz": {
+   "bytes": 531905,
+   "rows": 6000,
+   "sha256": "e470407b35635b18c5fb50ca8ba15723b55e049d6c12c988e16890c7db96ff28",
+   "sha256_jsonl": "44df8092bc8678bcaf1e2f8773c1ee3c2aebcb839a5324043ae16414bb3fda58",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17-n8-s42-n8_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17-n8-s42-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17-n8-s42-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_n8_s42.json"
+  },
+  "tier4/generalist/c1calib_n8_s43.jsonl.gz": {
+   "bytes": 535347,
+   "rows": 6000,
+   "sha256": "c61c1bc37575bae6f0771c9d777dcf7c17c4b13b19168f80ca87e4ff5f5bee31",
+   "sha256_jsonl": "752e6dae9f54d93740bb12d30f15d54ffd48cb419f5d6e4a5eb58f5c9dabaf06",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17-n8-s43-n8_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17-n8-s43-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17-n8-s43-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_n8_s43.json"
+  },
+  "tier4/generalist/c1calib_n8_s44.jsonl.gz": {
+   "bytes": 536570,
+   "rows": 6000,
+   "sha256": "c2b5a0b68fbc3e863934d15bd5dd467189ff0d28e551d5b449622ba237ca3a61",
+   "sha256_jsonl": "a146e1ad8b2c68e70e13656488e639066499038ddb72540e169b90ca5ba7756f",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17-n8-s44-n8_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17-n8-s44-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17-n8-s44-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_n8_s44.json"
+  },
+  "tier4/generalist/c1calib_r_n2_s42.jsonl.gz": {
+   "bytes": 459030,
+   "rows": 5280,
+   "sha256": "f2a03117f8054a02f94dcf36890a8f11851c72e593caa6409228701dd77bb90d",
+   "sha256_jsonl": "2ceef9cc96901c92b4476bc509b3fead8ee8d820e432b9d54c40b0fbd13abad5",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17r-n2-s42-n2_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17r-n2-s42-n2_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17r-n2-s42-n2_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n2-n2_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n2-n2_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n2-n2_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_r_n2_s42.json"
+  },
+  "tier4/generalist/c1calib_r_n4_s42.jsonl.gz": {
+   "bytes": 534260,
+   "rows": 6000,
+   "sha256": "31252493cbe63a0ab46a71a30678e25f1ed90e7276c1b571e8b299fa8cb977a5",
+   "sha256_jsonl": "8e8b947b3b4c7286a17a54ff2733eb179005289fb441f0fb99a441326dfca378",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17r-n4-s42-n4_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17r-n4-s42-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17r-n4-s42-n4_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_r_n4_s42.json"
+  },
+  "tier4/generalist/c1calib_r_n8_s42.jsonl.gz": {
+   "bytes": 540138,
+   "rows": 6000,
+   "sha256": "0955bba8fcfcfc10233c301f791e3e566452c8398dbc18bdf73f412a9ff130e4",
+   "sha256_jsonl": "3cca3238dc3280c99d86240879026520dc52d142eda68e095cb160f0c1da6815",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17r-n8-s42-n8_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17r-n8-s42-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17r-n8-s42-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_r_n8_s42.json"
+  },
+  "tier4/generalist/c1calib_r_n8_s43.jsonl.gz": {
+   "bytes": 535479,
+   "rows": 6000,
+   "sha256": "76db71e5f5b6737338f0c3b6dcd9d29a376041fe267fcd66ef5b8ced160768c1",
+   "sha256_jsonl": "e3300af17cd2ba5859d0a7fd5813e68f8080b90c2ee7d62bfc03b9933f1f83c7",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17r-n8-s43-n8_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17r-n8-s43-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17r-n8-s43-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_r_n8_s43.json"
+  },
+  "tier4/generalist/c1calib_r_n8_s44.jsonl.gz": {
+   "bytes": 543786,
+   "rows": 6000,
+   "sha256": "7a39933abe3f01c9f80996b8a7f31a0f27e8f295f11a2760d56d7998c0a2cf44",
+   "sha256_jsonl": "dd46547a1a7d11a5b8cf8c70057835b7cba70f5e1553bbdb2f286076617eb252",
+   "sources": [
+    "freeze:tier4/compose/c1_conf/c1cot17r-n8-s44-n8_confab.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17r-n8-s44-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/c1_conf/c1cot17r-n8-s44-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/c1calib_r_n8_s44.json"
+  },
+  "tier4/original/rc_oracle_n2.jsonl.gz": {
+   "bytes": 624354,
+   "rows": 15840,
+   "sha256": "8c602eda2501401cd9b51da7ef0459033bd15f47768ba0b5c82157b556c61f4c",
+   "sha256_jsonl": "ee6866129ec961d7e9bcfc0781b03891bc06493a9b74c98c349be5c36c82c4e5",
+   "sources": [
+    "freeze:tier4/compose/preds/c3argmax-oracle-n2-n2_confab.jsonl",
+    "freeze:tier4/compose/preds/c3argmax-oracle-n2-n2_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c3argmax-oracle-n2-n2_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-oracle-n2-n2_confab.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-oracle-n2-n2_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-oracle-n2-n2_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n2-n2_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n2-n2_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n2-n2_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/rc_oracle_n2.json"
+  },
+  "tier4/original/rc_oracle_n4.jsonl.gz": {
+   "bytes": 745616,
+   "rows": 18000,
+   "sha256": "7ed65b3e1ee0ff2b3a6156d839dc97cb9c836fbce95e878556024265a0e0c59b",
+   "sha256_jsonl": "e24fd60b8365ccbcfb8b7705b5618c1c8bcb12fb82c2f5bd31c15cc6ec213d29",
+   "sources": [
+    "freeze:tier4/compose/preds/c3argmax-oracle-n4-n4_confab.jsonl",
+    "freeze:tier4/compose/preds/c3argmax-oracle-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c3argmax-oracle-n4-n4_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-oracle-n4-n4_confab.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-oracle-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-oracle-n4-n4_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n4-n4_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/rc_oracle_n4.json"
+  },
+  "tier4/original/rc_oracle_n8.jsonl.gz": {
+   "bytes": 773818,
+   "rows": 18000,
+   "sha256": "d449101e38614f3c53536503d82c1a85db8a2b6f4019fb3f76047b192e91e16f",
+   "sha256_jsonl": "4eb87262dd44f673e242d22e569f15d7e6752eb6287dc890beca643eca2b4856",
+   "sources": [
+    "freeze:tier4/compose/preds/c3argmax-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c3argmax-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c3argmax-oracle-n8-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-oracle-n8-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-oracle-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/rc_oracle_n8.json"
+  },
+  "tier4/original/rc_router-n2-tier4-s42.jsonl.gz": {
+   "bytes": 550394,
+   "rows": 10560,
+   "sha256": "526e0cc5af1151e74da78e561af7e3419b694395075e3d62e64d699d6585b117",
+   "sha256_jsonl": "d0d32c3ec53f7035563929d2bc75d686afb7b7e758037d9e97d43d4726f409a5",
+   "sources": [
+    "freeze:tier4/compose/preds/c3soft-t2-router-n2-tier4-s42-n2-n2_confab.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-router-n2-tier4-s42-n2-n2_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-router-n2-tier4-s42-n2-n2_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n2-tier4-s42-n2-n2_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n2-tier4-s42-n2-n2_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n2-tier4-s42-n2-n2_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/rc_router-n2-tier4-s42.json"
+  },
+  "tier4/original/rc_router-n4-tier4-s42.jsonl.gz": {
+   "bytes": 656734,
+   "rows": 12000,
+   "sha256": "29a934c1ce40872258ba9e0eb257374aad262ceb1ed53248d0fde011e1818fd4",
+   "sha256_jsonl": "d528084743abcc9ce2bbfb9160c462ec9b2b7ab9ae705695b416621e729c5dc5",
+   "sources": [
+    "freeze:tier4/compose/preds/c3soft-t2-router-n4-tier4-s42-n4-n4_confab.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-router-n4-tier4-s42-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-router-n4-tier4-s42-n4-n4_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n4-tier4-s42-n4-n4_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n4-tier4-s42-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n4-tier4-s42-n4-n4_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/rc_router-n4-tier4-s42.json"
+  },
+  "tier4/original/rc_router-n8-tier4-s42.jsonl.gz": {
+   "bytes": 698852,
+   "rows": 12000,
+   "sha256": "2298e6f21ed77e4cfff7c903dc68d539e3c585ea81ff2c4568edb6f39b8b7670",
+   "sha256_jsonl": "63fb7f262a278c869a069522c329445c3d3d02f51da8b97395e6b1f39382f165",
+   "sources": [
+    "freeze:tier4/compose/preds/c3soft-t2-router-n8-tier4-s42-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-router-n8-tier4-s42-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-router-n8-tier4-s42-n8-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n8-tier4-s42-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n8-tier4-s42-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n8-tier4-s42-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/rc_router-n8-tier4-s42.json"
+  },
+  "tier4/original/rc_router-n8-tier4-s43.jsonl.gz": {
+   "bytes": 694121,
+   "rows": 12000,
+   "sha256": "3550ee1d2d1b740ca8f2f0eae9a98da5e90d93799e2649ff753f2ee3f1d24db2",
+   "sha256_jsonl": "9a90080fbef4d0604957194b259dac3c32fe1b6efcc4ccb839b865c4de38b411",
+   "sources": [
+    "freeze:tier4/compose/preds/c3soft-t2-router-n8-tier4-s43-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-router-n8-tier4-s43-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-router-n8-tier4-s43-n8-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n8-tier4-s43-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n8-tier4-s43-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n8-tier4-s43-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/rc_router-n8-tier4-s43.json"
+  },
+  "tier4/original/rc_router-n8-tier4-s44.jsonl.gz": {
+   "bytes": 689936,
+   "rows": 12000,
+   "sha256": "9a5a54df70401f3e84dc6d074a3b6e4d594d9bfcec22c2412a2b91fb4a6cf49d",
+   "sha256_jsonl": "c2d89a82cd81750b45374363beb7077683b10a30ad3e0bece6f69858ca588fcb",
+   "sources": [
+    "freeze:tier4/compose/preds/c3soft-t2-router-n8-tier4-s44-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-router-n8-tier4-s44-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c3soft-t2-router-n8-tier4-s44-n8-n8_joint_test3.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n8-tier4-s44-n8-n8_confab.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n8-tier4-s44-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose/preds/c6-router-n8-tier4-s44-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose/rc_router-n8-tier4-s44.json"
+  },
+  "tier4/retrained/rc_oracle_n2.jsonl.gz": {
+   "bytes": 609677,
+   "rows": 15840,
+   "sha256": "0447ca9bb5ebcbd8f9bfe7d70166b0ed881c220905fe1be02152d583349214f8",
+   "sha256_jsonl": "a8cb47479c01dd60e56fd7065884cd793409a352b27e8e29734ab5c6e9436ea4",
+   "sources": [
+    "freeze:tier4/compose_u/preds/c3argmax-oracle-n2-n2_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c3argmax-oracle-n2-n2_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c3argmax-oracle-n2-n2_joint_test3.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t1.5-oracle-n2-n2_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t1.5-oracle-n2-n2_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t1.5-oracle-n2-n2_joint_test3.jsonl",
+    "freeze:tier4/compose_u/preds/c6-oracle-n2-n2_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c6-oracle-n2-n2_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c6-oracle-n2-n2_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose_u/rc_oracle_n2.json"
+  },
+  "tier4/retrained/rc_oracle_n4.jsonl.gz": {
+   "bytes": 729325,
+   "rows": 18000,
+   "sha256": "f0014412f85803629f3a633503724ed8fba0e82264a9d75fa5ba16e388c31f24",
+   "sha256_jsonl": "997e6de5f32086b3fff37b2dc49d5f34bdb836b187ab8847cb33451c66e83174",
+   "sources": [
+    "freeze:tier4/compose_u/preds/c3argmax-oracle-n4-n4_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c3argmax-oracle-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c3argmax-oracle-n4-n4_joint_test3.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t1.5-oracle-n4-n4_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t1.5-oracle-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t1.5-oracle-n4-n4_joint_test3.jsonl",
+    "freeze:tier4/compose_u/preds/c6-oracle-n4-n4_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c6-oracle-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c6-oracle-n4-n4_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose_u/rc_oracle_n4.json"
+  },
+  "tier4/retrained/rc_oracle_n8.jsonl.gz": {
+   "bytes": 767953,
+   "rows": 18000,
+   "sha256": "b3f601b1c3bc1e4c42172a1931ff671455afc20d97635862989c587f30a7d60e",
+   "sha256_jsonl": "5eb61ee145df8c911d9fe849ff376796e73843e60935b050eb0d726d3043898f",
+   "sources": [
+    "freeze:tier4/compose_u/preds/c3argmax-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c3argmax-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c3argmax-oracle-n8-n8_joint_test3.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t2-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t2-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t2-oracle-n8-n8_joint_test3.jsonl",
+    "freeze:tier4/compose_u/preds/c6-oracle-n8-n8_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c6-oracle-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c6-oracle-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose_u/rc_oracle_n8.json"
+  },
+  "tier4/retrained/rc_router-n2-tier4-s42.jsonl.gz": {
+   "bytes": 537223,
+   "rows": 10560,
+   "sha256": "58b98dad6102c0d08b89891f1fdc40f3c07fe1edd64a167ecde4b2ee35fea749",
+   "sha256_jsonl": "f0a005f3a7e49a8454d83dcde961a27fb056dc0eee0660fb77e6e11de362c92a",
+   "sources": [
+    "freeze:tier4/compose_u/preds/c3soft-t1.5-router-n2-tier4-s42-n2-n2_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t1.5-router-n2-tier4-s42-n2-n2_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t1.5-router-n2-tier4-s42-n2-n2_joint_test3.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n2-tier4-s42-n2-n2_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n2-tier4-s42-n2-n2_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n2-tier4-s42-n2-n2_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose_u/rc_router-n2-tier4-s42.json"
+  },
+  "tier4/retrained/rc_router-n4-tier4-s42.jsonl.gz": {
+   "bytes": 646191,
+   "rows": 12000,
+   "sha256": "602ff4f905e659a81328fdf466d7b1e1a48d14c1691e04ec0c0e787fdbf30a0f",
+   "sha256_jsonl": "2a0443e6913bc6f9663f2a959d8f498ebd024f6a5188edee581d2c2f1436bd95",
+   "sources": [
+    "freeze:tier4/compose_u/preds/c3soft-t1.5-router-n4-tier4-s42-n4-n4_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t1.5-router-n4-tier4-s42-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t1.5-router-n4-tier4-s42-n4-n4_joint_test3.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n4-tier4-s42-n4-n4_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n4-tier4-s42-n4-n4_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n4-tier4-s42-n4-n4_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose_u/rc_router-n4-tier4-s42.json"
+  },
+  "tier4/retrained/rc_router-n8-tier4-s42.jsonl.gz": {
+   "bytes": 696108,
+   "rows": 12000,
+   "sha256": "82516aa9d30e775aedcf107f426813630513c46bee1e1298039189671945092e",
+   "sha256_jsonl": "550045933984d065080edce5a5154dead91204e51bacc3b395061b5eaefe4033",
+   "sources": [
+    "freeze:tier4/compose_u/preds/c3soft-t2-router-n8-tier4-s42-n8-n8_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t2-router-n8-tier4-s42-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t2-router-n8-tier4-s42-n8-n8_joint_test3.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n8-tier4-s42-n8-n8_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n8-tier4-s42-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n8-tier4-s42-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose_u/rc_router-n8-tier4-s42.json"
+  },
+  "tier4/retrained/rc_router-n8-tier4-s43.jsonl.gz": {
+   "bytes": 693093,
+   "rows": 12000,
+   "sha256": "389a1a33f50e089d0e6d2236c6be01079576bdb2832a148f7be5c814ff0f89d9",
+   "sha256_jsonl": "4a4c9aafb3ac21f17e9bf7a2777c6d699bbb3745e8c22231b538620b2ddad179",
+   "sources": [
+    "freeze:tier4/compose_u/preds/c3soft-t2-router-n8-tier4-s43-n8-n8_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t2-router-n8-tier4-s43-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t2-router-n8-tier4-s43-n8-n8_joint_test3.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n8-tier4-s43-n8-n8_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n8-tier4-s43-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n8-tier4-s43-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose_u/rc_router-n8-tier4-s43.json"
+  },
+  "tier4/retrained/rc_router-n8-tier4-s44.jsonl.gz": {
+   "bytes": 687417,
+   "rows": 12000,
+   "sha256": "197e71f82a03dacabdad0c7de65e6dfc9427b111c430e9121c96deda53c81551",
+   "sha256_jsonl": "ccf5f988e9663380da8ebb7ced7536a76aa998581156c5be249e1e4b4ffb9a0a",
+   "sources": [
+    "freeze:tier4/compose_u/preds/c3soft-t2-router-n8-tier4-s44-n8-n8_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t2-router-n8-tier4-s44-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c3soft-t2-router-n8-tier4-s44-n8-n8_joint_test3.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n8-tier4-s44-n8-n8_confab.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n8-tier4-s44-n8-n8_joint_test2.jsonl",
+    "freeze:tier4/compose_u/preds/c6-router-n8-tier4-s44-n8-n8_joint_test3.jsonl"
+   ],
+   "summary": "freeze/tier4/compose_u/rc_router-n8-tier4-s44.json"
+  }
+ }
+}

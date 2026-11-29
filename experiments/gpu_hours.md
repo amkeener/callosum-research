@@ -187,6 +187,36 @@ Path: **U** = uncached step path, **C** = cached step path, **n/a** = no writer 
 
 **Addendum (2026-11-09), after the freeze, not in the total:** tier 4 rerun 8.1 GPU-h; free-form E split 3.5 h wall-clock; L32-full finished 2026-11-05, spend unrecorded; S s44 and L32 s44 trained 2026-11-06 / 07, hours unrecorded.
 
+## Post-freeze ledger, 2026-11-28 onward (not in the 318 GPU-h total)
+
+Every job here ran through the host GPU queue on one card. **Measured** = wall-clock the job held its card, from
+the creation time of its queue log to the queue's `ended` stamp (`~/.local/state/gpu-queue/{logs,done}/`); a
+queue estimate (`est_min`) is never used as a figure. Hours include model loading and failed attempts. Jobs
+still running or pending on 2026-11-29 06:30 UTC (C s44, L768 s44, the reader-size ladder, the two-way
+inhibition jobs, N s44, N-best) are not listed; they are added when they end.
+
+| job (queue id) | what | exit | measured h |
+|---|---|---|---|
+| `20261128053120-c8d2` | tier 4 generalist seed 44 evaluated at the crossing step 7,000 (`cross7000.sh`) | 0 | 0.85 |
+| `20261128053121-2f96` | tier 4 entropy-vs-identity diagnostic, eval only (`entropy_diag.sh`) | 0 | 0.57 |
+| `20261128061928-279e` | C2C control N, seed 43 (train + evals) | 0 | 12.29 |
+| `20261128061928-84f4` | 7B probe and pilot | 0 | 0.30 |
+| `20261128165532-2ad6` | 7B P1 `cal`, first grid (T* at the grid top, exit 9 by design) | 9 | 0.94 |
+| `20261128175345-28a5` | 7B P1 `cal`, T = 4, 6 (launch fault) | 7 | 0.01 |
+| `20261128175849-fbd6` | 7B P1 `cal`, T = 4, 6 (T* at the grid top again) | 9 | 0.27 |
+| `20261128181722-f80e` | 7B P1 `cal`, T = 8 .. 24 (final selection) | 0 | 0.43 |
+| `20261128181722-f095` | 7B P1 held-out `test`, 3 data seeds | 0 | 5.98 |
+| `20261128181722-f19b` | 7B P2 `cal` (void at P-a, exit 4 by design) | 4 | 0.67 |
+| `20261129012752-7982` | C2C control N, seed 44, crashed (evals on the wrong card, out of memory) | 1 | 0.37 |
+| **total** | | | **22.66** |
+
+By experiment: 7B scale check 8.60 (against a plan of about 17, hard stop 24); C2C seeds 12.66; tier 4
+follow-ups 1.42.
+
+The paper's "1.7 GPU-h to the recall bar" for the seed-44 generalist (1.7251) is **derived**, not a job in this
+table: it is that run's training time up to step 7,000, read from the original training log; the 0.85 h job above
+only re-evaluated the saved checkpoint.
+
 Reconciliation checks: the tier 1 rows through `c3_v7b` sum to 18.3 against the README's running "~18.6" at that
 point (`experiments/tier1/README.md:798`); the tier 3 rows sum to 4.34 against "about 4.5" (`tier3/README.md:111`);
 the tier 4 measured 41.34 + 1.5 idle leaves 17.2 for evals against the README's "about 60" (`tier4/README.md:458`),

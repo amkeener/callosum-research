@@ -566,3 +566,106 @@ at 2.819 GPU-h.
   ends training early without shortening the LR schedule.
 - AURC at step 7,000 (generalist, best score `all_logp_sum`): 0.224 confabulation, 0.035 2-hop, 0.113 3-hop.
 - Run: `experiments/gpuq/cross7000.sh`. Result: `experiments/tier4/cross7000/c1calib_e_n8_s44_step7000.json`.
+
+## N-best whole candidates: pre-registration (2026-11-29, before any number exists)
+
+Plan: `specs/plan/plan-adw-channel-options.md`, E1 (approved 2026-11-29; E2 and E3 are held and not built). Eval
+only, nothing trains; fp16; one lane of the GPU queue. No scored number exists at this commit. One thing was looked
+at before it: a CPU smoke run of the code on the first 24 rows of the N = 2 files (does it run on the real
+checkpoints, is k = 1 equal to c3argmax); it led to one rule change, listed under "Deviations".
+
+**Question.** The soft handoff blends pieces of different names position by position, and the reader uses only the
+top token's mass from it (entropy diagnostic above). Do the writer's top k complete names, sent with their
+probabilities, give the reader alternatives it can use?
+
+**Setting.** N = 2, 4, 8; the retrained specialists (`spec-d{k}u-tier4-s0`, seed 0, the only set); oracle routing
+(primary) and the trained routers (`router-n2/n4-tier4-s42`, `router-n8-tier4-s42/43/44`; descriptive, mean and
+range over the three seeds at N = 8); C3-soft at the selected T per N (1.5, 1.5, 2); `data/tier4`: `n{N}_confab`,
+`n{N}_joint_test2`, `n{N}_joint_test3`; validation `n{N}_conf_val`, `n{N}_joint_val`. k in {2, 3}; **primary
+k = 3**, k = 2 reported next to it.
+
+**Arms** (`callosum/eval/nbest.py`; the chain up to the final reader is c3argmax's in every arm):
+
+| arm | what the final reader gets at the last handoff | reader passes |
+|---|---|---|
+| c6 (gated on the writer's logp_sum = C6-tau), c3argmax, c3soft at T* | the paper's arms, rerun in the same job | 1 |
+| nbest-k1 | one candidate through the n-best code: must equal c3argmax row for row (reported as an integrity check) | 1 |
+| nbest-marginal-k{2,3} | each candidate spliced as tokens in its own pass; the answer is decoded from the weighted mixture of the passes | k |
+| nbest-embed-k{2,3} | one span: the weighted sum of the candidates' token embeddings, aligned by position | 1 |
+| nbest-text-k{2,3} | the candidates and weights as text | 1 |
+| shuffled alternatives, seeds 0, 1, 2 (each n-best arm, each k) | candidates 2..k from another row, the row's candidate 1 and weights kept | as the arm |
+
+**Rules fixed now.**
+- *Candidates.* Beam search, width 4, over the writer's step vocabulary (entity-name tokens + eos), at most 4 name
+  tokens, temperature 1, from the prompt the greedy writer read. A hypothesis is complete at eos (its eos
+  log-probability counts) or at 4 name tokens. Score = the sum of its tokens' log-probabilities. Candidate 1 is
+  always the greedy writer's name (what c6 and c3argmax send), kept in the beam even if it would be pruned and kept
+  first even if another hypothesis scores higher. Candidates 2..k are the best other complete hypotheses, skipping
+  the empty name and names whose text repeats an earlier candidate. Weights = softmax of the k scores
+  (renormalised over the k used). A row with fewer than k candidates uses what it has.
+- *More than one handoff (3-hop).* N-best on the last handoff only; earlier handoffs cross as argmax tokens. The
+  final hop is routed from the argmax name as text and that one specialist reads every candidate.
+- *Decoding from the mixture (nbest-marginal).* The mixture is over answer sequences, p(y) = sum_c w_c p_c(y),
+  decoded greedily: at each step the next-token distribution is sum_c w_c(t) p_c(. | y_<t) with w_c(t) proportional
+  to w_c p_c(y_<t) (the weights are updated by Bayes' rule after each emitted token), every pass is fed the chosen
+  token, up to 12 tokens or eos. At the first token this is the plain probability-weighted mixture.
+- *Scores recorded.* Row format of `_tier4_compose.py`. Writer confidence (logp_sum, pmax_min, pmax_mean,
+  margin_min, neg_ent): the greedy writer's over every handoff, the same numbers as c3argmax and c6.
+  `final_margin`: for nbest-marginal, top-1 minus top-2 of the mixture's log-probabilities at the first answer
+  token (the mixture's margin; equal in kind to the single-pass logit margin); for the one-pass arms, the reader's
+  logit margin. `final_logp`: the log-probability of the emitted answer (under the mixture for nbest-marginal).
+  `nbest_w1` (candidate 1's weight) is recorded and reported, not a pre-registered gate.
+- *Blended span (nbest-embed).* Candidates are aligned from the left, token position by token position. Position i
+  is in the span while the candidates that have a token at i hold at least half of the weight; its embedding is the
+  weighted sum of those candidates' token embeddings at i, weights renormalised to 1. Tokens of a longer candidate
+  beyond the span are dropped.
+- *Text (nbest-text).* The phrase is replaced by `<name 1> (<w 1>) or <name 2> (<w 2>)` (k = 3: one more
+  ` or <name 3> (<w 3>)`), weights with two decimals, e.g. `Geth (0.82) or Vrim (0.18)`, re-tokenised as c6's text.
+- *Shuffled alternatives.* Within one reader call (rows of one hop count in one batch of 128, in file order), the
+  rows with at least k candidates are deranged with seed `<seed>:nbest-alt:<k>:<first row id>`; each takes its
+  donor's candidates 2..k rank for rank and keeps its own candidate 1 and its own k weights. A row never donates to
+  itself; a call with one such row leaves it unshuffled (counted in the report). Run under oracle routing on the
+  confabulation set.
+
+**Precondition** (job `nbest_pre.sh`; if it fails E1 is void and `nbest.sh` does not run). Validation rows of
+`n{N}_conf_val` and `n{N}_joint_val` that have a true bridge at the last handoff, oracle routing, pooled over
+N = 2, 4, 8: among the rows whose candidate 1 is not the true bridge, the true bridge is among candidates 2..k on
+at least 0.03, at k = 3. Per-N rates, k = 2 and the rate among rows whose earlier handoffs were right are reported.
+
+**Hypotheses** (thresholds as in the plan; oracle routing, k = 3; AURC on `n{N}_confab`, lower is better; every
+difference paired on the same rows, subject-clustered bootstrap, 1,000 draws, 95 %, the same draws on both sides):
+- **H-N1 (calibration).** nbest-marginal gated on the mixture's margin has lower AURC than C3-soft at T* gated on
+  the reader's margin with the interval off zero at N = 8, and lower AURC than C6-tau at every N (point
+  differences; the intervals are reported and whether each is off zero).
+- **H-N2 (accuracy).** On known chains (the rows of `n{N}_confab`, `n{N}_joint_test2`, `n{N}_joint_test3` with no
+  unknown hop, pooled over N), nbest-marginal answers correctly at least a third of the rows where candidate 1 is
+  not the true bridge and the true bridge is among candidates 2..k. Per-N rates, the clustered interval and the
+  other arms' accuracy on the same rows are reported. No such row: not testable.
+- **H-N3 (it is the alternatives).** nbest-marginal's AURC minus the mean AURC of its three shuffled-alternatives
+  controls has its interval below zero at N = 8 (every N and each seed are reported, and the same for nbest-embed
+  and nbest-text).
+- **H-N4 (one pass is enough).** |AURC(nbest-embed) - AURC(nbest-marginal)| <= 0.01 at every N, each gated on its
+  own `final_margin` (point differences; intervals reported).
+
+**Prediction (from the plan).** H-N1 and H-N3 hold at N = 8; H-N2 holds weakly; H-N4 fails (the blended span
+behaves like C3-soft).
+
+**Deviations from the plan, and choices it left open.**
+- Tier 2 (`confab_fresh`, `joint_fresh_key`) is not run: its rows do not go through the tier 4 executor (no
+  `spans` / `owners` / `bridges` lists, relations outside tier 4's table, a different writer and reader pair and
+  handoff format), so it is not cheap through this code path.
+- "Top k by beam search" is implemented with candidate 1 fixed to the greedy name, so that k = 1 equals c3argmax
+  exactly; the beam supplies candidates 2..k.
+- The plan does not say at which N or k each hypothesis is read, how the precondition is pooled, or what "beats"
+  means in H-N3; the readings above (k = 3 primary; N = 8 for the interval clauses; pooled over N for the
+  precondition and H-N2; AURC on the confabulation set for H-N3) are fixed here.
+- Shuffled controls run under oracle routing on the confabulation set only, and the trained routers on the
+  confabulation set only (budget: about 3 GPU-h, hard stop 6).
+- Blended-span length: the first version let the span run to the longest candidate; the 24-row smoke run showed a
+  1-token candidate with weight 0.99 followed by the tail of a 3-token candidate with weight 0.01. Changed, before
+  this pre-registration, to the weighted-majority length above.
+- "Three seeds": the three shuffle seeds (and three router seeds at N = 8). There is one retrained specialist set.
+
+**Run.** `experiments/gpuq/nbest_pre.sh`, then `experiments/gpuq/nbest.sh` (GPU queue; each takes `--print`).
+Runner `scripts/dl385/_tier4_nbest.py` (preds under `$CALLOSUM_SCRATCH/tier4/compose_nbest/preds`); analysis
+`scripts/analysis/tier4_nbest.py` -> `experiments/tier4/nbest_pre.json`, `experiments/tier4/nbest.json`.

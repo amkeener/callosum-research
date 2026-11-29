@@ -1,7 +1,9 @@
 # 7B scale check: pre-registration and run book
 
 Plan: `specs/plan/plan-adw-7b-scale-check.md`. Owner decisions D1-D5 as recommended (2026-11-28); budget about
-17 GPU-h, hard stop 24. **Status: pre-registered; no real 7B / 8B model has produced a number.** Nothing trains.
+17 GPU-h, hard stop 24. **Status (2026-11-29): P1 complete (calibration and the held-out test, 3 data seeds); P2 void at its
+precondition; the exploratory reader-size ladder is running.** Nothing trains. The pre-registration below was
+committed before any run on the real models.
 
 The question: does Section 4's handoff claim (a soft-token handoff gated on the reader's first-token margin beats
 confidence-gated text on risk-coverage; the reader's margin is the better gate) hold between off-the-shelf 7B-class
@@ -192,7 +194,15 @@ The commands inside the jobs, for reference (one lane shown; `--reader-device cu
   CPU, 4 threads, three model passes of 40 rows).
 
 ## Results
-None yet.
+
+Details and per-seed tables are in the run log below; summaries in `experiments/scale7b/results/`.
+
+- **P1 (Qwen2.5-7B-Instruct writes, Qwen3-8B reads; 3 data seeds x 3,000 test rows): channel claim unchanged,
+  gating-signal claim strengthened.** Selected on `cal`: T* = 8, K* = 8. D (soft/reader minus the text bar),
+  S-paper: -0.016 / -0.010 / +0.005, every interval includes 0. G_text -0.109 / -0.120 / -0.103 and G_soft
+  -0.123 / -0.120 / -0.103, every interval below 0.
+- **P2 (same-model replication): void.** P-a fails on `cal` (0.524 against the 0.60 bar); `test` stayed closed.
+- **Reader-size ladder (exploratory): running;** no result recorded yet.
 
 ## Run log
 
@@ -207,3 +217,63 @@ None yet.
   Final grid T in {0.5 .. 24} x K in {8, 64}: **T* = 8, K* = 8** (AURC 0.2732; the grid's range is 0.273-0.314),
   accuracy-chosen T = 4, K = 64. P-a .. P-f hold (P-a 0.646, P-b 0.46, P-c 1.0, P-f soft 0.566 / text 0.572).
   One reader batch was halved for memory. `test` opened after this.
+- **2026-11-29, test P1 done (3 data seeds x 3,000 rows).** Reading under the pre-registered rule:
+  **channel claim unchanged, gating-signal claim strengthened.** Summaries in `experiments/scale7b/results/p1/`.
+
+  | S-paper AURC (seeds 0 / 1 / 2) | writer confidence | reader margin |
+  |---|---|---|
+  | text | 0.358 / 0.381 / 0.353 | 0.248 / 0.260 / 0.250 |
+  | soft (T = 8, K = 8) | 0.361 / 0.379 / 0.349 | 0.238 / 0.259 / 0.246 |
+  | text, writer may say "unknown" (the text bar) | 0.254 / 0.269 / 0.241 | |
+
+  - D (soft/reader minus the text bar), S-paper: -0.016 / -0.010 / +0.005, mean -0.007; every interval includes 0.
+  - D, S-gold: -0.092 / -0.103 / -0.093, every interval below 0. This is the text bar's abstentions being scored
+    wrong under S-gold, not the channel: soft/reader and text/reader are level there too (0.374 / 0.386 / 0.368
+    against 0.371 / 0.384 / 0.367).
+  - G_text -0.109 / -0.120 / -0.103 and G_soft -0.123 / -0.120 / -0.103 (S-paper), every interval below 0: the
+    reader's margin is the better gate in both channels.
+  - Known-row accuracy: text 0.576 / 0.551 / 0.575, soft 0.557 / 0.545 / 0.567 (cost 0.011 mean).
+  - Predictions: D inside +-0.03 and both readings were as predicted; T* = 8 was not (predicted 1 to 1.5).
+- **2026-11-29, P2 (same-model replication) is VOID.** On `cal`, P-a fails: with the oracle bridge name the
+  Qwen2.5-7B reader answers 0.524 of known rows (need >= 0.60; the Qwen3-8B reader in P1 gave 0.646). P-b .. P-f
+  hold; T* = 0.7, K* = 64 with a flat grid (AURC 0.271-0.278). As pre-registered, P2's `test` stayed closed and
+  nothing was rerun or re-tuned. P2 cannot change P1's reading; it is reported as not runnable as designed.
+  Summaries in `experiments/scale7b/results/p2/`.
+
+## Reader-size ladder (exploratory, pre-registered 2026-11-29 before any run)
+
+**Question.** P1 did not reproduce the soft channel's edge. Between tier 2 / tier 4 and P1 five things changed at
+once: model size, synthetic to real data, fine-tuned to off-the-shelf, facts in weights to facts in context, one
+family to two. The ladder holds P1's data, prompts, arms, scoring and "facts in context" fixed and shrinks the models,
+to separate "the reader has context" from "the reader is large".
+
+| pair | writer | reader |
+|---|---|---|
+| r06 | Qwen2.5-7B-Instruct (P1's; its records are reused) | Qwen3-0.6B |
+| r17 | Qwen2.5-7B-Instruct | Qwen3-1.7B |
+| r4 | Qwen2.5-7B-Instruct | Qwen3-4B |
+| s06 | Qwen2.5-0.5B-Instruct | Qwen3-0.6B (tier scale on both sides) |
+| (P1) | Qwen2.5-7B-Instruct | Qwen3-8B |
+
+**Fixed.** The frozen prompts, P = 10, cal 1,000 rows and test 3,000 rows x data seeds 0, 1, 2, P1's final grid
+(T 0.5 .. 24, K 8 / 64), T* and K* by soft/reader AURC on `cal` under S-paper, clustered paired bootstrap, fp16.
+
+**Read per pair (S-paper, three seeds):** G_text = AURC(text/reader) - AURC(text/writer); C = AURC(soft/reader) -
+AURC(text/reader); D as in P1. Reported with the P-gates.
+
+**Differences from P1's rule, stated:** exploratory; a failed P-gate is reported and does not close `test` (small
+off-the-shelf readers are expected to fail P-a); no fp32 reference probe; if T* is at the grid's top it is reported,
+not extended. No ladder result changes P1's reading or the paper's 7B claim; it can only add a sentence on why.
+
+**Readings fixed in advance.**
+- *Context explains it*: at r06 and r17, G_text is below 0 with intervals off zero on all three seeds and C's
+  intervals include 0 on at least two seeds. A small reader with passages already gates well on its own margin.
+- *Reader size explains it*: at r06 (and r17), G_text is at or above 0 on at least two seeds and C is below 0 with
+  intervals off zero on at least two seeds: the tier 2 pattern returns when the reader is small.
+- *Neither / mixed*: anything else, or readers too weak to read (known-row accuracy with the oracle bridge under
+  0.30 at that rung: that rung is not interpreted).
+- s06 is read the same way and tells whether a small writer changes the picture.
+
+**Prediction (a bet):** context explains it; P-a fails at r06 and s06.
+
+Run: `experiments/gpuq/scale7b_ladder.sh r06|r17|r4|s06` through the GPU queue, one lane, about 5 GPU-h in total.

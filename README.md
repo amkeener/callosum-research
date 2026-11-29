@@ -22,8 +22,21 @@ experiments/     per-tier READMEs, launch scripts, stage logs, result JSONL summ
 tests/           CPU-safe unit tests; CUDA tests are marked `cuda` and skipped without a GPU
 scripts/dl385/   environment bootstrap, fp16 smoke test, diagnostic probes cited in the READMEs
 scripts/remote/  rsync + ssh helpers for a remote GPU host (copy hosts.example.yaml to hosts.yaml)
+scripts/analysis/ the analysis scripts the papers name (bootstrap intervals, equivalence, per-item export)
+freeze/          the result summaries behind every figure and table in the main paper (2026-11-03 freeze)
 writeup/         the two papers, the methods reference and appendix, figures and their generator
 ```
+
+## Checking the numbers
+
+- Figures and tables: `python3 writeup/make_figures.py --freeze freeze --out writeup/figures` rebuilds them from
+  the summaries in `freeze/`.
+- Calibration results from per-example predictions: `experiments/per_item/` holds compact per-example files for
+  tier 2, tier 4, the tail diagnostic and the 7B check; `python3 scripts/analysis/verify_per_item.py` recomputes
+  the AURC values, paired differences and bootstrap intervals from those files alone and compares them with the
+  committed summaries (`experiments/per_item/README.md`).
+- GPU-hours: `experiments/gpu_hours.md`, with runs after the 2026-11-03 freeze in a separate measured ledger.
+- Which claims were pre-registered: `writeup/05-methods-appendix.md`, A.7.
 
 ## Hardware and environment
 

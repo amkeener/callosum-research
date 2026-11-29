@@ -245,3 +245,12 @@ def test_fp16_patch_mentions_no_bf16_default():
     assert "GradScaler" in patch
     assert "set_detect_anomaly(True)" in patch  # removed line appears as '-'
     assert '+torch.autograd.set_detect_anomaly(True)' not in patch
+
+
+def test_eval_config_uses_the_queue_lanes_card():
+    cards = "0, GPU-aaa\n1, GPU-bbb\n"
+    assert mec.lane_gpu_id({}, lambda: cards) == 0                      # outside the queue: as before
+    assert mec.lane_gpu_id({"GPUQ_LANE_UUID": "GPU-bbb"}, lambda: cards) == 1
+    assert mec.lane_gpu_id({"GPUQ_LANE_UUID": "GPU-aaa"}, lambda: cards) == 0
+    with pytest.raises(RuntimeError):
+        mec.lane_gpu_id({"GPUQ_LANE_UUID": "GPU-zzz"}, lambda: cards)

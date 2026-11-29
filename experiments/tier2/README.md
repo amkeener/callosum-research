@@ -666,3 +666,210 @@ tier 2 wide arm and/or C1 B(ii), (c) another reading.
   Calibration on confab_fresh: C1-CoT best (all-token logp_sum) AURC 0.194 / 0.199 vs C6-tau 0.178, paired difference
   [+0.0035, +0.0319] / [+0.0102, +0.0322]. **C6-tau wins with the interval off zero on all three seeds**; the quality
   scoping of tier 4 holds on every seed.
+
+## Two-way inhibition: pre-registration (2026-11-29, before any number exists)
+
+Plan: `specs/plan/plan-adw-two-way-inhibition.md` (approved; owner decisions 2026-11-29). H3 above tested one
+direction (A's write into B) with a gate learned end to end and no confidence input; it stuck open. This is the
+test of the original idea: both directions, driven by confidence, carried by soft signals, nothing trained by
+gradient. Everything below is fixed before a GPU job exists. Code: `callosum/eval/inhibition.py` (gate map, blend,
+decode rule, peer decode), `scripts/dl385/_tier2_inhibit.py` (runs), `scripts/analysis/tier2_inhibition.py`
+(Q-gates, J, intervals, reading), `tests/test_inhibition.py`. Jobs: `experiments/gpuq/inhibit_*.sh`.
+
+**Inventory (plan step 1, 2026-11-29).**
+- Specialists (read only, from the freeze; the scratch copies under `$CALLOSUM_SCRATCH/tier2/runs` were cleaned on
+  2026-11-19 and that directory is empty): A2 `/path/to/host-disk/backups/callosum/freeze-2026-11-03/tier2/runs/spec-a2-tier2-s0/final`,
+  B2 `.../tier2/runs/spec-b2-tier2-s0/final` (0.6B full fine-tunes, `model.safetensors` 2.38 GB each).
+- C3-soft bridge: `.../tier2/runs/c3softt05-tier2-s0` (`run_config.json`, `final/bus.pt`, `codebook.pt`; T 0.5, write
+  gate held at 1, hide gate held at 1 on the pre-name tokens). Its `run_config.json` names the specialists at their
+  old scratch paths, so the loader overrides them with the freeze paths (`_tier2_inhibit.py load_chain`).
+- Data: `data/tier2/*.jsonl` in the checkout (gitignored), byte-identical to the freeze's `data/tier2` for every
+  file used here (joint_val_key 908, dis_train 4,000, joint_fresh_key 1,804, dis_fresh_matched / mismatched 1,000
+  each, confab_fresh 2,000 = 1,000 known + 1,000 unknown, a_id_test / b_id_test / confab_test 2,000 each,
+  a_id_test_fresh 1,200). The untracked `data/tier2/sample/*fresh*` files are prefixes of these.
+- How tier 2 builds the two inputs. C3-soft (the handoff): A2 takes 4 greedy steps over the name vocabulary after
+  the phrase; at each aligned name position B2's input embedding is replaced by the mixture of B2's token
+  embeddings under A2's head softmax at T; the pre-name span tokens leave B2's attention through the hide bias
+  log(1 - g) at g = 1, and the rotary positions close up by the hidden mass. The hidden-span ("hide") input is the
+  same machinery with the write gate at 0 and every span token hidden (`tier1_eval --force-gate 0 --force-hide 1
+  --hide-span`; `Bus.set_hide(1, span=True)`): the phrase is gone, no name is written. Measured before
+  (2026-10-30): 0.997 / 0.999 on dis_fresh, 0.003 on joint_fresh_key. The plan's "To modify
+  `_tier2_pipeline.py`" does not apply: that script is the pre-fix block-3 codebook pipeline; C3-soft is the bridge
+  run above, so the passes are implemented over it in `callosum/eval/inhibition.py` (`ChainPasses`).
+- Tier 4 (step 8): `.../freeze-2026-11-03/tier4/runs/spec-d{0,1}-tier4-s0/final` (original) and
+  `spec-d{0,1}u-tier4-s0/final` (retrained); `data/tier4`, `data/tier4_u` (the test files used are identical).
+
+**Definitions** (the plan's, unchanged). *Contribution*: what a part adds to the computation of the final answer
+(A's handoff written into B's input; a part's next-token distribution in a shared decode). *Inhibition*: a
+continuous scaling toward zero of one part's contribution, set by a confidence signal, applied before the final
+answer is computed; *cross-inhibition* when the signal is the other part's, *self-attenuation* when it is the
+part's own. *Two-way*: both cross directions active on one row. *Not inhibition*: abstention, routing, selection;
+each is an arm. Signals, all training-free: `c_A` = A2's top-1 mass over its handoff tokens at temperature 1
+(`pmax_min`, the gate's input; `logp_sum` recorded); `c_B0` = B2's first-answer-token logit margin on the
+hidden-span pass; `c_B1` = the same with the write in place (recorded).
+
+**Gate map.** `g = sigmoid(k * (clip(z, -4, 4) - tau))`. z = the signal standardised by the mean and sd of its
+finite values on the selection split (a non-finite value counts as the clip's end); tau in [-4, 4] by bisection so
+that the mean gate on the selection split equals the base rate of rows on which the gate should be open (base rate
+clipped to [0.01, 0.99]); k from {1, 2, 4, 8}. Base rates: g_A, the share of selection rows whose handoff name is
+the true bridge entity; g_B, the share of distractor rows (1,000 / 1,908).
+
+**Mechanism as built (owner decision 2).** Per row two passes of B2: the write pass (C3-soft at T) and the
+hidden-span pass. Their inputs differ in length, so the write weight w in [0, 1] blends B2's **first-answer-token
+logits**: `z = w * z_write + (1 - w) * z_hide` (w = 1 and w = 0 return a pass's logits untouched), for every arm.
+- **Decode rule for the rest of the answer (left to the build; fixed here).** The first token is the argmax of the
+  blended logits. The answer is then continued greedily by one pass, the one with the larger blended weight (the
+  write pass when w >= 0.5, otherwise the hidden-span pass), with the chosen first token fed to it. When the chosen
+  token is that pass's own first token the continuation is its own greedy answer, so w = 1 is C3-soft and w = 0 the
+  hidden-span pass token for token (tested). Later tokens are not blended: the answers are entity names of 1-4
+  tokens whose first token nearly always fixes the entity, and a per-step blend would feed both passes a token one
+  of them did not choose at every step. B's margin of an arm = top-1 minus top-2 of the blended first-token logits.
+- **R3-emb (the cheap embedding arm, exploratory).** The R3 weight applied in B2's embedding space in one pass: at
+  the name positions the soft token becomes `w * p + (1 - w) * uniform over the name vocabulary`, i.e. the written
+  embedding blended toward the mean name embedding (`Bus.set_row_mix`; the pre-name tokens stay hidden). w = 1 is
+  C3-soft exactly; w = 0 is not the hidden-span pass (a neutral name is still written). It enters no rule.
+
+**Splits.** Selection: joint_val_key (908) + the first 1,000 rows of dis_train in file order (500 matched, 500
+mismatched; 695 people); nothing else is chosen on anything else. Test: joint_fresh_key (needs A), dis_fresh_matched
+/ dis_fresh_mismatched (A irrelevant), confab_fresh (A unsure). Peers: a_id_test + b_id_test (2,000 each),
+confab_test.
+
+**Part R arms** (write weight w; all at the one selected T).
+
+| arm | w | what it is |
+|---|---|---|
+| R0 | 1 | no inhibition: always write (C3-soft) |
+| R-hide | 0 | never write |
+| R1 | `g_A(c_A)` | one-way, writer self-attenuation beyond the soft mixture |
+| R2 | `1 - g_B(c_B0)` | one-way cross-inhibition: a B that is sure alone suppresses A's write |
+| R3 | `g_A(c_A) * (1 - g_B(c_B0))` | **two-way** |
+| R3-signed | R3; where `g_B > 0.5`, `z = z_hide + lam * (z_hide - z_write)` (continued by the hidden-span pass), lam in {0.5, 1} | exploratory |
+| R-shuf | R3 with both confidences of a row taken from one other row: a derangement over all test rows of the run pooled (5,804), seeds 0, 1, 2 | control |
+| R-pick | the finished answer of the pass with the larger first-token margin (a tie keeps the write pass) | selection |
+| R-hard | R3 with each gate thresholded at 0.5 | a switch |
+| R-oracle | 1 on joint and confab rows, 0 on distractors | upper bound |
+| R3-emb | R3's w in embedding space (above) | exploratory |
+| text | C6 = tier 2's c6s (A2's name as text); C6 gated on B2's margin and C6-tau (gated on `logp_sum`) for AURC | the text bar |
+
+Primary metric **J** = mean of accuracy on joint_fresh_key and on dis_fresh_matched. Secondary: dis_fresh_mismatched
+accuracy; AURC on confab_fresh under B's margin and under `logp_sum`; "unknown" rate on the unknown-people rows;
+joint cost = R0 minus the arm on joint_fresh_key. Intervals: 1,000 person-clustered paired bootstrap draws, 95 %
+percentile (a person keeps one draw across splits and arms; AURC through `_tier2_risk_coverage.py`'s helpers).
+
+**Part P arms** (one shared greedy decode from the weighted mixture of the two parts' next-token distributions,
+`log sum_i w_i p_i` in fp64, the chosen token fed to both parts; weights fixed per row, normalised; `c_i` = the
+part's own first-token margin on its own greedy answer, through its gate).
+
+| arm | weights (A, B) | what it is |
+|---|---|---|
+| P0 | 1/2, 1/2 | no inhibition |
+| P-self | `g(c_A)`, `g(c_B)` | self-attenuation only |
+| P2 | `g(c_A) * (1 - g(c_B))`, `g(c_B) * (1 - g(c_A))` | **mutual inhibition** |
+| P-wta | 1 for the part with the larger standardised confidence | routing by confidence |
+| P-shuf | P2 with the other part's gate from another row (derangement over the pooled test rows, seeds 0, 1, 2) | control |
+| P-oracle | 1 for the owner | upper bound |
+| A-alone, B-alone | (1, 0), (0, 1) | floors |
+
+Metric: accuracy on a_id_test + b_id_test pooled (4,000; the HP metric), and on confab_test; AURC gated on the
+mixture's first-token margin (top-1 minus top-2 of the mixture's log-probability).
+
+**Selection rules (what the plan left open, fixed here; all on the selection split, never on a test row).**
+- T: from {0.5, 0.7, 1, 1.5, 2, 3} (C3-soft's grid), the value with the best selection J for **R0**; a tie goes to
+  the lower T. One T for every arm, so R0 is the strongest uninhibited channel the grid has. If T is not 0.5, R0
+  at 0.5 (the frozen C3-soft) is still reported from the landmark job.
+- g_A's k: best selection J for R1. g_B's k: best selection J for R2. Ties go to the smaller k. R3 uses both
+  gates as chosen for the one-way arms (nothing is tuned for R3; this favours R1 and R2 in HI-2).
+- lam: best selection J for R3-signed.
+- Part P: selection split = the first 1,000 rows of a_id_test_fresh (A-owned, held-out phrasing) + the 876 distinct
+  B-only questions behind joint_val_key (`literal`; B-owned). Base rate of a part's gate = the share of selection
+  questions it owns. One k for both gates, by P-self's selection accuracy (favours P-self in HP-1); tie to the
+  smaller k. Tier 4: selection = d0_inline_test + d1_inline_test, test = d0_id_test + d1_id_test.
+- Frozen in `experiments/tier2/inhibition/select.json`, committed before `inhibit_test.sh` (the job refuses an
+  uncommitted file).
+
+**Preconditions** (selection split, R0 at T 0.5; a failure makes that part void, not negative).
+
+| gate | condition |
+|---|---|
+| Q-a | R0 loses at least 0.10 to R-hide on the dis_train selection rows |
+| Q-b | R-hide loses at least 0.30 to R0 on joint_val_key |
+| Q-c | `c_B0` separates distractor rows from joint rows with AUC >= 0.70 |
+| Q-d | (Part P) a part's `c_i` separates owned from not-owned questions with AUC >= 0.70 for at least one part |
+| Q-e | each of the three derangements moves at least 0.90 of the rows to a donor of the other kind or another person |
+
+Integration check in the same job: R0 reproduces the frozen C3-soft on joint_fresh_key (0.944) and dis_fresh
+matched / mismatched (0.621 / 0.662) within 0.01 (write pass only; no hidden-span pass touches a test row before
+selection).
+
+**Hypotheses and decision rule.**
+
+| id | statement | holds when |
+|---|---|---|
+| HI-1 | cross-inhibition removes interference | R2 minus R0 on dis_fresh_matched >= +0.15 with the interval above 0, and joint cost <= 0.02 (interval's upper end) |
+| HI-2 | two directions beat one | J(R3) minus max(J(R1), J(R2)) has its interval above 0 |
+| HI-3 | it is the confidence | J(R3) minus J(R-shuf) has its interval above 0 on all three derangement seeds |
+| HI-4 | inhibition is more than selection | J(R3) minus J(R-pick) has its interval above 0 |
+| HI-5 | calibration is kept | AURC(R3) minus AURC(R0) on confab_fresh, gated on B's margin, has its interval's upper end <= +0.02 |
+| HP-1 | mutual inhibition arbitrates peers | P2 minus P-self >= +0.02 with the interval above 0, and P2 within 0.03 of P-oracle |
+| HP-2 | and is more than routing by confidence | P2 minus P-wta has its interval above 0 |
+
+| reading | condition | what Section 6 would say |
+|---|---|---|
+| **Void** | Q-a, Q-b or Q-c fails (Part R); Q-d fails (Part P) | the test could not be run as designed, and why |
+| **Two-way inhibition supported** | HI-1, HI-2, HI-3 and HI-5 hold | training-free, confidence-driven inhibition in both directions removes the interference the learned gate left, at no cost on chains |
+| **One direction suffices** | HI-1, HI-3 and HI-5 hold, HI-2 does not | the reader's own confidence suppresses an irrelevant write; the second direction adds nothing measurable |
+| **Not supported** | HI-1 fails with Q-a and Q-c holding, or HI-3 fails | confidence did not drive a useful inhibition here; the learned gate's failure was not only an optimisation fault |
+| **Inhibition equals selection** (a qualifier on either positive reading) | HI-4 does not hold | the effect is obtained by choosing between two finished answers; no graded signal is needed |
+
+Part P is read separately with the same vocabulary (supported: HP-1; "equals routing by confidence" when HP-2 does
+not hold; not supported otherwise). R3-signed and R3-emb are exploratory and cannot change a reading. The max in
+HI-2 is taken inside each bootstrap draw. In HP-1 "within 0.03" is the point estimate of P-oracle minus P2.
+
+**Predictions (bets, recorded so they can be wrong).** Q-a to Q-c hold; `c_B0` AUC above 0.90. HI-1 holds. HI-2
+fails (the reader's direction does the work; A's confidence matters only on confab_fresh). HI-3 holds. HI-4 fails
+(a tie with selection), in line with the tail diagnostic: the reader uses a scalar. HP-1 holds only if Q-d does;
+HP-2 fails.
+
+**Seeds and controls.** Nothing trains, so "three seeds" is met by three derangement seeds for each shuffled
+control, person-clustered bootstrap intervals on every difference, and the tier 4 N = 2 replication of Part P on
+both specialist sets. One tier 2 specialist pair exists; that limit is stated with the result.
+
+**Deviations from the plan's text, and gaps it left (all decided before any number).**
+1. `_tier2_pipeline.py` is not modified (see the inventory): the passes live in `callosum/eval/inhibition.py` over
+   the frozen C3-soft bridge. `callosum/bridge/bus.py` gained one eval-only, default-off attribute (`row_mix`) for
+   R3-emb.
+2. The plan's selection split has no single-hop rows, so Part P's gates and Q-d use the Part P selection split
+   above. Its B-owned questions are in B2's training phrasings (all 876 are b_train questions; there is no held-out
+   B split besides the test file b_id_test), so `c_B` is standardised on easier owned questions than the test's.
+3. Q-e is treated as voiding Part R like Q-a to Q-c (the Preconditions paragraph says so; the readings table lists
+   only Q-a to Q-c).
+4. The readings table has no row for "HI-1 and HI-3 hold, HI-5 fails". The analysis prints **Unclassified** for it
+   and the owner decides; it is not counted as either positive reading.
+5. Tier 4 replication: single-hop peers on d0 / d1 id tests (2,000 rows), not the 3,000-row n2_confab chains the
+   budget line mentions (those are two-hop chains, a Part R setting tier 4 has no distractors for). Its selection
+   (`select_tier4.json`) is written and used inside one job, so it is frozen by the rule above, not by a commit.
+   Its selection rows are the inline-format held-out questions, a different prompt format from the test's.
+6. P-wta compares the parts' standardised confidences (their raw margins are on different scales); an exact tie
+   gets 1/2, 1/2.
+7. C6 on tier 2 is c6s (A2's greedy name substituted as text), as in "C3 fix arm".
+8. The landmark job exits non-zero on any failed gate: 4 when Part R is void, 5 when only Q-d fails (Part P void,
+   Part R may proceed), 6 when R0 misses the frozen landmarks.
+
+**Run order** (each through the host GPU queue, one lane, `--project callosum --class normal --nice 10`, no
+`--preempt`; each takes `--print`): `inhibit_landmarks.sh` (20 min) -> `inhibit_select.sh` (30 min) -> commit
+`experiments/tier2/inhibition/select.json` -> `inhibit_test.sh` (60 min) -> `inhibit_tier4_p.sh` (30 min, first in
+the cut order; then R3-signed via `INHIBIT_ARMS`, then dis_fresh_mismatched via `INHIBIT_SKIP_MISMATCHED=1`).
+Budget about 2.5 GPU-h, hard stop 6.
+
+**Not verified without a GPU (2026-11-29).** fp16 behaviour of the two passes and of the fp64 mixture on the card;
+that R0 reproduces 0.944 / 0.621 / 0.662 (the landmark job's check); wall time per job. Checked on CPU (fp32, 4
+threads): the unit tests on tiny random models (w = 1 = C3-soft and w = 0 = the hidden-span pass token for token;
+the gate bounded and at its base rate; peer weight (1, 0) = A alone; no derangement fixed point; the decision rule
+on hand-built predictions), and, with the frozen checkpoints on rows outside this experiment (the first 16 rows of
+joint_id_test and of dis_test_matched, design-era), the write pass equals the frozen C3-soft predictions and the
+hidden-span pass the frozen `hide1span` predictions row for row (16 / 16 each); both specialists answer alone
+through the peer decode (12 a_train rows, 12 B-only questions behind joint_ood_key).
+
+### Two-way inhibition: run log
+
+(empty until the landmark job runs)

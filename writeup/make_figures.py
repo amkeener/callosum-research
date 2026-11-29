@@ -3,8 +3,8 @@
 
     python3 writeup/make_figures.py [--freeze DIR] [--out writeup/figures] [--print]
 
-Inputs: the 2026-11-03 freeze (`--freeze`, default $CALLOSUM_FREEZE or
-/path/to/host-disk/backups/callosum/freeze-2026-11-03) for tiers 1, 2 and 4, and the repo for the C2C note's table
+Inputs: the 2026-11-03 freeze (`--freeze`, default $CALLOSUM_FREEZE, else
+/path/to/host-disk/backups/callosum/freeze-2026-11-03, else the subset in the repo's `freeze/`) for tiers 1, 2 and 4, and the repo for the C2C note's table
 (`writeup/01-c2c-note.md` Section 4.1, itself sourced from `experiments/c2c/results.jsonl`, which holds the
 post-freeze third seeds and L32-full). Outputs in --out:
 
@@ -29,7 +29,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_FREEZE = Path(os.environ.get("CALLOSUM_FREEZE", "/path/to/host-disk/backups/callosum/freeze-2026-11-03"))
+_FULL_FREEZE = Path("/path/to/host-disk/backups/callosum/freeze-2026-11-03")
+# the full freeze where it exists; otherwise the subset committed under freeze/ (every file this script reads)
+DEFAULT_FREEZE = Path(os.environ.get("CALLOSUM_FREEZE") or (_FULL_FREEZE if _FULL_FREEZE.is_dir() else ROOT / "freeze"))
 NS = (2, 4, 8)
 SETS = {"original": "compose", "retrained": "compose_u"}
 

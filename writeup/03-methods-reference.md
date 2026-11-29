@@ -22,7 +22,7 @@ disagree the later or settled one is taken and the disagreement is named. Nothin
 | 3 | `spec-b3r-tier2-s0` (B3r) | hub (frozen reader) | (t3 header; cfg: tier3/c8llava-tier3.yaml) |
 | 3 | `HuggingFaceTB/SmolVLM-256M-Instruct` | planned C1 (never run; row "TODO") | (cfg: data/tier3.yaml; t3 landmarks table) |
 | 4 | `Qwen/Qwen3-0.6B`, full fine-tune | specialists d0-d7; retrained set d0u-d7u (3x unknown rows); d0v2 (update event) | (cfg: tier4/specialist_d0.yaml, d0u.yaml; t4 "Domain update event") |
-| 4 | `Qwen/Qwen3-0.6B`, full fine-tune, one-token output | router, one per N (`<d0>`..`<d{N-1}>` or `none`) | (cfg: tier4/router_n8.yaml; plan-adw-phase4-tier4.md "Routing") |
+| 4 | `Qwen/Qwen3-0.6B`, full fine-tune, short text label (no token added: `<dk>` is four Qwen3 tokens, `none` one; code `callosum/eval/chain.py` `Router`) | router, one per N (`<d0>`..`<d{N-1}>` or `none`) | (cfg: tier4/router_n8.yaml; plan-adw-phase4-tier4.md "Routing") |
 | 4 | `Qwen/Qwen3-1.7B` + LoRA r256, CoT targets | generalists `c1cot17-n{2,4,8}` (matched budget), `c1cot17e-*` (constant-epoch), `c1cot17ee-n2`, `c1cot17r-*` (recall-first rerun) | (cfg: tier4/c1cot17*.yaml) |
 | 4 | `Qwen/Qwen3-4B` + LoRA r256, grad checkpointing | generalist `c1cot4b-n8` (9 GPU-h cap) | (cfg: tier4/c1cot4b-n8.yaml) |
 | judge | none used in any tier | confabulation is scored by logit margin, "no judge" | (code: eval/confabulation.py docstring). The plan's G0 judge clause and the 35B local judge were never exercised in a reported number (plan "Gate criteria"; no tier README mentions a judge) |

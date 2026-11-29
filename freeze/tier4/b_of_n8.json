@@ -1,0 +1,27 @@
+{
+ "n": 8,
+ "b": 0.485,
+ "parts": {
+  "specialist": 0.4646,
+  "router_refit": 0.0204
+ },
+ "runs": {
+  "specialist": {
+   "steps_done": 1600,
+   "stop_reason": "early_stop",
+   "gpu_hours": 0.4646,
+   "nonfinite": 0,
+   "trainable_params": 596049920,
+   "run": "spec-d0v2-tier4-s0"
+  },
+  "router_refit": {
+   "steps_done": 56,
+   "stop_reason": "steps",
+   "gpu_hours": 0.0204,
+   "nonfinite": 0,
+   "trainable_params": 596049920,
+   "run": "router-n8v2-tier4-s42"
+  }
+ },
+ "note": "b = retrain one specialist + refit the router, GPU-h from summary.json; assumed constant in N"
+}

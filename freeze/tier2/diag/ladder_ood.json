@@ -1,0 +1,77 @@
+{
+ "b": "./scratch/tier2/runs/spec-b-tier2-s0/final",
+ "file": "joint_ood_key",
+ "n": 1000,
+ "fit_rows": 12792,
+ "classes_seen": 1654,
+ "rows": [
+  {
+   "layer": 0,
+   "tag": "emb",
+   "exact/pad": 0.913,
+   "exact/names": 0.084,
+   "exact/drop": 1.0,
+   "mean/pad": 0.766,
+   "mean/names": 0.074,
+   "mean/drop": 0.89,
+   "mix/pad": 0.809
+  },
+  {
+   "layer": 1,
+   "tag": "block 0",
+   "exact/pad": 0.978,
+   "exact/names": 0.116,
+   "exact/drop": 1.0,
+   "mean/pad": 0.506,
+   "mean/names": 0.036,
+   "mean/drop": 0.604,
+   "mix/pad": 0.542
+  },
+  {
+   "layer": 2,
+   "tag": "block 1",
+   "exact/pad": 0.987,
+   "exact/names": 0.182,
+   "exact/drop": 1.0,
+   "mean/pad": 0.296,
+   "mean/names": 0.042,
+   "mean/drop": 0.413,
+   "mix/pad": 0.392
+  },
+  {
+   "layer": 3,
+   "tag": "block 2",
+   "exact/pad": 1.0,
+   "exact/names": 0.241,
+   "exact/drop": 1.0,
+   "mean/pad": 0.293,
+   "mean/names": 0.052,
+   "mean/drop": 0.371,
+   "mix/pad": 0.378
+  },
+  {
+   "layer": 4,
+   "tag": "block 3",
+   "exact/pad": 0.999,
+   "exact/names": 0.246,
+   "exact/drop": 1.0,
+   "mean/pad": 0.328,
+   "mean/names": 0.064,
+   "mean/drop": 0.39,
+   "mix/pad": 0.374
+  },
+  {
+   "layer": 8,
+   "tag": "block 7",
+   "exact/pad": 0.997,
+   "exact/names": 0.369,
+   "exact/drop": 0.994,
+   "mean/pad": 0.238,
+   "mean/names": 0.087,
+   "mean/drop": 0.316,
+   "mix/pad": 0.317
+  }
+ ],
+ "none": 0.002,
+ "literal": 1.0
+}

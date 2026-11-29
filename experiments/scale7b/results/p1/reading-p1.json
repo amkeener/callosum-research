@@ -1,0 +1,67 @@
+{
+ "seeds": 3,
+ "void": false,
+ "p_f": true,
+ "D": {
+  "paper": {
+   "mean": -0.0067,
+   "min": -0.0155,
+   "max": 0.0052,
+   "ci": [
+    [
+     -0.04,
+     0.0103
+    ],
+    [
+     -0.0378,
+     0.0176
+    ],
+    [
+     -0.0196,
+     0.0293
+    ]
+   ]
+  },
+  "gold": {
+   "mean": -0.0957,
+   "min": -0.1031,
+   "max": -0.0915,
+   "ci": [
+    [
+     -0.1117,
+     -0.0707
+    ],
+    [
+     -0.1259,
+     -0.0808
+    ],
+    [
+     -0.1139,
+     -0.0715
+    ]
+   ]
+  }
+ },
+ "known_accuracy_cost": {
+  "mean": 0.0113,
+  "min": 0.006,
+  "max": 0.0193
+ },
+ "channel": {
+  "reading": "unchanged",
+  "why": "intervals include 0 on two or more seeds, or the two scorings disagree in sign"
+ },
+ "G_text": {
+  "mean": -0.1109,
+  "min": -0.1204,
+  "max": -0.103
+ },
+ "G_soft": {
+  "mean": -0.1152,
+  "min": -0.1229,
+  "max": -0.1029
+ },
+ "gating_signal": {
+  "reading": "strengthens"
+ }
+}
