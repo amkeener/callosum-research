@@ -937,3 +937,13 @@ fails, HP-2 fails on tier 2. Wrong: HP-1 (Q-d held and HP-1 still failed); HP-2 
 
 **Limits.** One tier 2 specialist pair; nothing trained, so the three "seeds" are derangement seeds and bootstrap
 draws. The paper is not edited from this result without the owner.
+
+## Two-way inhibition: post hoc additions (2026-11-30, from review)
+
+- **Paired confabulation AURC between Part R arms** (`inhibition/aurc_pairs_posthoc.json`; same rows, person-clustered,
+  1,000 draws; computed after the test split was read, so post hoc; only R3 - R0 was registered): R3 - R2 -0.0782
+  [-0.0920, -0.0649]; R1 - R0 -0.0772 [-0.0909, -0.0633]; R3 - R1 +0.0006 [-0.0006, +0.0018]; R2 - R0 +0.0017
+  [-0.0005, +0.0038]. The writer's signal lowers confabulation AURC and the reader's does not; on J it is the reverse.
+- **Naming.** Part R is dual-signal gating of a one-way (A to B) handoff. Part P is a fixed-weight per-token opinion
+  pool of two models' next-token distributions (weights set per row, not updated by the emitted prefix): an
+  output-level ensemble. Neither is a reciprocal latent exchange; an A to B to A soft round trip is not run.

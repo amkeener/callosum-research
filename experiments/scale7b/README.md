@@ -313,3 +313,9 @@ the reader's known-row accuracy given the oracle bridge on `cal` (P-a; the inter
 - Known-row accuracy on test, text / soft: r06 0.186 / 0.133; r17 0.396 / 0.310; r4 0.524 / 0.510; s06 0.122 / 0.052
   (means over seeds). The soft handoff costs accuracy at the small readers.
 - Summaries: `experiments/scale7b/results/{r06,r17,r4,s06}/`. No ladder result changes P1's reading.
+
+**Note on `void` in the ladder result files (2026-11-30).** `results/{r06,r17,r4,s06}/gates.json` and `reading-*.json`
+say `void` because they apply the main check's P-gates (P-a >= 0.60), which every rung fails. The ladder's own rule,
+fixed before the run, reports the P-gates without closing `test` and reads a rung at >= 0.30. The "neither / mixed"
+reading above is under that rule. The ladder is exploratory and a feasibility result: it does not test the 7B
+comparison under P1's registered conditions.

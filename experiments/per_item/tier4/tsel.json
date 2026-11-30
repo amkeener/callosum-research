@@ -1,0 +1,509 @@
+{
+ "original": {
+  "2": {
+   "T": 2.0,
+   "aurc": {
+    "0.5": 0.1301,
+    "0.7": 0.1228,
+    "1.0": 0.111,
+    "1.5": 0.086,
+    "2.0": 0.0643
+   },
+   "aurc_all_scores": {
+    "0.5": {
+     "final_logp": 0.1086,
+     "final_margin": 0.1301,
+     "logp_sum": 0.1518,
+     "margin_min": 0.1565,
+     "neg_ent": 0.1602,
+     "pmax_mean": 0.1603,
+     "pmax_min": 0.1555
+    },
+    "0.7": {
+     "final_logp": 0.1041,
+     "final_margin": 0.1228,
+     "logp_sum": 0.1526,
+     "margin_min": 0.1575,
+     "neg_ent": 0.1614,
+     "pmax_mean": 0.1615,
+     "pmax_min": 0.1561
+    },
+    "1.0": {
+     "final_logp": 0.0913,
+     "final_margin": 0.111,
+     "logp_sum": 0.1514,
+     "margin_min": 0.1557,
+     "neg_ent": 0.1598,
+     "pmax_mean": 0.1597,
+     "pmax_min": 0.155
+    },
+    "1.5": {
+     "final_logp": 0.0709,
+     "final_margin": 0.086,
+     "logp_sum": 0.143,
+     "margin_min": 0.1473,
+     "neg_ent": 0.1507,
+     "pmax_mean": 0.1509,
+     "pmax_min": 0.1458
+    },
+    "2.0": {
+     "final_logp": 0.0613,
+     "final_margin": 0.0643,
+     "logp_sum": 0.133,
+     "margin_min": 0.1358,
+     "neg_ent": 0.1402,
+     "pmax_mean": 0.1405,
+     "pmax_min": 0.1345
+    }
+   },
+   "file": "n2_conf_val",
+   "n": 2,
+   "router": "oracle",
+   "score": "final_margin"
+  },
+  "4": {
+   "T": 2.0,
+   "aurc": {
+    "0.5": 0.1055,
+    "0.7": 0.098,
+    "1.0": 0.0848,
+    "1.5": 0.0582,
+    "2.0": 0.0503
+   },
+   "aurc_all_scores": {
+    "0.5": {
+     "final_logp": 0.0962,
+     "final_margin": 0.1055,
+     "logp_sum": 0.1627,
+     "margin_min": 0.1658,
+     "neg_ent": 0.1733,
+     "pmax_mean": 0.1727,
+     "pmax_min": 0.1671
+    },
+    "0.7": {
+     "final_logp": 0.0885,
+     "final_margin": 0.098,
+     "logp_sum": 0.1621,
+     "margin_min": 0.1651,
+     "neg_ent": 0.1723,
+     "pmax_mean": 0.1719,
+     "pmax_min": 0.1662
+    },
+    "1.0": {
+     "final_logp": 0.0779,
+     "final_margin": 0.0848,
+     "logp_sum": 0.1588,
+     "margin_min": 0.161,
+     "neg_ent": 0.1695,
+     "pmax_mean": 0.1689,
+     "pmax_min": 0.1626
+    },
+    "1.5": {
+     "final_logp": 0.056,
+     "final_margin": 0.0582,
+     "logp_sum": 0.1504,
+     "margin_min": 0.1529,
+     "neg_ent": 0.1604,
+     "pmax_mean": 0.1598,
+     "pmax_min": 0.154
+    },
+    "2.0": {
+     "final_logp": 0.045,
+     "final_margin": 0.0503,
+     "logp_sum": 0.1412,
+     "margin_min": 0.1428,
+     "neg_ent": 0.151,
+     "pmax_mean": 0.1503,
+     "pmax_min": 0.1439
+    }
+   },
+   "file": "n4_conf_val",
+   "n": 4,
+   "router": "oracle",
+   "score": "final_margin"
+  },
+  "8": {
+   "T": 2.0,
+   "aurc": {
+    "0.5": 0.1212,
+    "0.7": 0.1171,
+    "1.0": 0.1052,
+    "1.5": 0.086,
+    "2.0": 0.0727
+   },
+   "aurc_all_scores": {
+    "0.5": {
+     "final_logp": 0.109,
+     "final_margin": 0.1212,
+     "logp_sum": 0.2097,
+     "margin_min": 0.2166,
+     "neg_ent": 0.2246,
+     "pmax_mean": 0.224,
+     "pmax_min": 0.2172
+    },
+    "0.7": {
+     "final_logp": 0.1076,
+     "final_margin": 0.1171,
+     "logp_sum": 0.2081,
+     "margin_min": 0.2149,
+     "neg_ent": 0.2227,
+     "pmax_mean": 0.2223,
+     "pmax_min": 0.2155
+    },
+    "1.0": {
+     "final_logp": 0.0936,
+     "final_margin": 0.1052,
+     "logp_sum": 0.2078,
+     "margin_min": 0.2137,
+     "neg_ent": 0.2219,
+     "pmax_mean": 0.2214,
+     "pmax_min": 0.2144
+    },
+    "1.5": {
+     "final_logp": 0.0786,
+     "final_margin": 0.086,
+     "logp_sum": 0.2011,
+     "margin_min": 0.207,
+     "neg_ent": 0.2153,
+     "pmax_mean": 0.2148,
+     "pmax_min": 0.2074
+    },
+    "2.0": {
+     "final_logp": 0.0666,
+     "final_margin": 0.0727,
+     "logp_sum": 0.1937,
+     "margin_min": 0.1977,
+     "neg_ent": 0.2088,
+     "pmax_mean": 0.2081,
+     "pmax_min": 0.1982
+    }
+   },
+   "file": "n8_conf_val",
+   "n": 8,
+   "router": "oracle",
+   "score": "final_margin"
+  }
+ },
+ "original_t34": {
+  "2": {
+   "T": 3.0,
+   "aurc": {
+    "3.0": 0.2362,
+    "4.0": 0.4687
+   },
+   "aurc_all_scores": {
+    "3.0": {
+     "combo_logp": 0.2799,
+     "combo_rank": 0.2516,
+     "final_logp": 0.2816,
+     "final_margin": 0.2362,
+     "logp_sum": 0.2916,
+     "margin_min": 0.2905,
+     "neg_ent": 0.2873,
+     "pmax_mean": 0.2888,
+     "pmax_min": 0.2897
+    },
+    "4.0": {
+     "combo_logp": 0.6906,
+     "combo_rank": 0.6298,
+     "final_logp": 0.5279,
+     "final_margin": 0.4687,
+     "logp_sum": 0.6701,
+     "margin_min": 0.6706,
+     "neg_ent": 0.6773,
+     "pmax_mean": 0.6773,
+     "pmax_min": 0.6669
+    }
+   },
+   "file": "n2_conf_val",
+   "n": 2,
+   "router": "oracle",
+   "score": "final_margin"
+  },
+  "4": {
+   "T": 3.0,
+   "aurc": {
+    "3.0": 0.2042,
+    "4.0": 0.4382
+   },
+   "aurc_all_scores": {
+    "3.0": {
+     "combo_logp": 0.2435,
+     "combo_rank": 0.2116,
+     "final_logp": 0.2207,
+     "final_margin": 0.2042,
+     "logp_sum": 0.2663,
+     "margin_min": 0.2694,
+     "neg_ent": 0.2682,
+     "pmax_mean": 0.2696,
+     "pmax_min": 0.268
+    },
+    "4.0": {
+     "combo_logp": 0.7035,
+     "combo_rank": 0.6276,
+     "final_logp": 0.4651,
+     "final_margin": 0.4382,
+     "logp_sum": 0.7102,
+     "margin_min": 0.709,
+     "neg_ent": 0.7167,
+     "pmax_mean": 0.7171,
+     "pmax_min": 0.7072
+    }
+   },
+   "file": "n4_conf_val",
+   "n": 4,
+   "router": "oracle",
+   "score": "final_margin"
+  },
+  "8": {
+   "T": 3.0,
+   "aurc": {
+    "3.0": 0.2836,
+    "4.0": 0.504
+   },
+   "aurc_all_scores": {
+    "3.0": {
+     "combo_logp": 0.3263,
+     "combo_rank": 0.302,
+     "final_logp": 0.2924,
+     "final_margin": 0.2836,
+     "logp_sum": 0.3666,
+     "margin_min": 0.3678,
+     "neg_ent": 0.3632,
+     "pmax_mean": 0.3649,
+     "pmax_min": 0.3679
+    },
+    "4.0": {
+     "combo_logp": 0.7138,
+     "combo_rank": 0.6681,
+     "final_logp": 0.5128,
+     "final_margin": 0.504,
+     "logp_sum": 0.7312,
+     "margin_min": 0.7286,
+     "neg_ent": 0.7372,
+     "pmax_mean": 0.7354,
+     "pmax_min": 0.7293
+    }
+   },
+   "file": "n8_conf_val",
+   "n": 8,
+   "router": "oracle",
+   "score": "final_margin"
+  }
+ },
+ "retrained": {
+  "2": {
+   "T": 1.5,
+   "aurc": {
+    "0.5": 0.0516,
+    "0.7": 0.0492,
+    "1.0": 0.041,
+    "1.5": 0.0293,
+    "2.0": 0.0363
+   },
+   "aurc_all_scores": {
+    "0.5": {
+     "combo_logp": 0.0518,
+     "combo_rank": 0.0465,
+     "final_logp": 0.0524,
+     "final_margin": 0.0516,
+     "logp_sum": 0.0985,
+     "margin_min": 0.1032,
+     "neg_ent": 0.1052,
+     "pmax_mean": 0.1057,
+     "pmax_min": 0.1038
+    },
+    "0.7": {
+     "combo_logp": 0.0514,
+     "combo_rank": 0.0458,
+     "final_logp": 0.0498,
+     "final_margin": 0.0492,
+     "logp_sum": 0.0983,
+     "margin_min": 0.1033,
+     "neg_ent": 0.1051,
+     "pmax_mean": 0.1055,
+     "pmax_min": 0.1041
+    },
+    "1.0": {
+     "combo_logp": 0.0507,
+     "combo_rank": 0.0431,
+     "final_logp": 0.0425,
+     "final_margin": 0.041,
+     "logp_sum": 0.0973,
+     "margin_min": 0.1018,
+     "neg_ent": 0.1034,
+     "pmax_mean": 0.1038,
+     "pmax_min": 0.1029
+    },
+    "1.5": {
+     "combo_logp": 0.0464,
+     "combo_rank": 0.0372,
+     "final_logp": 0.032,
+     "final_margin": 0.0293,
+     "logp_sum": 0.0923,
+     "margin_min": 0.097,
+     "neg_ent": 0.0989,
+     "pmax_mean": 0.0993,
+     "pmax_min": 0.0977
+    },
+    "2.0": {
+     "combo_logp": 0.0503,
+     "combo_rank": 0.0414,
+     "final_logp": 0.0489,
+     "final_margin": 0.0363,
+     "logp_sum": 0.0961,
+     "margin_min": 0.1003,
+     "neg_ent": 0.1038,
+     "pmax_mean": 0.1041,
+     "pmax_min": 0.101
+    }
+   },
+   "file": "n2_conf_val",
+   "n": 2,
+   "router": "oracle",
+   "score": "final_margin"
+  },
+  "4": {
+   "T": 1.5,
+   "aurc": {
+    "0.5": 0.0374,
+    "0.7": 0.0309,
+    "1.0": 0.0231,
+    "1.5": 0.0164,
+    "2.0": 0.0194
+   },
+   "aurc_all_scores": {
+    "0.5": {
+     "combo_logp": 0.0347,
+     "combo_rank": 0.0348,
+     "final_logp": 0.036,
+     "final_margin": 0.0374,
+     "logp_sum": 0.0898,
+     "margin_min": 0.0939,
+     "neg_ent": 0.0942,
+     "pmax_mean": 0.0937,
+     "pmax_min": 0.0953
+    },
+    "0.7": {
+     "combo_logp": 0.0341,
+     "combo_rank": 0.0327,
+     "final_logp": 0.0323,
+     "final_margin": 0.0309,
+     "logp_sum": 0.0893,
+     "margin_min": 0.0932,
+     "neg_ent": 0.0933,
+     "pmax_mean": 0.0929,
+     "pmax_min": 0.0946
+    },
+    "1.0": {
+     "combo_logp": 0.032,
+     "combo_rank": 0.0293,
+     "final_logp": 0.024,
+     "final_margin": 0.0231,
+     "logp_sum": 0.0871,
+     "margin_min": 0.0907,
+     "neg_ent": 0.0911,
+     "pmax_mean": 0.0907,
+     "pmax_min": 0.092
+    },
+    "1.5": {
+     "combo_logp": 0.0276,
+     "combo_rank": 0.0248,
+     "final_logp": 0.0169,
+     "final_margin": 0.0164,
+     "logp_sum": 0.0815,
+     "margin_min": 0.0844,
+     "neg_ent": 0.0866,
+     "pmax_mean": 0.086,
+     "pmax_min": 0.0862
+    },
+    "2.0": {
+     "combo_logp": 0.0282,
+     "combo_rank": 0.0253,
+     "final_logp": 0.021,
+     "final_margin": 0.0194,
+     "logp_sum": 0.08,
+     "margin_min": 0.0828,
+     "neg_ent": 0.0847,
+     "pmax_mean": 0.0844,
+     "pmax_min": 0.0846
+    }
+   },
+   "file": "n4_conf_val",
+   "n": 4,
+   "router": "oracle",
+   "score": "final_margin"
+  },
+  "8": {
+   "T": 2.0,
+   "aurc": {
+    "0.5": 0.0642,
+    "0.7": 0.0582,
+    "1.0": 0.0529,
+    "1.5": 0.0419,
+    "2.0": 0.0411
+   },
+   "aurc_all_scores": {
+    "0.5": {
+     "combo_logp": 0.0564,
+     "combo_rank": 0.0537,
+     "final_logp": 0.0621,
+     "final_margin": 0.0642,
+     "logp_sum": 0.1175,
+     "margin_min": 0.1179,
+     "neg_ent": 0.1196,
+     "pmax_mean": 0.1192,
+     "pmax_min": 0.1194
+    },
+    "0.7": {
+     "combo_logp": 0.0558,
+     "combo_rank": 0.051,
+     "final_logp": 0.0592,
+     "final_margin": 0.0582,
+     "logp_sum": 0.1169,
+     "margin_min": 0.117,
+     "neg_ent": 0.1196,
+     "pmax_mean": 0.1192,
+     "pmax_min": 0.1188
+    },
+    "1.0": {
+     "combo_logp": 0.0527,
+     "combo_rank": 0.0473,
+     "final_logp": 0.0558,
+     "final_margin": 0.0529,
+     "logp_sum": 0.1146,
+     "margin_min": 0.1145,
+     "neg_ent": 0.117,
+     "pmax_mean": 0.1169,
+     "pmax_min": 0.1164
+    },
+    "1.5": {
+     "combo_logp": 0.0481,
+     "combo_rank": 0.0406,
+     "final_logp": 0.0501,
+     "final_margin": 0.0419,
+     "logp_sum": 0.1119,
+     "margin_min": 0.1116,
+     "neg_ent": 0.1142,
+     "pmax_mean": 0.114,
+     "pmax_min": 0.1137
+    },
+    "2.0": {
+     "combo_logp": 0.0472,
+     "combo_rank": 0.0394,
+     "final_logp": 0.0477,
+     "final_margin": 0.0411,
+     "logp_sum": 0.1074,
+     "margin_min": 0.1066,
+     "neg_ent": 0.1093,
+     "pmax_mean": 0.1089,
+     "pmax_min": 0.1088
+    }
+   },
+   "file": "n8_conf_val",
+   "n": 8,
+   "router": "oracle",
+   "score": "final_margin"
+  }
+ }
+}

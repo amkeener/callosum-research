@@ -1,6 +1,10 @@
 # Claim-to-evidence matrix for the main paper
 
-Date: 2026-11-30. Paper: `writeup/04-main-paper.md` at commit `2ebfc67` (branch `docs/main-paper`).
+Date: 2026-11-30. Paper audited: `writeup/04-main-paper.md` at commit `2ebfc67` of the private working repository
+(branch `docs/main-paper`), which is not a commit of the public repository. That exact text is kept as
+`writeup/audit/04-main-paper-audited-2ebfc67.md` (one header comment line added, so a matrix line L is line L + 1
+there; the owner-notes tail is cut). The current `04-main-paper.md` has since been corrected: see "Status of the
+findings" at the end; the quotes below are the audited wording, not the current one.
 
 **Scope.** One row per substantive claim in the Abstract (A), the Conclusion (C), and the contributions and
 compute paragraphs of "Scope and framing" where they add a claim the abstract lacks (S). Five body sentences
@@ -51,7 +55,7 @@ from per-item rows.
 | id | Claim (line) | Experiment | Evidence and check | Statistical support | Replication | Registration | Does not establish | Verdict |
 |---|---|---|---|---|---|---|---|---|
 | A14 | "cheaper to update (0.49 GPU-h against a rebuild of 1.7 to the recall bar, or 2.8 to match the composed accuracy)" (L36) | Tier 4 domain update event (`spec-d0v2-tier4-s0`, `router-n8v2-tier4-s42`); generalist `c1cot17e-n8-tier4-s44` | `frz/tier4/b_of_n8.json` `b` 0.485 (0.4646 + 0.0204): matches. 1.716 and 2.819: t4r (J, R) | Measured GPU-h, single runs | One update event (one domain, 10% of its facts); one generalist seed | C4 predicted 0.25-0.45; measured 0.485 (A.7) | A comparison with an incremental fine-tune of the generalist (not measured, L699). The other two generalist seeds never reached the bar | supported as worded |
-| A15 | "and cheaper per query" (L37) | Tier 4 inference timing at batch 128 | Paper body (L694-695): composed 0.012 s, 1.7B 0.02-0.03 s at N = 2 on 2-hop chains, sourced to t4 line 314-316. The committed generalist timings disagree: `frz/tier4/compose/c1calib*_n{2,4,8}_s*.json` `files.n{N}_joint_test2.timing.s_per_query` is 0.0122-0.0141 for every 1.7B run (4B: 0.0177). No committed file holds the composed timing; the local copy `experiments/tier4/pulled/compose/{oracle,router}-n*.json` (L) gives the text handoff 0.0105 (N = 2, oracle), 0.0147 (N = 2, trained router), 0.014-0.019 (N = 4), 0.025-0.029 (N = 8) | Wall-clock over one pass per file; no repeat | One timing per run | C7 predicted the composed system 1.5-2.5 times slower | Cheaper per query. On the files above the two are level at N = 2 and the composed system takes about twice as long at N = 8, which is the registered prediction | contradicted |
+| A15 | "and cheaper per query" (L37) | Tier 4 inference timing at batch 128 | Paper body (L694-695): composed 0.012 s, 1.7B 0.02-0.03 s at N = 2 on 2-hop chains, sourced to t4 line 314-316. The committed generalist timings disagree: `frz/tier4/compose/c1calib*_n{2,4,8}_s*.json` `files.n{N}_joint_test2.timing.s_per_query` is 0.0122-0.0141 for every 1.7B run (4B: 0.0177). At audit time no committed file held the composed timing (a summary is now committed as `experiments/tier4/timing_per_query.json`; the compose summaries it was read from are still uncommitted, and whether the figures include specialist loading is unresolved); the local copy `experiments/tier4/pulled/compose/{oracle,router}-n*.json` (L) gives the text handoff 0.0105 (N = 2, oracle), 0.0147 (N = 2, trained router), 0.014-0.019 (N = 4), 0.025-0.029 (N = 8) | Wall-clock over one pass per file; no repeat | One timing per run | C7 predicted the composed system 1.5-2.5 times slower | Cheaper per query. On the files above the two are level at N = 2 and the composed system takes about twice as long at N = 8, which is the registered prediction | contradicted |
 | A16 | "cheaper to build holds on two generalist seeds of three" (L37) | Tier 4, N = 8, constant-epoch seeds 42-44 | t4r recall table: G > 2.94, > 2.85, = 1.716 against S = 2.107: matches (R); `frz/tier4/s_of_n.json` 2.1074 (J) | Measured GPU-h | 3 generalist seeds | Post hoc, "not claimed" (A.7) | The two seeds where it holds never met the recall bar; their G is a lower bound | supported as worded |
 | A17 | "two learned gates, including the one-way write gate that was the plan's test of inhibition, and a vision tier cut at its precondition" (L37-39) | Tier 1b dead gate; tier 2 H3; tier 3 | t1 lines 1236-1238 (opens 4 of 5, then 5 of 5); t2 line 489 (pre-activation 9.83 / 9.92), line 615 (-0.230 against -0.233); t3 lines 66, 104 (0.380 / 0.374, 0.708 / 0.699 against 0.817 / 0.814): matches (R) | Mean [min, max] over seeds | 5 seeds (dead gate), 3 seeds (H3) | H1-H5 pre-registered; tier 3 bars pre-stated (A.7) | That gates of this kind cannot be learned; the paper says so | supported as worded |
 | A18 | "the reader's own confidence removes the interference the learned gate left (0.621 to 0.993 on distractor questions)" (L39-40) | Tier 2 two-way inhibition, Part R; queue job `20261129122511-119f` | `experiments/tier2/inhibition/summary.json` `arms.R0.acc.dis_fresh_matched` 0.621, `arms.R2` 0.993, `hypotheses.HI-1.gain` 0.372 [0.340, 0.403]: matches (J). Script `scripts/analysis/tier2_inhibition.py` | Paired difference, person-clustered bootstrap, 1,000 draws | One specialist pair; nothing trained; three derangement seeds for the shuffled control | Pre-registered, selection committed before the test split (t2 "Two-way inhibition: pre-registration") | Other pairs or tiers. The method runs the reader twice per row | supported as worded |
@@ -211,14 +215,20 @@ the repo: the trained mid-layer bridge's 0.112 (A6), the step bridge's 0.526 and
   line; Related work, the tables and the figures were not checked.
 - arXiv was not re-searched for the four claimed gaps; this task makes no gate decision.
 
-## Status of the findings (2026-11-30, after the audit)
+## Status of the findings (updated 2026-11-30)
 
-Applied to `04-main-paper.md` the same day (each checked against the artifact first): 1 (per-query cost, with an
-erratum in `experiments/tier4/README.md` and `experiments/tier4/timing_per_query.json`), 2, 3, 7, 10, 12, 14, 15.
+All fifteen findings but one are applied to the current `04-main-paper.md`, each after the number was checked
+against its artifact:
 
-Open (they change headline wording and rest on numbers not re-checked after the audit): 4 (the
-conditions on "best-calibrated at every N" and the known-chain sentence), 5 ("the edge belongs to the channel"),
-6 (the 65-129% denominator and the list of controls), 8 (the gap to the generalist on the retrained set), 9 (which
-handoff the accuracy range is), 11 (0.944 against 0.112 on different splits), 13 ("recovers it").
+- Same day as the audit: 1 (per-query cost; erratum in `experiments/tier4/README.md`, summary in
+  `experiments/tier4/timing_per_query.json`), 2, 3, 7, 10, 12, 14, 15.
+- After external review of this matrix: 4 (conditions on the calibration edge; known-only chains), 5 (channel
+  against gating signal), 6 (the 65-129% denominator and the list of controls), 9 (text and soft accuracy ranges),
+  11 (0.944 and 0.112 are on different splits), 13 (what one writer step recovers).
+- Open: 8 (the gap to the generalist on the retrained set misses the registered growth criterion narrowly; the
+  margin is the auditor's arithmetic, not a stored value).
 
-Line numbers in the tables above refer to the paper at commit 2ebfc67.
+Added after the audit and not in the tables: the Limitations line on direction now distinguishes the one-way
+embedding handoff from the peer output ensemble; the inhibition paragraph is renamed "dual-signal gating of a one-way
+handoff" with post hoc paired AURC comparisons (`experiments/tier2/inhibition/aurc_pairs_posthoc.json`); the
+reader-size ladder is described as exploratory and void under the main check's accuracy gate.

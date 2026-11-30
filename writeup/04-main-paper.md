@@ -20,26 +20,32 @@ the owner" at the end.
 
 We ask whether frozen specialist language models joined by a narrow channel can replace one larger generalist trained
 on the union of their data. Four synthetic and benchmark tiers, about 318 GPU-hours to the 2026-11-03 freeze and about 77 after it on one
-RTX 6000, give five results. (1) A capacity-controlled reproduction of Cache-to-Cache finds that at our scale 65-129% of its gain is
-recovered without the sharer's content or the sharer; item-level transfer at test time is +0.18 points (SE 0.12) of a
+RTX 6000, give five results. (1) A capacity-controlled reproduction of Cache-to-Cache finds that at our scale controls without the sharer's content
+or without the sharer recover 65-129% of the gain of a projector retrained on 10% of the data (two decision
+benchmarks, three seeds per arm; the 65% arm is the one not shown non-inferior), and at full data a rank-32 LoRA on
+the receiver recovers 96% and 82% of the released gain on one seed; item-level transfer at test time is +0.18 points (SE 0.12) of a
 +10.55 point gain. (2) A frozen writer's prompt pass linearly exposes only its next-token decision: ridge probes read
-the first digit of a two-digit value at 0.90 and the second near chance (0.11-0.14 against 0.10) at the four late layers and two positions probed, and one writer
-step per later decision recovers it.
+the first digit of a two-digit value at 0.90 and the second near chance (0.11-0.14 against 0.10) at the four late layers and two positions probed, and after one writer
+step the second digit is readable at 0.917.
 (3) Between same-vocabulary models the working channel is the reader's input-embedding space: the writer's own
-output distribution, written as a mixture of the reader's token embeddings, composes two specialists at 0.944
-[0.931, 0.957] with nothing trained, where a trained mid-layer bridge reaches 0.112. (4) With N = 2, 4 and 8 domain
-specialists and a trained router, composition does not beat the generalists on 2-hop accuracy: it scores 0.947-0.978
-against 0.989 for a 4B model that fails our one-hop recall bar, and 0.947-0.964 at N = 8 against the one 1.7B
-seed that passes it, which scores 0.888 when it first reaches the bar (1.7 GPU-h) and 0.954 at the end of its run (2.8 GPU-h). The soft mixture handoff is the best-calibrated arm at every N, ahead
-of confidence-gated text by 0.05-0.06 AURC; the edge belongs to the channel. It does not grow with N, and neither does the
+output distribution, written as a mixture of the reader's token embeddings, composes two specialists (fine-tunes of one base model) at 0.944
+[0.931, 0.957] on a fresh split with nothing trained; on the split where a trained mid-layer bridge reaches 0.112 the
+mixture scores 0.933 (0.958 sending the argmax token). (4) With N = 2, 4 and 8 domain
+specialists and a trained router, composition does not beat the generalists on 2-hop accuracy: the text handoff scores 0.947-0.978
+(the soft handoff 0.916-0.973) against 0.989 for a 4B model that fails our one-hop recall bar, and 0.947-0.964 at N = 8 against the one 1.7B
+seed that passes it, which scores 0.888 when it first reaches the bar (1.7 GPU-h) and 0.954 at the end of its run (2.8 GPU-h). On chains that may contain an unknown entity the soft mixture handoff is better calibrated than text gated on the
+writer's confidence at every N, by 0.05-0.06 AURC under oracle routing on the retrained specialists (about 0.03-0.06
+with the trained routers); on known-only chains it is worse calibrated at N = 4 and 8. About half of that gap is the
+channel (0.02-0.04 with both arms gated on the reader's margin) and half is gating on the reader. It does not grow with N, and neither does the
 composed system's calibration gap to the generalist, which we pre-registered would grow. Between off-the-shelf 7B and 8B models on real 2-hop questions that edge is not seen (soft and
 gated text are level), while gating on the reader's margin beats gating on writer confidence by 0.10-0.12 AURC. (5) The modular system is cheaper to update (0.49 GPU-h against a rebuild of 1.7 to the recall bar, or 2.8 to match the composed accuracy)
 but not cheaper per query; cheaper to build holds on two generalist seeds of three. We also report what failed: two
 learned gates, including the one-way write gate that was the plan's test of inhibition, and a vision tier cut at
 its precondition. A training-free follow-up shows that the reader's own confidence removes the interference the
 learned gate left (0.621 to 0.993 on distractor questions) and that this is selection: a graded gate, and a second
-direction of inhibition, add nothing measurable on the interference score (the writer's direction does lower
-confabulation AURC, 0.303 to 0.227). The hypothesis that composition
+confidence signal from the writer, add nothing measurable on the interference score (the writer's signal does lower
+confabulation AURC, by 0.078 [0.065, 0.092]). The message is one-way throughout; no experiment here exchanges
+latent messages in both directions. The hypothesis that composition
 beats a generalist on quality at equal total compute is not supported.
 
 ## Scope and framing
@@ -60,9 +66,9 @@ findings (Sections 1-4), then the comparison with the generalist and its cost (S
 
 **Contributions.** What is new here, as distinct from what we reproduce (Section 1, Related work):
 
-1. *Controls for latent channels.* A train-time shuffle of the sharer, receiver-only LoRAs at matched parameters and
-   a self-two-stage text baseline for C2C, which together recover 65-129% of its gain without the sharer's content
-   (Section 1); and, for soft channels, confidence-gated text (C6-tau) and the channel-by-gate 2x2 as the baseline a
+1. *Controls for latent channels.* Self-fusion, a train-time shuffle of the sharer and receiver-only LoRAs (one at
+   matched parameters, one at 4% of them), which recover 65-129% of the gain of our projector retrained on 10% of the
+   data, and a self-two-stage text baseline for C2C (Section 1); and, for soft channels, confidence-gated text (C6-tau) and the channel-by-gate 2x2 as the baseline a
    calibration claim must beat (Section 4).
 2. *Mechanism bounds.* A frozen writer's prompt pass linearly exposes its next-token decision only: the tens digit at
    0.90, the
@@ -434,7 +440,9 @@ on the retrained set and 0.11-0.14 on the original set. Three statements bound t
   specialist offers is not better confidence than a generalist. It is a handoff that carries doubt as a flat mixture
   the next reader was trained to read.
 
-**Where the gap is.** On known chains the two arms tie. The gap is on chains with an unknown entity: on the original
+**Where the gap is.** On known chains inside the confabulation set the two arms' accuracies are close. On the
+known-only test chains the soft arm is worse calibrated at N = 4 and 8 (AURC against C6-tau [+0.009, +0.065] and
+[+0.031, +0.073] on 2-hop chains) and less accurate at N = 8 (0.932 against 0.965). The gap in soft's favour is on chains with an unknown entity: on the original
 set, at an unknown first hop, the final reader answers "unknown" for 0.786 of rows under the soft handoff and 0.416
 under text. A post hoc arm that lets the writer emit "unknown" closes about a quarter of the original-set gap.
 
@@ -519,14 +527,15 @@ answerable rows given the correct bridge, below the pre-registered 0.60, so its 
 0.05-0.06 AURC edge of the soft handoff at tier 4 is a result for small fine-tuned specialists on synthetic data. What
 carries to 7B is the 2x2's other axis: gate on the reader.
 
-A pre-registered follow-up varied the reader's size with the same writer (Qwen3 0.6B, 1.7B and 4B readers, and a
-0.6B reader with a 0.5B writer) to ask whether the reader's size explains the difference from tier 2. Neither
-pre-registered explanation met its criterion. The reader's margin is the better gate at every rung and seed (by
+An exploratory follow-up, with its readings fixed in advance, varied the reader's size with the same writer (Qwen3 0.6B, 1.7B and 4B readers, and a
+0.6B reader with a 0.5B writer) to ask whether the reader's size explains the difference from tier 2. Every rung failed the main
+check's accuracy precondition (0.18 / 0.41 / 0.59 / 0.18 against 0.60), so under the main check's rule each rung is
+void; the ladder is read under its own, looser rule, and is a feasibility result: it does not show that reader size
+fails to explain the difference. Neither explanation fixed in advance met its criterion. The reader's margin is the better gate at every rung and seed (by
 0.09-0.26 AURC), so the tier 2 pattern does not return with a small reader. Soft and text are level at 4B, and at
 1.7B on one seed of three (soft worse by 0.02 on the other two). The two 0.6B readers answer only 0.18 of answerable
 rows given the correct bridge, below the 0.30 set in advance for reading a rung, so their soft edge (0.05-0.08) is
-not interpreted. The 1.7B and 4B rungs also fall below the main check's 0.60 precondition and are read under the
-ladder's own 0.30 bar.
+not interpreted.
 
 **Table 3.** Tier 2 2x2, channel x gating signal: AURC (lower is better) with person-clustered bootstrap 95% CI.
 text/writer is C6-tau. T* is chosen on a calibration criterion without the scored rows (2-fold cross-fit by person on
@@ -705,11 +714,13 @@ learned end to end from the writer's state, with no confidence input). The failu
 close. It is not a test of inhibition in both directions, driven by each part's confidence. We ran that test
 afterwards, with nothing trained.
 
-**Two-way, confidence-driven inhibition (pre-registered, training-free).** *Inhibition* here is a continuous scaling
+**Dual-signal gating of a one-way handoff (pre-registered as "two-way inhibition"; training-free).** The message
+still travels one way, A to B; what is two-way is the control: two confidence signals, one from each model, decide
+how much of A's write B uses. This is not an exchange of messages. *Inhibition* here is a continuous scaling
 toward zero of one part's contribution, set by a confidence signal, before the answer is computed. Per row the
 reader B runs twice, once with A's soft handoff written and once with the span hidden, and a write weight w blends
 the two passes' first-answer-token logits. A's direction sets w from A's top-token mass; B's direction sets it from
-B's margin when answering alone; two-way is their product. Each gate is a sigmoid on a clipped, standardised signal
+B's margin when answering alone; the dual-signal arm is their product. Each gate is a sigmoid on a clipped, standardised signal
 with its start at the base rate (the gate rule below); the gates and T were chosen on a selection split and committed
 before the test split was opened. J is the mean accuracy on fresh 2-hop chains and on type-matched distractors.
 
@@ -718,21 +729,31 @@ before the test split was opened. J is the mean accuracy on fresh 2-hop chains a
 | always write (C3-soft) | 0.783 | 0.944 | 0.621 | 0.303 |
 | A's confidence scales its write | 0.827 | 0.941 | 0.712 | 0.226 |
 | B's confidence suppresses the write | 0.969 | 0.944 | 0.993 | 0.305 |
-| both (two-way) | 0.968 | 0.941 | 0.996 | 0.227 |
+| both signals | 0.968 | 0.941 | 0.996 | 0.227 |
 | select the finished answer with the larger margin | 0.967 | 0.943 | 0.990 | 0.304 |
 | oracle | 0.971 | 0.944 | 0.997 | 0.303 |
-| two-way, confidences shuffled across rows (3 seeds) | 0.703-0.707 | 0.572-0.577 | 0.834-0.837 | 0.429-0.458 |
+| both signals, confidences shuffled across rows (3 seeds) | 0.703-0.707 | 0.572-0.577 | 0.834-0.837 | 0.429-0.458 |
 
 The reader's direction removes the interference: +0.372 [0.340, 0.403] on matched distractors at zero cost on chains.
-It is the confidence that does it (two-way minus shuffled, +0.262 to +0.265 on three derangements). Two directions do
+It is the confidence that does it (both signals minus shuffled, +0.262 to +0.265 on three derangements). On the registered score J two signals do
 not beat one (-0.0002 [-0.002, 0.002]), and the graded gate does not beat selecting between the two finished answers
 (+0.002 [-0.001, 0.005]). Under the pre-registered readings this is *one direction suffices*, with the qualifier
-*inhibition equals selection*. Outside the decision rule, A's direction lowers the confabulation AURC from 0.303 to
-0.227, which B's direction alone does not. A second setting, two peers decoding one answer from a weighted mixture of
-their next-token distributions, was *not supported*: mutual inhibition equals each part attenuating itself (+0.000
-[-0.003, 0.003] on tier 2; -0.002 and -0.001 on two tier 4 specialist pairs) and sits 0.10-0.41 below the oracle. So
+*inhibition equals selection*. Outside the decision rule the two signals do different jobs: A's signal lowers the confabulation AURC, and B's
+signal does not. Both signals against B's alone: -0.078 [-0.092, -0.065]; A's alone against always write: -0.077
+[-0.091, -0.063]; both against A's alone: +0.001 [-0.001, 0.002] (paired on the same rows, person-clustered; these
+comparisons were computed after the test and are post hoc; only both against always write, -0.077 [-0.090, -0.063],
+was registered). So "one signal suffices" holds for interference, not for confabulation.
+
+A second setting is a different experiment: two peers decode one answer from a weighted mixture of
+their next-token distributions, each emitted token fed to both. This is an output-level ensemble (a per-token opinion
+pool whose weights are fixed per row for the whole answer, not updated by the likelihood of the emitted prefix); neither
+model receives the other's distribution in its input space. The registered hypothesis was *not supported*: mutual
+inhibition of the weights equals each part attenuating itself (+0.000
+[-0.003, 0.003] on tier 2; -0.002 and -0.001 on two tier 4 specialist pairs) and sits 0.10-0.41 below the oracle.
+That is evidence against one weighting rule for peer decoding, not against reciprocal latent communication, which
+nothing here tests (Limitations). So
 H3's failure was the learned gate's, not the signal's: the reader's confidence is enough to decide when a write
-should be used, in line with Section 4, but nothing here needed a graded or mutual mechanism. One tier 2 specialist
+should be used, in line with Section 4, but removing the interference needed neither a graded nor a mutual mechanism. One tier 2 specialist
 pair; the three "seeds" are derangement seeds and bootstrap draws, since nothing trains.
 
 **What held around H3.** Hiding the irrelevant phrase from the reader helps by +0.408 / +0.399 on the two distractor
@@ -758,7 +779,10 @@ questions), so the encoder and data were sound. The tier was cut under its pre-s
 - A BTX-style mixture of A and B at tier 1 (MLP experts, averaged shared weights, only the token routers trained):
   0.041.
 - Training-free KV-cache handoff: 0.005 (Section 2).
-- Bidirectional round trip, cross-vocabulary pairs: designed, not run.
+- N-best whole candidates (Section 4): recovers 45% of the rows where the right name is the writer's second or third
+  candidate, without improving calibration over the soft mixture; the writer sometimes knows the right alternative,
+  but sending alternatives does not by itself make the reader use them.
+- Bidirectional round trip (A to B to A with a soft handoff each way), cross-vocabulary pairs: designed, not run.
 
 ## Limitations
 
@@ -771,7 +795,9 @@ questions), so the encoder and data were sound. The tier was cut under its pre-s
 - **Post-registration additions at tier 4.** The retrained specialists, the constant-epoch series, the
   writer-unknown and combined-gate arms and the recall-first rerun were added after the pre-registration. The primary
   calibration numbers come from the retrained set.
-- **One direction.** Every run is A to B. Nothing here tests a bidirectional channel.
+- **One direction.** The embedding handoff studied in the main experiments is one-way, A to B. The peer experiment
+  (Section 6) combines next-token distributions at decode time; it does not test reciprocal embedding-space messages
+  or an alternating latent round trip (A to B to A), which is designed and not run.
 - **Same vocabulary.** The channel in Sections 3-5 relies on the writer and reader sharing a tokenizer.
 - **The reader.** What a reader does with a soft token depends on its training (Section "Scope and framing").
 - **Seeds.** The full-data LoRA in Section 1 has one seed; every other C2C arm has three.
@@ -781,7 +807,9 @@ questions), so the encoder and data were sound. The tier was cut under its pre-s
 
 The hypothesis we set out to test, that frozen specialists joined by a narrow learned bridge beat a generalist on
 quality at equal total compute, is not supported. What the experiments support is narrower. A latent channel must be
-checked against capacity: at our scale most of Cache-to-Cache's gain survives removing the sharer (Section 1). One
+checked against capacity: for our 0.6B / 0.5B pair most of the gain of a
+projector retrained at a 10% budget survives removing the sharer, and on one full-data seed 82-96% of the released
+gain does (Section 1). One
 writer pass linearly exposes one decision, so a handoff of several decisions needs writer steps (Section 2). Between
 same-vocabulary models the handoff that works is the writer's output distribution written in the reader's embedding
 space, with nothing trained (Section 3), and in the one setting where we tested it the reader takes the top token and one scalar from that
@@ -791,8 +819,8 @@ the soft handoff is better calibrated than text gated on the writer's confidence
 contain an unknown entity, at tier 2 the two tie, and between 7B and 8B models on real questions
 the two are level, while gating on the reader's margin beats gating on writer confidence there (Section 4).
 Composition's measured advantage is the cost of an update, not accuracy and not cost per query (Section 5). The learned gates failed. With nothing trained, the reader's own confidence removes the interference the learned
-gate left, and that is selection: neither a graded gate nor a second direction of inhibition added anything
-measurable on the interference score (Section 6).
+gate left, and that is selection: neither a graded gate nor a second confidence signal added anything
+measurable on the interference score, though the writer's signal lowers confabulation AURC (Section 6).
 
 ## References
 

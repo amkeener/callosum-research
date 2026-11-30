@@ -1,0 +1,59 @@
+{
+ "note": "Post hoc (2026-11-30, after the test split was read; requested in review): paired AURC differences on confab_fresh, gated on B's margin, same rows, person-clustered bootstrap, 1,000 draws, via scripts/analysis/tier2_inhibition.py aurc_stats. Only R3 - R0 (HI-5) was pre-registered.",
+ "n_boot": 1000,
+ "aurc_confab_fresh": {
+  "R0": {
+   "point": 0.303,
+   "ci": [
+    0.2669,
+    0.3404
+   ]
+  },
+  "R1": {
+   "point": 0.2259,
+   "ci": [
+    0.195,
+    0.2613
+   ]
+  },
+  "R2": {
+   "point": 0.3047,
+   "ci": [
+    0.269,
+    0.3419
+   ]
+  },
+  "R3": {
+   "point": 0.2265,
+   "ci": [
+    0.1952,
+    0.2614
+   ]
+  },
+  "R3 - R2": {
+   "point": -0.0782,
+   "lo": -0.092,
+   "hi": -0.0649
+  },
+  "R3 - R0": {
+   "point": -0.0765,
+   "lo": -0.0903,
+   "hi": -0.0631
+  },
+  "R1 - R0": {
+   "point": -0.0772,
+   "lo": -0.0909,
+   "hi": -0.0633
+  },
+  "R3 - R1": {
+   "point": 0.0006,
+   "lo": -0.0006,
+   "hi": 0.0018
+  },
+  "R2 - R0": {
+   "point": 0.0017,
+   "lo": -0.0005,
+   "hi": 0.0038
+  }
+ }
+}
