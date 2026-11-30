@@ -1,0 +1,20 @@
+{
+  "model": "Rosetta",
+  "dataset": "ai2-arc",
+  "answer_method": "generate",
+  "overall_accuracy": 0.4591304347826087,
+  "subjects": {
+    "SPLIT_0_OF_1": 0.4591304347826087
+  },
+  "length_statistics": {
+    "subjects": {
+      "SPLIT_0_OF_1": {
+        "avg_input_length": 141.31739130434784,
+        "avg_gen_length": 9.546086956521739,
+        "avg_length_ratio": 0.06619355301131129,
+        "accuracy": 0.4591304347826087,
+        "total_samples": 1150
+      }
+    }
+  }
+}

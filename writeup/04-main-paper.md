@@ -19,11 +19,11 @@ the owner" at the end.
 ## Abstract
 
 We ask whether frozen specialist language models joined by a narrow channel can replace one larger generalist trained
-on the union of their data. Four synthetic and benchmark tiers, about 318 GPU-hours on one RTX 6000, give five
-results. (1) A capacity-controlled reproduction of Cache-to-Cache finds that at our scale 65-129% of its gain is
+on the union of their data. Four synthetic and benchmark tiers, about 318 GPU-hours to the 2026-11-03 freeze and about 77 after it on one
+RTX 6000, give five results. (1) A capacity-controlled reproduction of Cache-to-Cache finds that at our scale 65-129% of its gain is
 recovered without the sharer's content or the sharer; item-level transfer at test time is +0.18 points (SE 0.12) of a
 +10.55 point gain. (2) A frozen writer's prompt pass linearly exposes only its next-token decision: ridge probes read
-the first digit of a two-digit value at 0.90 and the second at chance at every tested layer and position, and one writer
+the first digit of a two-digit value at 0.90 and the second near chance (0.11-0.14 against 0.10) at the four late layers and two positions probed, and one writer
 step per later decision recovers it.
 (3) Between same-vocabulary models the working channel is the reader's input-embedding space: the writer's own
 output distribution, written as a mixture of the reader's token embeddings, composes two specialists at 0.944
@@ -34,11 +34,12 @@ seed that passes it, which scores 0.888 when it first reaches the bar (1.7 GPU-h
 of confidence-gated text by 0.05-0.06 AURC; the edge belongs to the channel. It does not grow with N, and neither does the
 composed system's calibration gap to the generalist, which we pre-registered would grow. Between off-the-shelf 7B and 8B models on real 2-hop questions that edge is not seen (soft and
 gated text are level), while gating on the reader's margin beats gating on writer confidence by 0.10-0.12 AURC. (5) The modular system is cheaper to update (0.49 GPU-h against a rebuild of 1.7 to the recall bar, or 2.8 to match the composed accuracy)
-and cheaper per query; cheaper to build holds on two generalist seeds of three. We also report what failed: two
+but not cheaper per query; cheaper to build holds on two generalist seeds of three. We also report what failed: two
 learned gates, including the one-way write gate that was the plan's test of inhibition, and a vision tier cut at
 its precondition. A training-free follow-up shows that the reader's own confidence removes the interference the
 learned gate left (0.621 to 0.993 on distractor questions) and that this is selection: a graded gate, and a second
-direction of inhibition, add nothing measurable. The hypothesis that composition
+direction of inhibition, add nothing measurable on the interference score (the writer's direction does lower
+confabulation AURC, 0.303 to 0.227). The hypothesis that composition
 beats a generalist on quality at equal total compute is not supported.
 
 ## Scope and framing
@@ -70,7 +71,8 @@ findings (Sections 1-4), then the comparison with the generalist and its cost (S
    input-embedding space is the working channel between same-vocabulary models: 0.944 untrained against 0.112 for the
    trained mid-layer bridge (Section 3).
 3. *Calibration and modularity, measured.* The soft mixture handoff beats confidence-gated text by 0.05-0.06 AURC at
-   every N at tier 4 and ties it at tier 2 (Section 4); an update costs 0.49 GPU-h against a rebuild of at least 1.7,
+   every N at tier 4 and ties it at tier 2 once T is chosen for calibration (exploratory; at the registered T text is
+   ahead by 0.125) (Section 4); an update costs 0.49 GPU-h against a rebuild of at least 1.7,
    with break-even K of 1.7-2.1 on the one generalist seed that reached the bar (where it scores 0.888 on 2-hop chains),
    or 0.9-1.1 if that run is charged in full (2.8 GPU-h, where it scores 0.954) (Section 5); and two learned gates fail,
    one of them the one-way write gate that was the plan's test of inhibition, with the reasons; a training-free
@@ -90,8 +92,11 @@ GB, no bf16) in fp16 with a GradScaler and fp32 bridge or master
 weights. Matched compute means GPU-hours on that card, a hardware-specific measure and not FLOPs or energy. Budget (i)
 is the bridge's own training time; budget (ii) adds
 both specialists and is the honest total. The frozen total through 2026-11-03 is about 318 GPU-h against a planned
-195. That total excludes later work: the tier 4 selection-rule rerun (8.1 GPU-h), the free-form C2C split (3.5 h
-wall), and the full-data LoRA and third-seed C2C runs, whose spend is not recorded.
+195. That total excludes later work: the tier 4 selection-rule rerun (8.1 GPU-h); 69.2 GPU-h of queued jobs from
+2026-11-28 (third C2C seeds 46.1, the 7B check and its ladder 18.5, n-best 2.8, tier 4 follow-ups 1.4, inhibition
+0.4; `experiments/gpu_hours.md`); the free-form C2C split (3.5 h wall); and the full-data LoRA and the third seeds
+of self-fusion and the rank-32 LoRA, whose spend is not recorded. About 106 of the 318 GPU-h are measured; the rest
+are README figures, derived values and one residual.
 
 **Reporting rules.** Seeded arms are reported as mean [min, max]. Training-free arms have no seed variance and carry
 a 95% bootstrap interval clustered on the key, person or subject. Deltas are taken within our own runs. Results are
@@ -148,8 +153,16 @@ Causal auditing of latent channels is their contribution, not ours. What we add 
 
 **Soft tokens and uncertainty.** CIPHER (Pham et al., ICLR 2024) introduced the embedding-mixture handoff and
 evaluates debate accuracy. DebUnc (Yoffe et al., arXiv 2407.06426) passes agents' uncertainty in debate. Confidence
-Laundering (Shi et al., arXiv 2606.20662), argues that handoffs strip uncertainty and compares answer-only, scalar,
-textual and latent uncertainty handoffs, with probes reading the latent carrier.
+Laundering (Shi et al., arXiv 2606.20662) frames uncertainty preservation as an interface problem. Its experiment is
+tool-mediated HotpotQA with Qwen-1.5B: semantic entropy over 20 sampled trajectories per question gives the
+uncertainty labels, and logistic-regression and MLP probes recover those labels from hidden-state carriers better
+than from answer-only, scalar or textual handoffs (AUROC 0.874 against 0.618, 0.667 and 0.785). Its downstream
+measurement is the recoverability of uncertainty, not a full reader's use of the carrier to generate answers or
+choose a recovery action, which it names as future work. We study a complementary setting: probability-weighted
+embedding handoffs between frozen specialists, measured by the reader's composition accuracy, confabulation and
+abstention. Our results do not show that a scalar is sufficient in general: the tail diagnostic and the n-best test
+(Section 4) keep the top token's identity as well as its mass, and are limited to one tier 4 setting and one
+calibration outcome.
 
 **Two-hop composition.** Balesni et al. (2024; titled "The Two-Hop Curse" in v1) find that a model trained on two
 synthetic facts separately rarely composes them in one step; our one-step generalist reproduces this. Allen-Zhu and
@@ -441,7 +454,7 @@ confabulation set the soft handoff's AURC under the reader's margin is 0.028 / 0
 unmodified, 0.027 / 0.029 / 0.050 permuted and 0.025 / 0.033 / 0.048 flattened; no paired difference from the
 unmodified mixture is resolved (95% intervals from [-0.012, 0.003] to [-0.001, 0.015]), and all three variants keep
 the edge over C6-tau (0.091 / 0.086 / 0.100; every paired interval is below zero). In this setting the calibration gain does not
-depend on which alternatives the writer considered. It needs only the top token's mass, a scalar that the mixture
+depend on which alternatives the writer considered. Beyond the top token itself it needs only that token's mass, a scalar that the mixture
 delivers as a diluted embedding. The identity of the tail matters a little at N = 8 only: accuracy on the
 confabulation set falls from 0.886 to 0.859 (permuted) and 0.854 (flattened), and on known two-hop chains the
 permuted variant's AURC is worse by [0.001, 0.035]. Scope: the diagnostic was added after the tier 4
@@ -469,8 +482,8 @@ holds), but those are under 3% of rows. The one-pass embed arm is within 0.01 AU
 (holds; we had predicted it would not). Candidates written as text are far worse than every other arm (AURC
 0.26-0.31, accuracy 0.56-0.59). One of four predictions was right. With the trained routers (descriptive; three
 router seeds at N = 8) the marginal arm is 0.053 AURC behind the soft mixture at N = 8 [range 0.044, 0.062] and
-level with C6-tau. So intact alternatives do not give the reader more than the scalar: the finding of the
-diagnostic carries over. Scope: evaluation only, one specialist set, shuffled controls under oracle routing only;
+level with C6-tau. So intact alternatives do not give the reader more than the top candidate and its weight: the
+finding of the diagnostic carries over. Scope: evaluation only, one specialist set, shuffled controls under oracle routing only;
 tier 2 was not run.
 
 **The methods rule that survives.** Report every soft or latent channel against confidence-gated text, not plain
@@ -478,7 +491,8 @@ text. Choose T on a calibration criterion. Show the full 2x2.
 
 To our knowledge this is the first measurement of a frozen reader's calibration and confident confabulation under a
 soft-token handoff between two LLMs. The closest prior work is Confidence Laundering (arXiv 2606.20662), which argues
-the same thesis and compares answer-only, scalar, textual and latent uncertainty handoffs using hidden-state probes.
+the same thesis and compares answer-only, scalar, textual and latent uncertainty handoffs; its consumer is a probe
+that predicts uncertainty labels, not a generating reader (Related work).
 Propagating uncertainty between models is not new: CIPHER motivates its
 method that way and DebUnc does it in debate.
 
@@ -510,8 +524,9 @@ A pre-registered follow-up varied the reader's size with the same writer (Qwen3 
 pre-registered explanation met its criterion. The reader's margin is the better gate at every rung and seed (by
 0.09-0.26 AURC), so the tier 2 pattern does not return with a small reader. Soft and text are level at 4B, and at
 1.7B on one seed of three (soft worse by 0.02 on the other two). The two 0.6B readers answer only 0.18 of answerable
-rows given the correct bridge, below the 0.30 set in advance for reading a rung, so their soft edge (0.05-0.07) is
-not interpreted.
+rows given the correct bridge, below the 0.30 set in advance for reading a rung, so their soft edge (0.05-0.08) is
+not interpreted. The 1.7B and 4B rungs also fall below the main check's 0.60 precondition and are read under the
+ladder's own 0.30 bar.
 
 **Table 3.** Tier 2 2x2, channel x gating signal: AURC (lower is better) with person-clustered bootstrap 95% CI.
 text/writer is C6-tau. T* is chosen on a calibration criterion without the scored rows (2-fold cross-fit by person on
@@ -626,9 +641,13 @@ against a generalist rebuild of at least 1.7 (2.8 to the composed system's accur
 and 0.962. Seven specialists are untouched. At tier 1 an update of A costs 0.56 GPU-h and of B 1.47, against 1.60;
 at tier 2, 0.340 and 1.516 against 1.86. Cheaper on every update measured.
 
-**Per query.** At N = 2 on 2-hop chains the composed system takes 0.012 s per query at batch 128 and the 1.7B
-generalist 0.02-0.03 s, because the specialists decode one to four name tokens per hop against 15-25 reasoning
-tokens. We had predicted the composed system would be 1.5-2.5 times slower; it is faster.
+**Per query.** The composed system is not cheaper per query. At batch 128 on 2-hop chains the text handoff takes
+0.011-0.015 s per query at N = 2 (oracle and trained router), 0.014-0.019 s at N = 4 and 0.025-0.029 s at N = 8,
+against 0.012-0.014 s for the 1.7B generalist at every N (17 calibration runs). The two are level at N = 2 and the
+composed system is about twice as slow at N = 8; our prediction of a 1.5-2.5 times slowdown holds there. The
+composed figures are single wall-clock passes and may include loading specialists. Correction (2026-11-30): earlier
+drafts gave the generalist 0.02-0.03 s and called the composed system faster; that generalist figure is not in the
+committed timings.
 
 **Caveats.** G assumes the generalist retrains from scratch; an incremental fine-tune on the changed facts was not
 measured. Tier 1's generalist was compute-limited at the cut, so its G is a lower bound. Tier 1's b could be near
@@ -763,16 +782,17 @@ questions), so the encoder and data were sound. The tier was cut under its pre-s
 The hypothesis we set out to test, that frozen specialists joined by a narrow learned bridge beat a generalist on
 quality at equal total compute, is not supported. What the experiments support is narrower. A latent channel must be
 checked against capacity: at our scale most of Cache-to-Cache's gain survives removing the sharer (Section 1). One
-writer pass carries one decision, so a handoff of several decisions needs writer steps (Section 2). Between
+writer pass linearly exposes one decision, so a handoff of several decisions needs writer steps (Section 2). Between
 same-vocabulary models the handoff that works is the writer's output distribution written in the reader's embedding
-space, with nothing trained (Section 3), and in the one setting where we tested it the reader takes a scalar from that
-distribution, the top token's mass, and sending whole candidate names with their weights does not give it more
-(Section 4). A soft channel should be compared with confidence-gated text: on our
-synthetic tiers the soft handoff is better calibrated by 0.05-0.06 AURC, and between 7B and 8B models on real questions
+space, with nothing trained (Section 3), and in the one setting where we tested it the reader takes the top token and one scalar from that
+distribution, the top token's mass, and sending whole candidate names with their weights does not improve calibration, though it
+recovers answers on the few rows where the right name is second or third (Section 4). A soft channel should be compared with confidence-gated text: at tier 4
+the soft handoff is better calibrated than text gated on the writer's confidence by 0.05-0.06 AURC on chains that may
+contain an unknown entity, at tier 2 the two tie, and between 7B and 8B models on real questions
 the two are level, while gating on the reader's margin beats gating on writer confidence there (Section 4).
-Composition's measured advantage is cost, to update and per query, not accuracy (Section 5). The learned gates failed. With nothing trained, the reader's own confidence removes the interference the learned
+Composition's measured advantage is the cost of an update, not accuracy and not cost per query (Section 5). The learned gates failed. With nothing trained, the reader's own confidence removes the interference the learned
 gate left, and that is selection: neither a graded gate nor a second direction of inhibition added anything
-measurable (Section 6).
+measurable on the interference score (Section 6).
 
 ## References
 

@@ -658,6 +658,10 @@ C itself still has two seeds.
 
 ## Third seeds of C, N and L768 (2026-11-28 to 11-30)
 
+Raw summaries (`meta.json` and the evaluator's `*_summary.json`) for these runs were collected into `raw/` on
+2026-11-30 (`C-rosetta-*-s44`, `L-receiver-*-r768-s44`, `N-rosetta-*-s43`, `N-rosetta-*-s44`). `results.jsonl` was
+not regenerated: the three-seed numbers come from `equivalence.json` (`scripts/analysis/c2c_equivalence.py`).
+
 Run through the host GPU queue after the freeze (`experiments/gpuq/c2c_seed.sh`; hours in
 `experiments/gpu_hours.md`, post-freeze ledger). Every 10% arm now has seeds 42, 43, 44. Per-seed accuracy and the
 non-inferiority analysis: `experiments/c2c/equivalence.json` (`scripts/analysis/c2c_equivalence.py`).

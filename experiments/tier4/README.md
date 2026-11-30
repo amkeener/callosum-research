@@ -730,3 +730,12 @@ gain in AURC comes from the weights (how sure the writer is of candidate 1), not
 the accuracy recovery on the eligible rows (under 3 % of rows) is the only place their identity matters. This is
 the plan's "if it does not hold" outcome for calibration: the "reader uses only a scalar" finding carries over to
 intact alternatives. Limits: one specialist set; shuffled controls under oracle routing only; tier 2 not run.
+
+## Erratum, 2026-11-30: per-query cost (C7)
+
+The (C7) lines above ("the 1.7B generalist 0.02-0.03 s/query ... the composed system is the cheaper one per
+query", repeated in the G4 reading and the cost summary) are wrong. The committed generalist timings are 0.012-0.014
+s/query on 2-hop chains at batch 128 in all 17 1.7B calibration files (`freeze/tier4/compose/c1calib*.json`); the
+composed text handoff takes 0.0105 / 0.0142 / 0.0246 s (oracle) and 0.0147 / 0.0186 / 0.029 s (trained routers) at
+N = 2 / 4 / 8 (`timing_per_query.json`). Level at N = 2, about twice as slow at N = 8: prediction (C7) holds at
+N = 8. Found by the claim-to-evidence audit (`writeup/06-claim-evidence.md`).

@@ -1,0 +1,27 @@
+{
+ "note": "Wall-clock seconds per query, batch 128, RTX 6000, 2-hop test chains (n{N}_joint_test2); single passes. Composed = text handoff (c6), from the compose summaries' timing.s_per_query (experiments/tier4/pulled/compose/{oracle,router-*}_n*.json, not committed); generalist = range over the committed c1calib files in freeze/tier4/compose/. Whether the composed figures include specialist loading was not established.",
+ "composed_c6": {
+  "oracle": {
+   "2": 0.0105,
+   "4": 0.0142,
+   "8": 0.0246
+  },
+  "trained_router": {
+   "2": 0.0147,
+   "4": 0.0186,
+   "8": [
+    0.0288,
+    0.0294,
+    0.0292
+   ]
+  }
+ },
+ "generalist_1p7b": {
+  "range": [
+   0.0122,
+   0.0141
+  ],
+  "files": 17
+ },
+ "generalist_4b_n8": 0.0177
+}
