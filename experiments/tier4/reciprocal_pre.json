@@ -1,0 +1,171 @@
+{
+ "primary": "retrained",
+ "file": "n2_joint_val",
+ "rows": "3-hop rows only",
+ "sets": {
+  "retrained": {
+   "T": 1.5,
+   "integrity": {
+    "checks": {
+     "soft-soft = c3soft [in-job]": {
+      "n": 250,
+      "mismatch": 0,
+      "ids": []
+     },
+     "argmax-argmax = c3argmax [in-job]": {
+      "n": 250,
+      "mismatch": 0,
+      "ids": []
+     },
+     "text-text = c6 [in-job]": {
+      "n": 250,
+      "mismatch": 0,
+      "ids": []
+     },
+     "oracle = c6o [in-job]": {
+      "n": 250,
+      "mismatch": 0,
+      "ids": []
+     },
+     "none = c2 [in-job]": {
+      "n": 250,
+      "mismatch": 0,
+      "ids": []
+     }
+    },
+    "ok": true
+   },
+   "n": 250,
+   "n_by_order": {
+    "010": 114,
+    "101": 136
+   },
+   "accuracy": {
+    "oracle": 0.976,
+    "none": 0.0,
+    "alone-b": 0.0,
+    "forward-only": 0.0,
+    "return-only": 0.0
+   },
+   "alone_by_domain": {
+    "d0": 0.0,
+    "d1": 0.0
+   },
+   "alone_by_role": {
+    "A (= none)": 0.0,
+    "B": 0.0
+   },
+   "accuracy_by_order": {
+    "010": {
+     "oracle": 1.0,
+     "none": 0.0,
+     "alone-b": 0.0,
+     "forward-only": 0.0,
+     "return-only": 0.0
+    },
+    "101": {
+     "oracle": 0.9559,
+     "none": 0.0,
+     "alone-b": 0.0,
+     "forward-only": 0.0,
+     "return-only": 0.0
+    }
+   },
+   "checks": {
+    "P-a oracle >= 0.90": true,
+    "P-b each specialist alone <= 0.05": true,
+    "P-b none <= 0.05": true,
+    "P-c forward-only <= 0.10": true,
+    "P-c return-only <= 0.10": true
+   },
+   "P-a": true,
+   "P-b": true,
+   "P-c": true,
+   "ok": true
+  },
+  "original": {
+   "T": 2.0,
+   "integrity": {
+    "checks": {
+     "soft-soft = c3soft [in-job]": {
+      "n": 250,
+      "mismatch": 0,
+      "ids": []
+     },
+     "argmax-argmax = c3argmax [in-job]": {
+      "n": 250,
+      "mismatch": 0,
+      "ids": []
+     },
+     "text-text = c6 [in-job]": {
+      "n": 250,
+      "mismatch": 0,
+      "ids": []
+     },
+     "oracle = c6o [in-job]": {
+      "n": 250,
+      "mismatch": 0,
+      "ids": []
+     },
+     "none = c2 [in-job]": {
+      "n": 250,
+      "mismatch": 0,
+      "ids": []
+     }
+    },
+    "ok": true
+   },
+   "n": 250,
+   "n_by_order": {
+    "010": 114,
+    "101": 136
+   },
+   "accuracy": {
+    "oracle": 0.988,
+    "none": 0.0,
+    "alone-b": 0.0,
+    "forward-only": 0.0,
+    "return-only": 0.0
+   },
+   "alone_by_domain": {
+    "d0": 0.0,
+    "d1": 0.0
+   },
+   "alone_by_role": {
+    "A (= none)": 0.0,
+    "B": 0.0
+   },
+   "accuracy_by_order": {
+    "010": {
+     "oracle": 0.9737,
+     "none": 0.0,
+     "alone-b": 0.0,
+     "forward-only": 0.0,
+     "return-only": 0.0
+    },
+    "101": {
+     "oracle": 1.0,
+     "none": 0.0,
+     "alone-b": 0.0,
+     "forward-only": 0.0,
+     "return-only": 0.0
+    }
+   },
+   "checks": {
+    "P-a oracle >= 0.90": true,
+    "P-b each specialist alone <= 0.05": true,
+    "P-b none <= 0.05": true,
+    "P-c forward-only <= 0.10": true,
+    "P-c return-only <= 0.10": true
+   },
+   "P-a": true,
+   "P-b": true,
+   "P-c": true,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "replication_ok": {
+  "original": true
+ }
+}

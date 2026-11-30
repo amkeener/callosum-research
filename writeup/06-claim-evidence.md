@@ -232,3 +232,9 @@ Added after the audit and not in the tables: the Limitations line on direction n
 embedding handoff from the peer output ensemble; the inhibition paragraph is renamed "dual-signal gating of a one-way
 handoff" with post hoc paired AURC comparisons (`experiments/tier2/inhibition/aurc_pairs_posthoc.json`); the
 reader-size ladder is described as exploratory and void under the main check's accuracy gate.
+
+Added 2026-11-30, after the audit and not audited: the abstract, Section 6 and Limitations now report a sequential
+soft round trip (A to B to A). Evidence: `experiments/tier4/reciprocal.json` (`headline`, `sets.*`),
+`reciprocal_pre.json`; registration in `experiments/tier4/README.md` "Reciprocal handoff (A to B to A):
+pre-registration"; queue jobs `20261130073610-8f81`, `-d43d`. The abstract sentence "no experiment here exchanges
+latent messages in both directions" (audited text) is superseded.

@@ -739,3 +739,214 @@ s/query on 2-hop chains at batch 128 in all 17 1.7B calibration files (`freeze/t
 composed text handoff takes 0.0105 / 0.0142 / 0.0246 s (oracle) and 0.0147 / 0.0186 / 0.029 s (trained routers) at
 N = 2 / 4 / 8 (`timing_per_query.json`). Level at N = 2, about twice as slow at N = 8: prediction (C7) holds at
 N = 8. Found by the claim-to-evidence audit (`writeup/06-claim-evidence.md`).
+
+## Reciprocal handoff (A to B to A): pre-registration (2026-11-30, before any new number exists)
+
+Plan: `specs/plan/plan-adw-reciprocal-handoff.md` (owner decisions 2026-11-30: the existing tier 4 N = 2 three-hop
+chains, oracle routing only, build now). Eval only, nothing trains; fp16; one lane of the GPU queue. No number of
+any new arm exists at this commit.
+
+**What is already known, and what was looked at.** The pooled accuracies of three of the arms on this test split
+are already published: soft-soft 0.978 and text-text 0.986 (retrained specialists, oracle routing, `n2_joint_test3`;
+the paper's N = 2 three-hop row), and argmax-argmax with them (the per-item export
+`experiments/per_item/tier4/{retrained,original}/rc_oracle_n2.jsonl.gz` holds all three row for row). H-R1, H-R4
+and H-R5 are therefore written with the pooled soft and text numbers in view; H-R2, H-R3, the preconditions, and
+everything by owner order are not. No existing result split by owner order and no per-handoff number was looked at
+before this section was written. What was looked at while building: the row counts of `n2_joint_val`,
+`n2_joint_test2` and `n2_joint_test3` by hop count and owner order (data only); the first chain of
+`n2_joint_test3` and that one chain's frozen rows (c6, c3argmax, c3soft, both sets: all six correct), to read the
+file formats; the selected T and its validation AURC table (`compose{,_u}/T_n2.json`); the GPU wall time of the
+reference arms in the N-best run (about 7 s per arm on this split); and one CPU smoke
+run of the runner on the first 24 rows of `n2_joint_test3` (retrained set, fp32) with the per-arm accuracy output
+switched off: read from it were the integrity lines (the five identity arms equal the in-job reference arms and
+the frozen predictions on 24 of 24 rows), the wall times, and the shuffle flags of the nine shuffled files (every
+row shuffled, no row its own donor). The answers and accuracies of the new arms on those 24 rows were not read and
+the files were deleted. The smoke run changed no rule.
+
+**Question.** Neither part of the two-way inhibition experiment exchanges latent messages in both directions. Can
+two frozen specialists complete a chain that needs a soft message in each direction (A to B, then B to A), is each
+message necessary, and is its content what the reader uses?
+
+**Setting.** N = 2. `data/tier4/n2_joint_test3.jsonl`: 624 three-hop chains whose owners alternate, 372 with
+owners (d0, d1, d0) and 252 with (d1, d0, d1) (labels `010` and `101`; the second is the mirror test). In each
+chain A = the owner of hops 1 and 3, B = the owner of hop 2: A writes X (the hop-1 bridge), B reads X and writes Y
+(the hop-2 bridge), A reads Y and answers. Handoff 1 = X, A to B; handoff 2 = Y, B to A. Validation: the 3-hop rows
+of `n2_joint_val`, 250 rows (114 `010`, 136 `101`); its 750 two-hop rows are not used. Oracle routing only.
+Specialist sets: **retrained** (`spec-d{k}u-tier4-s0`, primary) and **original** (`spec-d{k}-tier4-s0`,
+replication), from the freeze, read only. Soft handoffs at each set's selected T (`T_n2.json`: **1.5 retrained**,
+2 original), the T its frozen C3-soft predictions were made at. Writer and reader as the paper's arms: prefix
+writer prompt, at most 4 name tokens over the entity-name step vocabulary, greedy reader of at most 12 tokens,
+batch 128 in file order.
+
+**Arms** (`callosum/eval/reciprocal.py`; each handoff takes its form independently):
+
+| arm | handoff 1 (X) | handoff 2 (Y) | purpose |
+|---|---|---|---|
+| soft-soft | soft | soft | the reciprocal latent channel (= c3soft at T) |
+| argmax-argmax | argmax | argmax | does the distribution matter (= c3argmax) |
+| text-text | text | text | ordinary message passing (= c6) |
+| oracle | gold name | gold name | upper bound (= c6o) |
+| none | hidden | hidden | lower bound; A alone on the question (= c2) |
+| alone-b | none | none | B alone on the original question, no writer runs (for P-b) |
+| forward-only | soft | hidden | no return message |
+| return-only | hidden | soft | no outbound message |
+| soft-text, text-soft | mixed | mixed | which direction costs what |
+| shuffle-1, shuffle-2, shuffle-both; seeds 0, 1, 2 | soft, another row's at handoff 1, 2 or both | | is the content used at each handoff |
+
+**Rules fixed now.**
+- *Soft, argmax, text, gold.* The executor's existing handoff forms (c3soft: the writer's softmax at T over the
+  name tokens, eos dropped and renormalised, mixing the reader's token embeddings at each name position; c3argmax:
+  the argmax tokens spliced; c6: the argmax name as a string, re-tokenised; c6o: the true bridge as text while the
+  writer still runs and is scored). Nothing in `callosum/eval/chain.py` changes.
+- *Hidden.* No existing arm withholds one handoff of a chain (c2 runs no writer at all), so it is defined here: no
+  message crosses, and the reader's input keeps, as text, the phrase the message would have replaced.
+  Handoff 1 hidden: B's writer prompt is the usual hop-2 prompt with the hop-1 phrase standing where X would be,
+  e.g. `Who is the mayor of Gus Brei's bank's headquarters city` in place of `Who is the mayor of <X>'s
+  headquarters city`. Handoff 2 hidden: A's final input is the question as it stood before handoff 2's
+  substitution, `Who is the mayor of the headquarters city of <X>?`, with X in the form handoff 1 has in that arm
+  (A wrote X itself and needs no channel to have it; in forward-only X is spliced soft into A's own embeddings).
+  Both hidden: the original question, which makes `none` the same computation as c2. The writers run in every
+  arm and their step accuracy is recorded; a hidden handoff only withholds the message.
+- *Shuffled.* At a shuffled handoff the reader gets another row's whole soft message of that handoff (its name
+  positions and distributions). Donors are a derangement (no row donates to itself) among the rows of one reader
+  call with the same owner order: the rows of one executor chunk (128 rows in file order) whose `owners` are equal,
+  which under oracle routing at N = 2 is one reader call. Seed string `<seed>:recip-shuf:<handoff>:<first row id of
+  the group>` (the N-best control's convention). A group of one row stays unshuffled and is counted. shuffle-1: B
+  reads a foreign X and writes its Y from it; A reads that Y soft. shuffle-2: the chain is the row's own up to Y;
+  A reads a foreign Y. shuffle-both: handoff 1 is deranged, then handoff 2 is deranged again with the added
+  constraint that the donor's Y does not derive from the row's own X (a group of two cannot satisfy it; such rows
+  are flagged `own_source` and counted). Chance matches are not removed: a donor whose message names the row's
+  true bridge stays a donor; the fraction and the accuracy without those rows are reported.
+- *Accuracy.* The executor's `correct`: exact match of the final answer against the gold answer after
+  `normalize_text` (`callosum/eval/scoring.py`). Accuracy = its mean over the rows. No gating, no abstention; the
+  confidence scores are recorded and not used.
+- *Intervals.* Paired on the same rows; bootstrap over subject clusters (a chain's `subject`, the hop-1 entity:
+  `callosum/eval/bootstrap.py`), 1,000 draws, percentile 95 %, the same draws for every arm, seed 0.
+- *Three seeds.* The three derangement seeds. A shuffled control's accuracy is the mean over its seeds (range
+  reported); in a paired difference each row's control value is its mean over the three seeds. There is one
+  specialist set per condition (no specialist seeds).
+- *Thresholds* are inclusive (>= and <=) on unrounded point estimates.
+- *Split by owner order.* Every accuracy, difference and interval is also computed on the `010` rows and on the
+  `101` rows.
+- *Integrity unit* (first in each job; a failure stops the job with exit 7 before any other arm runs, and the
+  analysis refuses to write a result). Row for row on the answer string and on `correct`: soft-soft = c3soft at T,
+  argmax-argmax = c3argmax, text-text = c6, oracle = c6o, none = c2, each against the same arm run through the
+  unchanged executor in the same job (validation and test), against the frozen predictions under the freeze's
+  `compose{,_u}/preds` (test), and for the first three against the committed per-item export (test).
+
+**Preconditions** (job `reciprocal_pre.sh`; the 250 validation rows, both orders pooled; per-order values
+reported). The primary set failing any of them makes the experiment void: `reciprocal.sh` does not run and the
+failure is reported. The replication set has its own; failing them voids the replication only.
+- **P-a.** oracle accuracy >= 0.90.
+- **P-b.** Each specialist alone on the original question <= 0.05: d0 alone and d1 alone, each over all 250 rows (a
+  row's A alone is arm `none`, its B alone is arm `alone-b`); and arm `none` <= 0.05.
+- **P-c.** forward-only <= 0.10 and return-only <= 0.10.
+
+**Hypotheses** (thresholds as in the plan; `n2_joint_test3`, primary set; the replication set is reported the same
+way next to it).
+- **H-R1 (the round trip works).** acc(soft-soft) >= acc(oracle) - 0.05, point estimates, all 624 rows. The paired
+  difference and its interval are reported.
+- **H-R2 (each message is used).** acc(soft-soft) - acc(shuffle-1) has its interval above zero, and so has
+  acc(soft-soft) - acc(shuffle-2); all rows; each control the mean of its three seeds. Each seed, each order and
+  shuffle-both are reported.
+- **H-R3 (the return costs no more than the outbound message).** loss-1 = acc(text-text) - acc(soft-text) is the
+  accuracy lost by making handoff 1 soft; loss-2 = acc(text-text) - acc(text-soft) by making handoff 2 soft.
+  "Within 0.02" means |loss-2 - loss-1| <= 0.02 on the point estimates (two-sided; the difference equals
+  acc(soft-text) - acc(text-soft)). The signed difference, its interval and the one-sided reading
+  (loss-2 - loss-1 <= 0.02) are reported.
+- **H-R4 (both orders).** H-R1's inequality holds on the 372 `010` rows and on the 252 `101` rows, each separately.
+- **H-R5 (distribution against token).** |acc(soft-soft) - acc(argmax-argmax)| <= 0.02, point estimates, all rows.
+  Reported, not decisive.
+
+**Prediction (from the plan).** P-a to P-c hold. H-R1, H-R2 and H-R4 hold (the pooled 0.978 is already known).
+H-R3 fails mildly: the second handoff costs more, because its writer read a soft token. H-R5 holds.
+
+**Readings (from the plan).** H-R1, H-R2 and H-R4 hold: a reciprocal soft exchange between two frozen same-base
+specialists works, and both messages are used. H-R1 fails: the round trip compounds loss; reported by handoff
+(each writer's step accuracy per arm). H-R2 fails at a handoff: that message is not what the reader uses there.
+
+**Deviations from the plan, and choices it left open.**
+- *Hidden* had no precedent in the chain executor and is defined above. For handoff 2 the plan's "the span is left
+  as the unresolved phrase" could also mean handing A the original question; that reading is arm `none`. The one
+  chosen gives A everything it has without a return message (its own X), which is the harder control for P-c.
+- *"Each specialist alone"* (P-b) is read by domain (d0, d1), assembled from `none` (the row's A) and the new arm
+  `alone-b` (the row's B); the by-role values are reported.
+- *T.* The plan says "the selected T = 1.5"; that is the retrained set's. The original set runs at its own
+  selected T = 2, the T of its frozen C3-soft predictions, so that its integrity unit can hold. The original set
+  is not also run at 1.5.
+- *"Beats ... with the interval off zero"* (H-R2): the lower end of the paired interval is above zero, against the
+  mean of the three seeds, on all rows, for shuffle-1 and for shuffle-2 separately. shuffle-both is a control that
+  is reported but is in no hypothesis.
+- *H-R3* is titled one-sided and worded two-sided in the plan; the two-sided wording decides, the one-sided value
+  is reported.
+- *H-R1 / H-R4 / H-R5* are decided on point estimates (the plan gives no interval clause for them).
+- The integrity unit also checks oracle = c6o and none = c2 (the plan names three arms).
+- The pre job runs only the arms the preconditions and the integrity unit need on validation; the other arms have
+  no validation numbers.
+- The plan's "hidden-hidden equals the no-channel arm" test is on the answer, `correct` and the reader's scores;
+  `none` also records the two writers' names, which c2 does not have.
+
+**What it will not show (from the plan).** Same-base fine-tunes with one tokenizer; one specialist set per
+condition; oracle routing; a sequential exchange (each model speaks in turn), not simultaneous mutual conditioning;
+no confidence gating; N = 2 only. A gated or simultaneous version is a later experiment, only if this one holds.
+
+**Run.** `experiments/gpuq/reciprocal_pre.sh` (about 8 min), then `experiments/gpuq/reciprocal.sh` `--after` it
+(about 15 min; hard stop 2 GPU-h for both, `RECIP_MAX_MIN`); GPU queue, one lane, `--project callosum --class
+normal --nice 10`; each takes `--print`. Runner `scripts/dl385/_tier4_reciprocal.py` (preds under
+`$CALLOSUM_SCRATCH/tier4/compose_recip/{retrained,original}/preds`); analysis
+`scripts/analysis/tier4_reciprocal.py` -> `experiments/tier4/reciprocal_pre.json`,
+`experiments/tier4/reciprocal.json`. Tests: `tests/test_reciprocal.py`.
+
+## Reciprocal handoff (A to B to A): run log (2026-11-30)
+
+Jobs: `reciprocal_pre.sh` (`20261130073610-8f81`, exit 0, 0.04 GPU-h) and `reciprocal.sh` (`20261130073610-d43d`,
+exit 0, 0.11 GPU-h); 0.15 GPU-h against a budget of about 0.5 (hard stop 2). Summaries: `reciprocal_pre.json`,
+`reciprocal.json`. No deviation from the pre-registration above.
+
+**Integrity.** soft-soft, argmax-argmax, text-text, oracle and none equal c3soft, c3argmax, c6, c6o and c2 on
+624 of 624 test rows, in-job and against the frozen predictions, on both specialist sets.
+
+**Preconditions: hold on both sets** (250 validation rows). Oracle 0.976 (retrained) / 0.988 (original); each
+specialist alone, no handoff, forward only and return only all 0.000.
+
+**Accuracy on `n2_joint_test3`** (624 chains: 372 d0-d1-d0, 252 d1-d0-d1; oracle routing):
+
+| arm | retrained (T = 1.5), primary | 010 | 101 | original (T = 2), replication | 010 | 101 |
+|---|---|---|---|---|---|---|
+| oracle (gold names) | 0.992 | 0.987 | 1.000 | 0.973 | 0.984 | 0.956 |
+| text-text | 0.986 | 0.976 | 1.000 | 0.913 | 0.900 | 0.932 |
+| argmax-argmax | 0.986 | 0.976 | 1.000 | 0.913 | 0.900 | 0.932 |
+| soft-soft | 0.978 | 0.976 | 0.980 | 0.910 | 0.892 | 0.936 |
+| soft-text / text-soft | 0.979 / 0.986 | 0.976 / 0.976 | 0.984 / 1.000 | 0.915 / 0.913 | 0.903 / 0.895 | 0.932 / 0.941 |
+| forward only / return only | 0.000 / 0.003 | | | 0.000 / 0.000 | | |
+| none; either specialist alone | 0.000 | | | 0.000 | | |
+| shuffle-1 / shuffle-2 / shuffle-both (mean of 3 seeds) | 0.048 / 0.036 / 0.011 | | | 0.044 / 0.035 / 0.009 | | |
+
+**Hypotheses** (paired, subject-clustered, 95 %):
+
+| | retrained (primary) | original (replication) | predicted |
+|---|---|---|---|
+| H-R1 round trip within 0.05 of the oracle | **holds**: -0.014 [-0.038, 0.000] | **fails**: -0.063 [-0.118, -0.019] | hold |
+| H-R2 each message is used | **holds**: +0.930 [0.899, 0.955] against shuffle-1, +0.941 [0.908, 0.963] against shuffle-2 | **holds**: +0.866, +0.875 | hold |
+| H-R3 the return costs no more (within 0.02) | **holds**: loss-2 minus loss-1 -0.006 [-0.020, 0.000] | **holds**: +0.002 [-0.011, +0.015] | fail |
+| H-R4 both orders | **holds**: -0.011 (010), -0.020 (101) | **fails**: -0.091 (010), -0.020 (101) | hold |
+| H-R5 soft within 0.02 of argmax | **holds**: -0.008 | **holds**: -0.003 | hold |
+
+Primary set: all five hold; four of five as predicted (H-R3 was predicted to fail and holds).
+
+**Reading, by the pre-registered rule (primary set): a reciprocal soft exchange between two frozen same-base
+specialists works, and both messages are used.** Each one-way arm scores 0.000 to 0.003, each shuffled message
+drops accuracy to 0.04-0.05, and the soft round trip is 0.014 below gold names and 0.008 below text.
+
+**Notes (mine, not pre-registered).**
+- The soft channel adds nothing over tokens here: argmax-argmax equals text-text row for row in accuracy, and
+  soft-soft is 0.008 below them on the primary set. The result is that the round trip works through the reader's
+  embedding space, not that the distribution helps.
+- On the original set the round trip is 0.063 below gold names, but text-text and argmax-argmax are 0.060 below
+  as well (0.913): the loss on that set is the specialists' handoff names (the reason the set was retrained), not the
+  soft channel. H-R1 and H-R4 fail there for every channel.
+- What little the soft form costs on the primary set is at the first handoff on d1-d0-d1 chains (soft-text 0.984,
+  text-soft 1.000).
+
+**Limits.** Same-base fine-tunes, one tokenizer; one specialist set per condition; oracle routing; a sequential
+exchange, not simultaneous mutual conditioning; no confidence gating; N = 2; 624 chains.

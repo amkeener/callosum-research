@@ -1,0 +1,3001 @@
+{
+ "precondition": {
+  "primary": "retrained",
+  "file": "n2_joint_val",
+  "rows": "3-hop rows only",
+  "sets": {
+   "retrained": {
+    "T": 1.5,
+    "integrity": {
+     "checks": {
+      "soft-soft = c3soft [in-job]": {
+       "n": 250,
+       "mismatch": 0,
+       "ids": []
+      },
+      "argmax-argmax = c3argmax [in-job]": {
+       "n": 250,
+       "mismatch": 0,
+       "ids": []
+      },
+      "text-text = c6 [in-job]": {
+       "n": 250,
+       "mismatch": 0,
+       "ids": []
+      },
+      "oracle = c6o [in-job]": {
+       "n": 250,
+       "mismatch": 0,
+       "ids": []
+      },
+      "none = c2 [in-job]": {
+       "n": 250,
+       "mismatch": 0,
+       "ids": []
+      }
+     },
+     "ok": true
+    },
+    "n": 250,
+    "n_by_order": {
+     "010": 114,
+     "101": 136
+    },
+    "accuracy": {
+     "oracle": 0.976,
+     "none": 0.0,
+     "alone-b": 0.0,
+     "forward-only": 0.0,
+     "return-only": 0.0
+    },
+    "alone_by_domain": {
+     "d0": 0.0,
+     "d1": 0.0
+    },
+    "alone_by_role": {
+     "A (= none)": 0.0,
+     "B": 0.0
+    },
+    "accuracy_by_order": {
+     "010": {
+      "oracle": 1.0,
+      "none": 0.0,
+      "alone-b": 0.0,
+      "forward-only": 0.0,
+      "return-only": 0.0
+     },
+     "101": {
+      "oracle": 0.9559,
+      "none": 0.0,
+      "alone-b": 0.0,
+      "forward-only": 0.0,
+      "return-only": 0.0
+     }
+    },
+    "checks": {
+     "P-a oracle >= 0.90": true,
+     "P-b each specialist alone <= 0.05": true,
+     "P-b none <= 0.05": true,
+     "P-c forward-only <= 0.10": true,
+     "P-c return-only <= 0.10": true
+    },
+    "P-a": true,
+    "P-b": true,
+    "P-c": true,
+    "ok": true
+   },
+   "original": {
+    "T": 2.0,
+    "integrity": {
+     "checks": {
+      "soft-soft = c3soft [in-job]": {
+       "n": 250,
+       "mismatch": 0,
+       "ids": []
+      },
+      "argmax-argmax = c3argmax [in-job]": {
+       "n": 250,
+       "mismatch": 0,
+       "ids": []
+      },
+      "text-text = c6 [in-job]": {
+       "n": 250,
+       "mismatch": 0,
+       "ids": []
+      },
+      "oracle = c6o [in-job]": {
+       "n": 250,
+       "mismatch": 0,
+       "ids": []
+      },
+      "none = c2 [in-job]": {
+       "n": 250,
+       "mismatch": 0,
+       "ids": []
+      }
+     },
+     "ok": true
+    },
+    "n": 250,
+    "n_by_order": {
+     "010": 114,
+     "101": 136
+    },
+    "accuracy": {
+     "oracle": 0.988,
+     "none": 0.0,
+     "alone-b": 0.0,
+     "forward-only": 0.0,
+     "return-only": 0.0
+    },
+    "alone_by_domain": {
+     "d0": 0.0,
+     "d1": 0.0
+    },
+    "alone_by_role": {
+     "A (= none)": 0.0,
+     "B": 0.0
+    },
+    "accuracy_by_order": {
+     "010": {
+      "oracle": 0.9737,
+      "none": 0.0,
+      "alone-b": 0.0,
+      "forward-only": 0.0,
+      "return-only": 0.0
+     },
+     "101": {
+      "oracle": 1.0,
+      "none": 0.0,
+      "alone-b": 0.0,
+      "forward-only": 0.0,
+      "return-only": 0.0
+     }
+    },
+    "checks": {
+     "P-a oracle >= 0.90": true,
+     "P-b each specialist alone <= 0.05": true,
+     "P-b none <= 0.05": true,
+     "P-c forward-only <= 0.10": true,
+     "P-c return-only <= 0.10": true
+    },
+    "P-a": true,
+    "P-b": true,
+    "P-c": true,
+    "ok": true
+   }
+  },
+  "ok": true,
+  "replication_ok": {
+   "original": true
+  }
+ },
+ "void": false,
+ "primary": "retrained",
+ "file": "n2_joint_test3",
+ "n_boot": 1000,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "sets": {
+  "retrained": {
+   "T": 1.5,
+   "void": false,
+   "integrity": {
+    "checks": {
+     "soft-soft = c3soft [in-job]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "argmax-argmax = c3argmax [in-job]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "text-text = c6 [in-job]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "oracle = c6o [in-job]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "none = c2 [in-job]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "soft-soft = c3soft [frozen per-item export]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "argmax-argmax = c3argmax [frozen per-item export]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "text-text = c6 [frozen per-item export]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     }
+    },
+    "ok": true
+   },
+   "stats": {
+    "all": {
+     "acc": {
+      "soft-soft": 0.9776,
+      "argmax-argmax": 0.9856,
+      "text-text": 0.9856,
+      "oracle": 0.992,
+      "none": 0.0,
+      "alone-b": 0.0,
+      "forward-only": 0.0,
+      "return-only": 0.0032,
+      "soft-text": 0.9792,
+      "text-soft": 0.9856,
+      "shuffle-1-s0": 0.0417,
+      "shuffle-1-s1": 0.0609,
+      "shuffle-1-s2": 0.0401,
+      "shuffle-2-s0": 0.0433,
+      "shuffle-2-s1": 0.0369,
+      "shuffle-2-s2": 0.0288,
+      "shuffle-both-s0": 0.0096,
+      "shuffle-both-s1": 0.0128,
+      "shuffle-both-s2": 0.0096,
+      "shuffle-1 (mean of seeds)": 0.0476,
+      "shuffle-1 (range over seeds)": [
+       0.0401,
+       0.0609
+      ],
+      "shuffle-2 (mean of seeds)": 0.0363,
+      "shuffle-2 (range over seeds)": [
+       0.0288,
+       0.0433
+      ],
+      "shuffle-both (mean of seeds)": 0.0107,
+      "shuffle-both (range over seeds)": [
+       0.0096,
+       0.0128
+      ]
+     },
+     "ci": {
+      "soft-soft": [
+       0.946,
+       1.0
+      ],
+      "argmax-argmax": [
+       0.9583,
+       1.0
+      ],
+      "text-text": [
+       0.9583,
+       1.0
+      ],
+      "oracle": [
+       0.9784,
+       1.0
+      ],
+      "none": [
+       0.0,
+       0.0
+      ],
+      "alone-b": [
+       0.0,
+       0.0
+      ],
+      "forward-only": [
+       0.0,
+       0.0
+      ],
+      "return-only": [
+       0.0,
+       0.0104
+      ],
+      "soft-text": [
+       0.9492,
+       1.0
+      ],
+      "text-soft": [
+       0.9583,
+       1.0
+      ],
+      "shuffle-1-s0": [
+       0.0233,
+       0.0591
+      ],
+      "shuffle-1-s1": [
+       0.0434,
+       0.0777
+      ],
+      "shuffle-1-s2": [
+       0.0208,
+       0.0593
+      ],
+      "shuffle-2-s0": [
+       0.0272,
+       0.0602
+      ],
+      "shuffle-2-s1": [
+       0.0247,
+       0.0494
+      ],
+      "shuffle-2-s2": [
+       0.0153,
+       0.0458
+      ],
+      "shuffle-both-s0": [
+       0.0,
+       0.0242
+      ],
+      "shuffle-both-s1": [
+       0.0049,
+       0.0224
+      ],
+      "shuffle-both-s2": [
+       0.003,
+       0.0176
+      ]
+     },
+     "diff": {
+      "soft-soft - oracle": {
+       "point": -0.0144,
+       "ci": [
+        -0.0376,
+        0.0
+       ]
+      },
+      "soft-soft - argmax-argmax": {
+       "point": -0.008,
+       "ci": [
+        -0.0255,
+        0.0
+       ]
+      },
+      "soft-soft - text-text": {
+       "point": -0.008,
+       "ci": [
+        -0.0255,
+        0.0
+       ]
+      },
+      "loss-1 (text-text - soft-text)": {
+       "point": 0.0064,
+       "ci": [
+        0.0,
+        0.0204
+       ]
+      },
+      "loss-2 (text-text - text-soft)": {
+       "point": 0.0,
+       "ci": [
+        0.0,
+        0.0
+       ]
+      },
+      "loss-2 - loss-1": {
+       "point": -0.0064,
+       "ci": [
+        -0.0204,
+        0.0
+       ]
+      },
+      "soft-soft - forward-only": {
+       "point": 0.9776,
+       "ci": [
+        0.946,
+        1.0
+       ]
+      },
+      "soft-soft - return-only": {
+       "point": 0.9744,
+       "ci": [
+        0.9428,
+        0.9969
+       ]
+      },
+      "soft-soft - shuffle-1": {
+       "point": 0.93,
+       "ci": [
+        0.8987,
+        0.9554
+       ]
+      },
+      "soft-soft - shuffle-1 s0": {
+       "point": 0.9359,
+       "ci": [
+        0.903,
+        0.9635
+       ]
+      },
+      "soft-soft - shuffle-1 s1": {
+       "point": 0.9167,
+       "ci": [
+        0.8844,
+        0.9439
+       ]
+      },
+      "soft-soft - shuffle-1 s2": {
+       "point": 0.9375,
+       "ci": [
+        0.902,
+        0.9677
+       ]
+      },
+      "soft-soft - shuffle-2": {
+       "point": 0.9412,
+       "ci": [
+        0.9079,
+        0.9634
+       ]
+      },
+      "soft-soft - shuffle-2 s0": {
+       "point": 0.9343,
+       "ci": [
+        0.9014,
+        0.96
+       ]
+      },
+      "soft-soft - shuffle-2 s1": {
+       "point": 0.9407,
+       "ci": [
+        0.9045,
+        0.9643
+       ]
+      },
+      "soft-soft - shuffle-2 s2": {
+       "point": 0.9487,
+       "ci": [
+        0.9116,
+        0.9762
+       ]
+      },
+      "soft-soft - shuffle-both": {
+       "point": 0.9669,
+       "ci": [
+        0.9354,
+        0.9894
+       ]
+      },
+      "soft-soft - shuffle-both s0": {
+       "point": 0.9679,
+       "ci": [
+        0.9354,
+        0.9932
+       ]
+      },
+      "soft-soft - shuffle-both s1": {
+       "point": 0.9647,
+       "ci": [
+        0.933,
+        0.9877
+       ]
+      },
+      "soft-soft - shuffle-both s2": {
+       "point": 0.9679,
+       "ci": [
+        0.9354,
+        0.9907
+       ]
+      }
+     },
+     "n": 624
+    },
+    "010": {
+     "acc": {
+      "soft-soft": 0.9758,
+      "argmax-argmax": 0.9758,
+      "text-text": 0.9758,
+      "oracle": 0.9866,
+      "none": 0.0,
+      "alone-b": 0.0,
+      "forward-only": 0.0,
+      "return-only": 0.0054,
+      "soft-text": 0.9758,
+      "text-soft": 0.9758,
+      "shuffle-1-s0": 0.0323,
+      "shuffle-1-s1": 0.0565,
+      "shuffle-1-s2": 0.0242,
+      "shuffle-2-s0": 0.0511,
+      "shuffle-2-s1": 0.0296,
+      "shuffle-2-s2": 0.0349,
+      "shuffle-both-s0": 0.0027,
+      "shuffle-both-s1": 0.0108,
+      "shuffle-both-s2": 0.0027,
+      "shuffle-1 (mean of seeds)": 0.0377,
+      "shuffle-1 (range over seeds)": [
+       0.0242,
+       0.0565
+      ],
+      "shuffle-2 (mean of seeds)": 0.0385,
+      "shuffle-2 (range over seeds)": [
+       0.0296,
+       0.0511
+      ],
+      "shuffle-both (mean of seeds)": 0.0054,
+      "shuffle-both (range over seeds)": [
+       0.0027,
+       0.0108
+      ]
+     },
+     "ci": {
+      "soft-soft": [
+       0.9338,
+       1.0
+      ],
+      "argmax-argmax": [
+       0.9338,
+       1.0
+      ],
+      "text-text": [
+       0.9338,
+       1.0
+      ],
+      "oracle": [
+       0.9655,
+       1.0
+      ],
+      "none": [
+       0.0,
+       0.0
+      ],
+      "alone-b": [
+       0.0,
+       0.0
+      ],
+      "forward-only": [
+       0.0,
+       0.0
+      ],
+      "return-only": [
+       0.0,
+       0.0172
+      ],
+      "soft-text": [
+       0.9338,
+       1.0
+      ],
+      "text-soft": [
+       0.9338,
+       1.0
+      ],
+      "shuffle-1-s0": [
+       0.0149,
+       0.0495
+      ],
+      "shuffle-1-s1": [
+       0.0345,
+       0.0781
+      ],
+      "shuffle-1-s2": [
+       0.0083,
+       0.0417
+      ],
+      "shuffle-2-s0": [
+       0.0296,
+       0.0747
+      ],
+      "shuffle-2-s1": [
+       0.0152,
+       0.0457
+      ],
+      "shuffle-2-s2": [
+       0.0134,
+       0.0583
+      ],
+      "shuffle-both-s0": [
+       0.0,
+       0.0086
+      ],
+      "shuffle-both-s1": [
+       0.0026,
+       0.0222
+      ],
+      "shuffle-both-s2": [
+       0.0,
+       0.0083
+      ]
+     },
+     "diff": {
+      "soft-soft - oracle": {
+       "point": -0.0108,
+       "ci": [
+        -0.0345,
+        0.0
+       ]
+      },
+      "soft-soft - argmax-argmax": {
+       "point": 0.0,
+       "ci": [
+        0.0,
+        0.0
+       ]
+      },
+      "soft-soft - text-text": {
+       "point": 0.0,
+       "ci": [
+        0.0,
+        0.0
+       ]
+      },
+      "loss-1 (text-text - soft-text)": {
+       "point": 0.0,
+       "ci": [
+        0.0,
+        0.0
+       ]
+      },
+      "loss-2 (text-text - text-soft)": {
+       "point": 0.0,
+       "ci": [
+        0.0,
+        0.0
+       ]
+      },
+      "loss-2 - loss-1": {
+       "point": 0.0,
+       "ci": [
+        0.0,
+        0.0
+       ]
+      },
+      "soft-soft - forward-only": {
+       "point": 0.9758,
+       "ci": [
+        0.9338,
+        1.0
+       ]
+      },
+      "soft-soft - return-only": {
+       "point": 0.9704,
+       "ci": [
+        0.9224,
+        1.0
+       ]
+      },
+      "soft-soft - shuffle-1": {
+       "point": 0.9382,
+       "ci": [
+        0.893,
+        0.9692
+       ]
+      },
+      "soft-soft - shuffle-1 s0": {
+       "point": 0.9435,
+       "ci": [
+        0.8929,
+        0.9792
+       ]
+      },
+      "soft-soft - shuffle-1 s1": {
+       "point": 0.9194,
+       "ci": [
+        0.8737,
+        0.9554
+       ]
+      },
+      "soft-soft - shuffle-1 s2": {
+       "point": 0.9516,
+       "ci": [
+        0.9056,
+        0.9861
+       ]
+      },
+      "soft-soft - shuffle-2": {
+       "point": 0.9373,
+       "ci": [
+        0.8906,
+        0.9677
+       ]
+      },
+      "soft-soft - shuffle-2 s0": {
+       "point": 0.9247,
+       "ci": [
+        0.8778,
+        0.9596
+       ]
+      },
+      "soft-soft - shuffle-2 s1": {
+       "point": 0.9462,
+       "ci": [
+        0.8971,
+        0.9792
+       ]
+      },
+      "soft-soft - shuffle-2 s2": {
+       "point": 0.9409,
+       "ci": [
+        0.8889,
+        0.9799
+       ]
+      },
+      "soft-soft - shuffle-both": {
+       "point": 0.9704,
+       "ci": [
+        0.9282,
+        0.9962
+       ]
+      },
+      "soft-soft - shuffle-both s0": {
+       "point": 0.9731,
+       "ci": [
+        0.9297,
+        1.0
+       ]
+      },
+      "soft-soft - shuffle-both s1": {
+       "point": 0.9651,
+       "ci": [
+        0.922,
+        0.9943
+       ]
+      },
+      "soft-soft - shuffle-both s2": {
+       "point": 0.9731,
+       "ci": [
+        0.931,
+        1.0
+       ]
+      }
+     },
+     "n": 372
+    },
+    "101": {
+     "acc": {
+      "soft-soft": 0.9802,
+      "argmax-argmax": 1.0,
+      "text-text": 1.0,
+      "oracle": 1.0,
+      "none": 0.0,
+      "alone-b": 0.0,
+      "forward-only": 0.0,
+      "return-only": 0.0,
+      "soft-text": 0.9841,
+      "text-soft": 1.0,
+      "shuffle-1-s0": 0.0556,
+      "shuffle-1-s1": 0.0675,
+      "shuffle-1-s2": 0.0635,
+      "shuffle-2-s0": 0.0317,
+      "shuffle-2-s1": 0.0476,
+      "shuffle-2-s2": 0.0198,
+      "shuffle-both-s0": 0.0198,
+      "shuffle-both-s1": 0.0159,
+      "shuffle-both-s2": 0.0198,
+      "shuffle-1 (mean of seeds)": 0.0622,
+      "shuffle-1 (range over seeds)": [
+       0.0556,
+       0.0675
+      ],
+      "shuffle-2 (mean of seeds)": 0.033,
+      "shuffle-2 (range over seeds)": [
+       0.0198,
+       0.0476
+      ],
+      "shuffle-both (mean of seeds)": 0.0185,
+      "shuffle-both (range over seeds)": [
+       0.0159,
+       0.0198
+      ]
+     },
+     "ci": {
+      "soft-soft": [
+       0.9306,
+       1.0
+      ],
+      "argmax-argmax": [
+       1.0,
+       1.0
+      ],
+      "text-text": [
+       1.0,
+       1.0
+      ],
+      "oracle": [
+       1.0,
+       1.0
+      ],
+      "none": [
+       0.0,
+       0.0
+      ],
+      "alone-b": [
+       0.0,
+       0.0
+      ],
+      "forward-only": [
+       0.0,
+       0.0
+      ],
+      "return-only": [
+       0.0,
+       0.0
+      ],
+      "soft-text": [
+       0.9444,
+       1.0
+      ],
+      "text-soft": [
+       1.0,
+       1.0
+      ],
+      "shuffle-1-s0": [
+       0.0231,
+       0.0865
+      ],
+      "shuffle-1-s1": [
+       0.0392,
+       0.0929
+      ],
+      "shuffle-1-s2": [
+       0.0278,
+       0.0926
+      ],
+      "shuffle-2-s0": [
+       0.0088,
+       0.0568
+      ],
+      "shuffle-2-s1": [
+       0.0278,
+       0.0702
+      ],
+      "shuffle-2-s2": [
+       0.0076,
+       0.0333
+      ],
+      "shuffle-both-s0": [
+       0.0,
+       0.0476
+      ],
+      "shuffle-both-s1": [
+       0.0,
+       0.0317
+      ],
+      "shuffle-both-s2": [
+       0.0042,
+       0.0357
+      ]
+     },
+     "diff": {
+      "soft-soft - oracle": {
+       "point": -0.0198,
+       "ci": [
+        -0.0694,
+        0.0
+       ]
+      },
+      "soft-soft - argmax-argmax": {
+       "point": -0.0198,
+       "ci": [
+        -0.0694,
+        0.0
+       ]
+      },
+      "soft-soft - text-text": {
+       "point": -0.0198,
+       "ci": [
+        -0.0694,
+        0.0
+       ]
+      },
+      "loss-1 (text-text - soft-text)": {
+       "point": 0.0159,
+       "ci": [
+        0.0,
+        0.0556
+       ]
+      },
+      "loss-2 (text-text - text-soft)": {
+       "point": 0.0,
+       "ci": [
+        0.0,
+        0.0
+       ]
+      },
+      "loss-2 - loss-1": {
+       "point": -0.0159,
+       "ci": [
+        -0.0556,
+        0.0
+       ]
+      },
+      "soft-soft - forward-only": {
+       "point": 0.9802,
+       "ci": [
+        0.9306,
+        1.0
+       ]
+      },
+      "soft-soft - return-only": {
+       "point": 0.9802,
+       "ci": [
+        0.9306,
+        1.0
+       ]
+      },
+      "soft-soft - shuffle-1": {
+       "point": 0.918,
+       "ci": [
+        0.8743,
+        0.9575
+       ]
+      },
+      "soft-soft - shuffle-1 s0": {
+       "point": 0.9246,
+       "ci": [
+        0.881,
+        0.9676
+       ]
+      },
+      "soft-soft - shuffle-1 s1": {
+       "point": 0.9127,
+       "ci": [
+        0.8708,
+        0.9491
+       ]
+      },
+      "soft-soft - shuffle-1 s2": {
+       "point": 0.9167,
+       "ci": [
+        0.8659,
+        0.9657
+       ]
+      },
+      "soft-soft - shuffle-2": {
+       "point": 0.9471,
+       "ci": [
+        0.9028,
+        0.9709
+       ]
+      },
+      "soft-soft - shuffle-2 s0": {
+       "point": 0.9484,
+       "ci": [
+        0.9008,
+        0.9861
+       ]
+      },
+      "soft-soft - shuffle-2 s1": {
+       "point": 0.9325,
+       "ci": [
+        0.8816,
+        0.9653
+       ]
+      },
+      "soft-soft - shuffle-2 s2": {
+       "point": 0.9603,
+       "ci": [
+        0.9125,
+        0.9881
+       ]
+      },
+      "soft-soft - shuffle-both": {
+       "point": 0.9616,
+       "ci": [
+        0.9181,
+        0.9923
+       ]
+      },
+      "soft-soft - shuffle-both s0": {
+       "point": 0.9603,
+       "ci": [
+        0.9125,
+        1.0
+       ]
+      },
+      "soft-soft - shuffle-both s1": {
+       "point": 0.9643,
+       "ci": [
+        0.9206,
+        0.9954
+       ]
+      },
+      "soft-soft - shuffle-both s2": {
+       "point": 0.9603,
+       "ci": [
+        0.9127,
+        0.9917
+       ]
+      }
+     },
+     "n": 252
+    }
+   },
+   "descriptives": {
+    "soft-soft": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.9872
+    },
+    "argmax-argmax": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.9936
+    },
+    "text-text": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.9936
+    },
+    "oracle": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 1.0
+    },
+    "none": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.0
+    },
+    "alone-b": {},
+    "forward-only": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.9872
+    },
+    "return-only": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.0
+    },
+    "soft-text": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.9872
+    },
+    "text-soft": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.9936
+    },
+    "shuffle-1-s0": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.0417,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0449,
+     "acc_without_those_rows": 0.0
+    },
+    "shuffle-1-s1": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.0593,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0609,
+     "acc_without_those_rows": 0.0017
+    },
+    "shuffle-1-s2": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.0401,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0401,
+     "acc_without_those_rows": 0.0
+    },
+    "shuffle-2-s0": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.9872,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0417,
+     "acc_without_those_rows": 0.0017
+    },
+    "shuffle-2-s1": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.9872,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0369,
+     "acc_without_those_rows": 0.0017
+    },
+    "shuffle-2-s2": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.9872,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0288,
+     "acc_without_those_rows": 0.0
+    },
+    "shuffle-both-s0": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.0417,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0545,
+     "acc_without_those_rows": 0.0,
+     "own_source_frac": 0.0
+    },
+    "shuffle-both-s1": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.0593,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0689,
+     "acc_without_those_rows": 0.0034,
+     "own_source_frac": 0.0
+    },
+    "shuffle-both-s2": {
+     "writer_hop1_acc": 0.9936,
+     "writer_hop2_acc": 0.0401,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0481,
+     "acc_without_those_rows": 0.0,
+     "own_source_frac": 0.0
+    }
+   },
+   "verdicts": {
+    "H-R1": {
+     "holds": true,
+     "soft-soft": 0.9776,
+     "oracle": 0.992,
+     "margin": 0.05,
+     "diff": {
+      "point": -0.0144,
+      "ci": [
+       -0.0376,
+       0.0
+      ]
+     }
+    },
+    "H-R2": {
+     "holds": true,
+     "per_handoff": {
+      "shuffle-1": true,
+      "shuffle-2": true
+     },
+     "diff": {
+      "shuffle-1": {
+       "point": 0.93,
+       "ci": [
+        0.8987,
+        0.9554
+       ]
+      },
+      "shuffle-2": {
+       "point": 0.9412,
+       "ci": [
+        0.9079,
+        0.9634
+       ]
+      },
+      "shuffle-both": {
+       "point": 0.9669,
+       "ci": [
+        0.9354,
+        0.9894
+       ]
+      }
+     },
+     "per_seed": {
+      "shuffle-1": {
+       "s0": {
+        "point": 0.9359,
+        "ci": [
+         0.903,
+         0.9635
+        ]
+       },
+       "s1": {
+        "point": 0.9167,
+        "ci": [
+         0.8844,
+         0.9439
+        ]
+       },
+       "s2": {
+        "point": 0.9375,
+        "ci": [
+         0.902,
+         0.9677
+        ]
+       }
+      },
+      "shuffle-2": {
+       "s0": {
+        "point": 0.9343,
+        "ci": [
+         0.9014,
+         0.96
+        ]
+       },
+       "s1": {
+        "point": 0.9407,
+        "ci": [
+         0.9045,
+         0.9643
+        ]
+       },
+       "s2": {
+        "point": 0.9487,
+        "ci": [
+         0.9116,
+         0.9762
+        ]
+       }
+      },
+      "shuffle-both": {
+       "s0": {
+        "point": 0.9679,
+        "ci": [
+         0.9354,
+         0.9932
+        ]
+       },
+       "s1": {
+        "point": 0.9647,
+        "ci": [
+         0.933,
+         0.9877
+        ]
+       },
+       "s2": {
+        "point": 0.9679,
+        "ci": [
+         0.9354,
+         0.9907
+        ]
+       }
+      }
+     },
+     "per_order": {
+      "010": {
+       "shuffle-1": {
+        "point": 0.9382,
+        "ci": [
+         0.893,
+         0.9692
+        ],
+        "above_zero": true
+       },
+       "shuffle-2": {
+        "point": 0.9373,
+        "ci": [
+         0.8906,
+         0.9677
+        ],
+        "above_zero": true
+       },
+       "shuffle-both": {
+        "point": 0.9704,
+        "ci": [
+         0.9282,
+         0.9962
+        ],
+        "above_zero": true
+       }
+      },
+      "101": {
+       "shuffle-1": {
+        "point": 0.918,
+        "ci": [
+         0.8743,
+         0.9575
+        ],
+        "above_zero": true
+       },
+       "shuffle-2": {
+        "point": 0.9471,
+        "ci": [
+         0.9028,
+         0.9709
+        ],
+        "above_zero": true
+       },
+       "shuffle-both": {
+        "point": 0.9616,
+        "ci": [
+         0.9181,
+         0.9923
+        ],
+        "above_zero": true
+       }
+      }
+     }
+    },
+    "H-R3": {
+     "holds": true,
+     "tolerance": 0.02,
+     "loss-1": {
+      "point": 0.0064,
+      "ci": [
+       0.0,
+       0.0204
+      ]
+     },
+     "loss-2": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "loss-2 - loss-1": {
+      "point": -0.0064,
+      "ci": [
+       -0.0204,
+       0.0
+      ]
+     },
+     "one_sided_return_costs_at_most_0.02_more": true,
+     "per_order": {
+      "010": {
+       "loss-1": {
+        "point": 0.0,
+        "ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "loss-2": {
+        "point": 0.0,
+        "ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "loss-2 - loss-1": {
+        "point": 0.0,
+        "ci": [
+         0.0,
+         0.0
+        ]
+       }
+      },
+      "101": {
+       "loss-1": {
+        "point": 0.0159,
+        "ci": [
+         0.0,
+         0.0556
+        ]
+       },
+       "loss-2": {
+        "point": 0.0,
+        "ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "loss-2 - loss-1": {
+        "point": -0.0159,
+        "ci": [
+         -0.0556,
+         0.0
+        ]
+       }
+      }
+     }
+    },
+    "H-R4": {
+     "holds": true,
+     "per_order": {
+      "010": {
+       "holds": true,
+       "soft-soft": 0.9758,
+       "oracle": 0.9866,
+       "n": 372,
+       "diff": {
+        "point": -0.0108,
+        "ci": [
+         -0.0345,
+         0.0
+        ]
+       }
+      },
+      "101": {
+       "holds": true,
+       "soft-soft": 0.9802,
+       "oracle": 1.0,
+       "n": 252,
+       "diff": {
+        "point": -0.0198,
+        "ci": [
+         -0.0694,
+         0.0
+        ]
+       }
+      }
+     }
+    },
+    "H-R5": {
+     "holds": true,
+     "tolerance": 0.02,
+     "diff": {
+      "point": -0.008,
+      "ci": [
+       -0.0255,
+       0.0
+      ]
+     },
+     "decisive": false,
+     "per_order": {
+      "010": {
+       "point": 0.0,
+       "ci": [
+        0.0,
+        0.0
+       ]
+      },
+      "101": {
+       "point": -0.0198,
+       "ci": [
+        -0.0694,
+        0.0
+       ]
+      }
+     }
+    },
+    "prediction": {
+     "H-R1": true,
+     "H-R2": true,
+     "H-R3": false,
+     "H-R4": true,
+     "H-R5": true
+    },
+    "as_predicted": {
+     "H-R1": true,
+     "H-R2": true,
+     "H-R3": false,
+     "H-R4": true,
+     "H-R5": true
+    }
+   }
+  },
+  "original": {
+   "T": 2.0,
+   "void": false,
+   "integrity": {
+    "checks": {
+     "soft-soft = c3soft [in-job]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "argmax-argmax = c3argmax [in-job]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "text-text = c6 [in-job]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "oracle = c6o [in-job]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "none = c2 [in-job]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "soft-soft = c3soft [frozen per-item export]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "argmax-argmax = c3argmax [frozen per-item export]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     },
+     "text-text = c6 [frozen per-item export]": {
+      "n": 624,
+      "mismatch": 0,
+      "ids": []
+     }
+    },
+    "ok": true
+   },
+   "stats": {
+    "all": {
+     "acc": {
+      "soft-soft": 0.9103,
+      "argmax-argmax": 0.9135,
+      "text-text": 0.9135,
+      "oracle": 0.9728,
+      "none": 0.0,
+      "alone-b": 0.0,
+      "forward-only": 0.0,
+      "return-only": 0.0,
+      "soft-text": 0.9151,
+      "text-soft": 0.9135,
+      "shuffle-1-s0": 0.0401,
+      "shuffle-1-s1": 0.0561,
+      "shuffle-1-s2": 0.0369,
+      "shuffle-2-s0": 0.0401,
+      "shuffle-2-s1": 0.0401,
+      "shuffle-2-s2": 0.0256,
+      "shuffle-both-s0": 0.0064,
+      "shuffle-both-s1": 0.0064,
+      "shuffle-both-s2": 0.0128,
+      "shuffle-1 (mean of seeds)": 0.0444,
+      "shuffle-1 (range over seeds)": [
+       0.0369,
+       0.0561
+      ],
+      "shuffle-2 (mean of seeds)": 0.0353,
+      "shuffle-2 (range over seeds)": [
+       0.0256,
+       0.0401
+      ],
+      "shuffle-both (mean of seeds)": 0.0085,
+      "shuffle-both (range over seeds)": [
+       0.0064,
+       0.0128
+      ]
+     },
+     "ci": {
+      "soft-soft": [
+       0.8429,
+       0.9652
+      ],
+      "argmax-argmax": [
+       0.8469,
+       0.9663
+      ],
+      "text-text": [
+       0.8469,
+       0.9663
+      ],
+      "oracle": [
+       0.9295,
+       1.0
+      ],
+      "none": [
+       0.0,
+       0.0
+      ],
+      "alone-b": [
+       0.0,
+       0.0
+      ],
+      "forward-only": [
+       0.0,
+       0.0
+      ],
+      "return-only": [
+       0.0,
+       0.0
+      ],
+      "soft-text": [
+       0.8503,
+       0.9688
+      ],
+      "text-soft": [
+       0.8503,
+       0.9658
+      ],
+      "shuffle-1-s0": [
+       0.0221,
+       0.0585
+      ],
+      "shuffle-1-s1": [
+       0.038,
+       0.0734
+      ],
+      "shuffle-1-s2": [
+       0.0176,
+       0.0556
+      ],
+      "shuffle-2-s0": [
+       0.0243,
+       0.0578
+      ],
+      "shuffle-2-s1": [
+       0.0278,
+       0.0539
+      ],
+      "shuffle-2-s2": [
+       0.0131,
+       0.0417
+      ],
+      "shuffle-both-s0": [
+       0.0,
+       0.0147
+      ],
+      "shuffle-both-s1": [
+       0.0015,
+       0.0131
+      ],
+      "shuffle-both-s2": [
+       0.0049,
+       0.0217
+      ]
+     },
+     "diff": {
+      "soft-soft - oracle": {
+       "point": -0.0625,
+       "ci": [
+        -0.1183,
+        -0.0185
+       ]
+      },
+      "soft-soft - argmax-argmax": {
+       "point": -0.0032,
+       "ci": [
+        -0.016,
+        0.0085
+       ]
+      },
+      "soft-soft - text-text": {
+       "point": -0.0032,
+       "ci": [
+        -0.016,
+        0.0085
+       ]
+      },
+      "loss-1 (text-text - soft-text)": {
+       "point": -0.0016,
+       "ci": [
+        -0.0098,
+        0.0048
+       ]
+      },
+      "loss-2 (text-text - text-soft)": {
+       "point": 0.0,
+       "ci": [
+        -0.0112,
+        0.0121
+       ]
+      },
+      "loss-2 - loss-1": {
+       "point": 0.0016,
+       "ci": [
+        -0.011,
+        0.0149
+       ]
+      },
+      "soft-soft - forward-only": {
+       "point": 0.9103,
+       "ci": [
+        0.8429,
+        0.9652
+       ]
+      },
+      "soft-soft - return-only": {
+       "point": 0.9103,
+       "ci": [
+        0.8429,
+        0.9652
+       ]
+      },
+      "soft-soft - shuffle-1": {
+       "point": 0.8659,
+       "ci": [
+        0.8018,
+        0.9187
+       ]
+      },
+      "soft-soft - shuffle-1 s0": {
+       "point": 0.8702,
+       "ci": [
+        0.8039,
+        0.9258
+       ]
+      },
+      "soft-soft - shuffle-1 s1": {
+       "point": 0.8542,
+       "ci": [
+        0.7917,
+        0.9078
+       ]
+      },
+      "soft-soft - shuffle-1 s2": {
+       "point": 0.8734,
+       "ci": [
+        0.8109,
+        0.9253
+       ]
+      },
+      "soft-soft - shuffle-2": {
+       "point": 0.875,
+       "ci": [
+        0.8083,
+        0.9279
+       ]
+      },
+      "soft-soft - shuffle-2 s0": {
+       "point": 0.8702,
+       "ci": [
+        0.8061,
+        0.9231
+       ]
+      },
+      "soft-soft - shuffle-2 s1": {
+       "point": 0.8702,
+       "ci": [
+        0.8035,
+        0.9245
+       ]
+      },
+      "soft-soft - shuffle-2 s2": {
+       "point": 0.8846,
+       "ci": [
+        0.815,
+        0.9403
+       ]
+      },
+      "soft-soft - shuffle-both": {
+       "point": 0.9017,
+       "ci": [
+        0.8339,
+        0.9567
+       ]
+      },
+      "soft-soft - shuffle-both s0": {
+       "point": 0.9038,
+       "ci": [
+        0.8381,
+        0.9583
+       ]
+      },
+      "soft-soft - shuffle-both s1": {
+       "point": 0.9038,
+       "ci": [
+        0.8349,
+        0.9601
+       ]
+      },
+      "soft-soft - shuffle-both s2": {
+       "point": 0.8974,
+       "ci": [
+        0.8299,
+        0.9524
+       ]
+      }
+     },
+     "n": 624
+    },
+    "010": {
+     "acc": {
+      "soft-soft": 0.8925,
+      "argmax-argmax": 0.9005,
+      "text-text": 0.9005,
+      "oracle": 0.9839,
+      "none": 0.0,
+      "alone-b": 0.0,
+      "forward-only": 0.0,
+      "return-only": 0.0,
+      "soft-text": 0.9032,
+      "text-soft": 0.8952,
+      "shuffle-1-s0": 0.0296,
+      "shuffle-1-s1": 0.0511,
+      "shuffle-1-s2": 0.0215,
+      "shuffle-2-s0": 0.0457,
+      "shuffle-2-s1": 0.0349,
+      "shuffle-2-s2": 0.0296,
+      "shuffle-both-s0": 0.0027,
+      "shuffle-both-s1": 0.0108,
+      "shuffle-both-s2": 0.0054,
+      "shuffle-1 (mean of seeds)": 0.0341,
+      "shuffle-1 (range over seeds)": [
+       0.0215,
+       0.0511
+      ],
+      "shuffle-2 (mean of seeds)": 0.0367,
+      "shuffle-2 (range over seeds)": [
+       0.0296,
+       0.0457
+      ],
+      "shuffle-both (mean of seeds)": 0.0063,
+      "shuffle-both (range over seeds)": [
+       0.0027,
+       0.0108
+      ]
+     },
+     "ci": {
+      "soft-soft": [
+       0.7972,
+       0.9598
+      ],
+      "argmax-argmax": [
+       0.8011,
+       0.9684
+      ],
+      "text-text": [
+       0.8011,
+       0.9684
+      ],
+      "oracle": [
+       0.9483,
+       1.0
+      ],
+      "none": [
+       0.0,
+       0.0
+      ],
+      "alone-b": [
+       0.0,
+       0.0
+      ],
+      "forward-only": [
+       0.0,
+       0.0
+      ],
+      "return-only": [
+       0.0,
+       0.0
+      ],
+      "soft-text": [
+       0.8047,
+       0.9741
+      ],
+      "text-soft": [
+       0.8056,
+       0.9611
+      ],
+      "shuffle-1-s0": [
+       0.0139,
+       0.0469
+      ],
+      "shuffle-1-s1": [
+       0.0287,
+       0.0732
+      ],
+      "shuffle-1-s2": [
+       0.0056,
+       0.0392
+      ],
+      "shuffle-2-s0": [
+       0.025,
+       0.0699
+      ],
+      "shuffle-2-s1": [
+       0.0179,
+       0.0528
+      ],
+      "shuffle-2-s2": [
+       0.0086,
+       0.0509
+      ],
+      "shuffle-both-s0": [
+       0.0,
+       0.0086
+      ],
+      "shuffle-both-s1": [
+       0.0026,
+       0.0208
+      ],
+      "shuffle-both-s2": [
+       0.0,
+       0.0134
+      ]
+     },
+     "diff": {
+      "soft-soft - oracle": {
+       "point": -0.0914,
+       "ci": [
+        -0.1855,
+        -0.025
+       ]
+      },
+      "soft-soft - argmax-argmax": {
+       "point": -0.0081,
+       "ci": [
+        -0.026,
+        0.0056
+       ]
+      },
+      "soft-soft - text-text": {
+       "point": -0.0081,
+       "ci": [
+        -0.026,
+        0.0056
+       ]
+      },
+      "loss-1 (text-text - soft-text)": {
+       "point": -0.0027,
+       "ci": [
+        -0.0147,
+        0.0078
+       ]
+      },
+      "loss-2 (text-text - text-soft)": {
+       "point": 0.0054,
+       "ci": [
+        -0.0083,
+        0.0227
+       ]
+      },
+      "loss-2 - loss-1": {
+       "point": 0.0081,
+       "ci": [
+        -0.0104,
+        0.0278
+       ]
+      },
+      "soft-soft - forward-only": {
+       "point": 0.8925,
+       "ci": [
+        0.7972,
+        0.9598
+       ]
+      },
+      "soft-soft - return-only": {
+       "point": 0.8925,
+       "ci": [
+        0.7972,
+        0.9598
+       ]
+      },
+      "soft-soft - shuffle-1": {
+       "point": 0.8584,
+       "ci": [
+        0.7672,
+        0.9274
+       ]
+      },
+      "soft-soft - shuffle-1 s0": {
+       "point": 0.8629,
+       "ci": [
+        0.7714,
+        0.9355
+       ]
+      },
+      "soft-soft - shuffle-1 s1": {
+       "point": 0.8414,
+       "ci": [
+        0.7471,
+        0.9086
+       ]
+      },
+      "soft-soft - shuffle-1 s2": {
+       "point": 0.871,
+       "ci": [
+        0.7778,
+        0.9425
+       ]
+      },
+      "soft-soft - shuffle-2": {
+       "point": 0.8557,
+       "ci": [
+        0.7639,
+        0.9213
+       ]
+      },
+      "soft-soft - shuffle-2 s0": {
+       "point": 0.8468,
+       "ci": [
+        0.7552,
+        0.9167
+       ]
+      },
+      "soft-soft - shuffle-2 s1": {
+       "point": 0.8575,
+       "ci": [
+        0.7661,
+        0.9274
+       ]
+      },
+      "soft-soft - shuffle-2 s2": {
+       "point": 0.8629,
+       "ci": [
+        0.7715,
+        0.9333
+       ]
+      },
+      "soft-soft - shuffle-both": {
+       "point": 0.8862,
+       "ci": [
+        0.7903,
+        0.9543
+       ]
+      },
+      "soft-soft - shuffle-both s0": {
+       "point": 0.8898,
+       "ci": [
+        0.7957,
+        0.957
+       ]
+      },
+      "soft-soft - shuffle-both s1": {
+       "point": 0.8817,
+       "ci": [
+        0.7823,
+        0.95
+       ]
+      },
+      "soft-soft - shuffle-both s2": {
+       "point": 0.8871,
+       "ci": [
+        0.7903,
+        0.9569
+       ]
+      }
+     },
+     "n": 372
+    },
+    "101": {
+     "acc": {
+      "soft-soft": 0.9365,
+      "argmax-argmax": 0.9325,
+      "text-text": 0.9325,
+      "oracle": 0.9563,
+      "none": 0.0,
+      "alone-b": 0.0,
+      "forward-only": 0.0,
+      "return-only": 0.0,
+      "soft-text": 0.9325,
+      "text-soft": 0.9405,
+      "shuffle-1-s0": 0.0556,
+      "shuffle-1-s1": 0.0635,
+      "shuffle-1-s2": 0.0595,
+      "shuffle-2-s0": 0.0317,
+      "shuffle-2-s1": 0.0476,
+      "shuffle-2-s2": 0.0198,
+      "shuffle-both-s0": 0.0119,
+      "shuffle-both-s1": 0.0,
+      "shuffle-both-s2": 0.0238,
+      "shuffle-1 (mean of seeds)": 0.0595,
+      "shuffle-1 (range over seeds)": [
+       0.0556,
+       0.0635
+      ],
+      "shuffle-2 (mean of seeds)": 0.033,
+      "shuffle-2 (range over seeds)": [
+       0.0198,
+       0.0476
+      ],
+      "shuffle-both (mean of seeds)": 0.0119,
+      "shuffle-both (range over seeds)": [
+       0.0,
+       0.0238
+      ]
+     },
+     "ci": {
+      "soft-soft": [
+       0.8214,
+       1.0
+      ],
+      "argmax-argmax": [
+       0.8194,
+       0.9956
+      ],
+      "text-text": [
+       0.8194,
+       0.9956
+      ],
+      "oracle": [
+       0.8533,
+       1.0
+      ],
+      "none": [
+       0.0,
+       0.0
+      ],
+      "alone-b": [
+       0.0,
+       0.0
+      ],
+      "forward-only": [
+       0.0,
+       0.0
+      ],
+      "return-only": [
+       0.0,
+       0.0
+      ],
+      "soft-text": [
+       0.8194,
+       0.9956
+      ],
+      "text-soft": [
+       0.8289,
+       1.0
+      ],
+      "shuffle-1-s0": [
+       0.0196,
+       0.087
+      ],
+      "shuffle-1-s1": [
+       0.0343,
+       0.0871
+      ],
+      "shuffle-1-s2": [
+       0.0196,
+       0.0897
+      ],
+      "shuffle-2-s0": [
+       0.0088,
+       0.0568
+      ],
+      "shuffle-2-s1": [
+       0.0278,
+       0.0708
+      ],
+      "shuffle-2-s2": [
+       0.0076,
+       0.0333
+      ],
+      "shuffle-both-s0": [
+       0.0,
+       0.0278
+      ],
+      "shuffle-both-s1": [
+       0.0,
+       0.0
+      ],
+      "shuffle-both-s2": [
+       0.0049,
+       0.0397
+      ]
+     },
+     "diff": {
+      "soft-soft - oracle": {
+       "point": -0.0198,
+       "ci": [
+        -0.0602,
+        0.0
+       ]
+      },
+      "soft-soft - argmax-argmax": {
+       "point": 0.004,
+       "ci": [
+        -0.0125,
+        0.0227
+       ]
+      },
+      "soft-soft - text-text": {
+       "point": 0.004,
+       "ci": [
+        -0.0125,
+        0.0227
+       ]
+      },
+      "loss-1 (text-text - soft-text)": {
+       "point": 0.0,
+       "ci": [
+        0.0,
+        0.0
+       ]
+      },
+      "loss-2 (text-text - text-soft)": {
+       "point": -0.0079,
+       "ci": [
+        -0.025,
+        0.0
+       ]
+      },
+      "loss-2 - loss-1": {
+       "point": -0.0079,
+       "ci": [
+        -0.025,
+        0.0
+       ]
+      },
+      "soft-soft - forward-only": {
+       "point": 0.9365,
+       "ci": [
+        0.8214,
+        1.0
+       ]
+      },
+      "soft-soft - return-only": {
+       "point": 0.9365,
+       "ci": [
+        0.8214,
+        1.0
+       ]
+      },
+      "soft-soft - shuffle-1": {
+       "point": 0.877,
+       "ci": [
+        0.7764,
+        0.9405
+       ]
+      },
+      "soft-soft - shuffle-1 s0": {
+       "point": 0.881,
+       "ci": [
+        0.7833,
+        0.9491
+       ]
+      },
+      "soft-soft - shuffle-1 s1": {
+       "point": 0.873,
+       "ci": [
+        0.7639,
+        0.9405
+       ]
+      },
+      "soft-soft - shuffle-1 s2": {
+       "point": 0.877,
+       "ci": [
+        0.7824,
+        0.9444
+       ]
+      },
+      "soft-soft - shuffle-2": {
+       "point": 0.9034,
+       "ci": [
+        0.7944,
+        0.963
+       ]
+      },
+      "soft-soft - shuffle-2 s0": {
+       "point": 0.9048,
+       "ci": [
+        0.7963,
+        0.9706
+       ]
+      },
+      "soft-soft - shuffle-2 s1": {
+       "point": 0.8889,
+       "ci": [
+        0.7778,
+        0.9529
+       ]
+      },
+      "soft-soft - shuffle-2 s2": {
+       "point": 0.9167,
+       "ci": [
+        0.8083,
+        0.98
+       ]
+      },
+      "soft-soft - shuffle-both": {
+       "point": 0.9246,
+       "ci": [
+        0.8153,
+        0.9861
+       ]
+      },
+      "soft-soft - shuffle-both s0": {
+       "point": 0.9246,
+       "ci": [
+        0.8102,
+        0.9875
+       ]
+      },
+      "soft-soft - shuffle-both s1": {
+       "point": 0.9365,
+       "ci": [
+        0.8214,
+        1.0
+       ]
+      },
+      "soft-soft - shuffle-both s2": {
+       "point": 0.9127,
+       "ci": [
+        0.8056,
+        0.9773
+       ]
+      }
+     },
+     "n": 252
+    }
+   },
+   "descriptives": {
+    "soft-soft": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.9391
+    },
+    "argmax-argmax": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.9359
+    },
+    "text-text": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.9359
+    },
+    "oracle": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.9647
+    },
+    "none": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.0
+    },
+    "alone-b": {},
+    "forward-only": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.9391
+    },
+    "return-only": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.0
+    },
+    "soft-text": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.9391
+    },
+    "text-soft": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.9359
+    },
+    "shuffle-1-s0": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.0401,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0401,
+     "acc_without_those_rows": 0.0017
+    },
+    "shuffle-1-s1": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.0593,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0593,
+     "acc_without_those_rows": 0.0017
+    },
+    "shuffle-1-s2": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.0369,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0369,
+     "acc_without_those_rows": 0.0017
+    },
+    "shuffle-2-s0": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.9391,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0401,
+     "acc_without_those_rows": 0.0017
+    },
+    "shuffle-2-s1": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.9391,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0385,
+     "acc_without_those_rows": 0.0033
+    },
+    "shuffle-2-s2": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.9391,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0288,
+     "acc_without_those_rows": 0.0
+    },
+    "shuffle-both-s0": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.0401,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0481,
+     "acc_without_those_rows": 0.0,
+     "own_source_frac": 0.0
+    },
+    "shuffle-both-s1": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.0593,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0673,
+     "acc_without_those_rows": 0.0052,
+     "own_source_frac": 0.0
+    },
+    "shuffle-both-s2": {
+     "writer_hop1_acc": 0.9663,
+     "writer_hop2_acc": 0.0369,
+     "shuffled_frac": 1.0,
+     "foreign_message_names_true_bridge_frac": 0.0465,
+     "acc_without_those_rows": 0.0017,
+     "own_source_frac": 0.0
+    }
+   },
+   "verdicts": {
+    "H-R1": {
+     "holds": false,
+     "soft-soft": 0.9103,
+     "oracle": 0.9728,
+     "margin": 0.05,
+     "diff": {
+      "point": -0.0625,
+      "ci": [
+       -0.1183,
+       -0.0185
+      ]
+     }
+    },
+    "H-R2": {
+     "holds": true,
+     "per_handoff": {
+      "shuffle-1": true,
+      "shuffle-2": true
+     },
+     "diff": {
+      "shuffle-1": {
+       "point": 0.8659,
+       "ci": [
+        0.8018,
+        0.9187
+       ]
+      },
+      "shuffle-2": {
+       "point": 0.875,
+       "ci": [
+        0.8083,
+        0.9279
+       ]
+      },
+      "shuffle-both": {
+       "point": 0.9017,
+       "ci": [
+        0.8339,
+        0.9567
+       ]
+      }
+     },
+     "per_seed": {
+      "shuffle-1": {
+       "s0": {
+        "point": 0.8702,
+        "ci": [
+         0.8039,
+         0.9258
+        ]
+       },
+       "s1": {
+        "point": 0.8542,
+        "ci": [
+         0.7917,
+         0.9078
+        ]
+       },
+       "s2": {
+        "point": 0.8734,
+        "ci": [
+         0.8109,
+         0.9253
+        ]
+       }
+      },
+      "shuffle-2": {
+       "s0": {
+        "point": 0.8702,
+        "ci": [
+         0.8061,
+         0.9231
+        ]
+       },
+       "s1": {
+        "point": 0.8702,
+        "ci": [
+         0.8035,
+         0.9245
+        ]
+       },
+       "s2": {
+        "point": 0.8846,
+        "ci": [
+         0.815,
+         0.9403
+        ]
+       }
+      },
+      "shuffle-both": {
+       "s0": {
+        "point": 0.9038,
+        "ci": [
+         0.8381,
+         0.9583
+        ]
+       },
+       "s1": {
+        "point": 0.9038,
+        "ci": [
+         0.8349,
+         0.9601
+        ]
+       },
+       "s2": {
+        "point": 0.8974,
+        "ci": [
+         0.8299,
+         0.9524
+        ]
+       }
+      }
+     },
+     "per_order": {
+      "010": {
+       "shuffle-1": {
+        "point": 0.8584,
+        "ci": [
+         0.7672,
+         0.9274
+        ],
+        "above_zero": true
+       },
+       "shuffle-2": {
+        "point": 0.8557,
+        "ci": [
+         0.7639,
+         0.9213
+        ],
+        "above_zero": true
+       },
+       "shuffle-both": {
+        "point": 0.8862,
+        "ci": [
+         0.7903,
+         0.9543
+        ],
+        "above_zero": true
+       }
+      },
+      "101": {
+       "shuffle-1": {
+        "point": 0.877,
+        "ci": [
+         0.7764,
+         0.9405
+        ],
+        "above_zero": true
+       },
+       "shuffle-2": {
+        "point": 0.9034,
+        "ci": [
+         0.7944,
+         0.963
+        ],
+        "above_zero": true
+       },
+       "shuffle-both": {
+        "point": 0.9246,
+        "ci": [
+         0.8153,
+         0.9861
+        ],
+        "above_zero": true
+       }
+      }
+     }
+    },
+    "H-R3": {
+     "holds": true,
+     "tolerance": 0.02,
+     "loss-1": {
+      "point": -0.0016,
+      "ci": [
+       -0.0098,
+       0.0048
+      ]
+     },
+     "loss-2": {
+      "point": 0.0,
+      "ci": [
+       -0.0112,
+       0.0121
+      ]
+     },
+     "loss-2 - loss-1": {
+      "point": 0.0016,
+      "ci": [
+       -0.011,
+       0.0149
+      ]
+     },
+     "one_sided_return_costs_at_most_0.02_more": true,
+     "per_order": {
+      "010": {
+       "loss-1": {
+        "point": -0.0027,
+        "ci": [
+         -0.0147,
+         0.0078
+        ]
+       },
+       "loss-2": {
+        "point": 0.0054,
+        "ci": [
+         -0.0083,
+         0.0227
+        ]
+       },
+       "loss-2 - loss-1": {
+        "point": 0.0081,
+        "ci": [
+         -0.0104,
+         0.0278
+        ]
+       }
+      },
+      "101": {
+       "loss-1": {
+        "point": 0.0,
+        "ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "loss-2": {
+        "point": -0.0079,
+        "ci": [
+         -0.025,
+         0.0
+        ]
+       },
+       "loss-2 - loss-1": {
+        "point": -0.0079,
+        "ci": [
+         -0.025,
+         0.0
+        ]
+       }
+      }
+     }
+    },
+    "H-R4": {
+     "holds": false,
+     "per_order": {
+      "010": {
+       "holds": false,
+       "soft-soft": 0.8925,
+       "oracle": 0.9839,
+       "n": 372,
+       "diff": {
+        "point": -0.0914,
+        "ci": [
+         -0.1855,
+         -0.025
+        ]
+       }
+      },
+      "101": {
+       "holds": true,
+       "soft-soft": 0.9365,
+       "oracle": 0.9563,
+       "n": 252,
+       "diff": {
+        "point": -0.0198,
+        "ci": [
+         -0.0602,
+         0.0
+        ]
+       }
+      }
+     }
+    },
+    "H-R5": {
+     "holds": true,
+     "tolerance": 0.02,
+     "diff": {
+      "point": -0.0032,
+      "ci": [
+       -0.016,
+       0.0085
+      ]
+     },
+     "decisive": false,
+     "per_order": {
+      "010": {
+       "point": -0.0081,
+       "ci": [
+        -0.026,
+        0.0056
+       ]
+      },
+      "101": {
+       "point": 0.004,
+       "ci": [
+        -0.0125,
+        0.0227
+       ]
+      }
+     }
+    },
+    "prediction": {
+     "H-R1": true,
+     "H-R2": true,
+     "H-R3": false,
+     "H-R4": true,
+     "H-R5": true
+    },
+    "as_predicted": {
+     "H-R1": false,
+     "H-R2": true,
+     "H-R3": false,
+     "H-R4": false,
+     "H-R5": true
+    }
+   }
+  }
+ },
+ "headline": {
+  "H-R1": {
+   "holds": true,
+   "soft-soft": 0.9776,
+   "oracle": 0.992,
+   "margin": 0.05,
+   "diff": {
+    "point": -0.0144,
+    "ci": [
+     -0.0376,
+     0.0
+    ]
+   }
+  },
+  "H-R2": {
+   "holds": true,
+   "per_handoff": {
+    "shuffle-1": true,
+    "shuffle-2": true
+   },
+   "diff": {
+    "shuffle-1": {
+     "point": 0.93,
+     "ci": [
+      0.8987,
+      0.9554
+     ]
+    },
+    "shuffle-2": {
+     "point": 0.9412,
+     "ci": [
+      0.9079,
+      0.9634
+     ]
+    },
+    "shuffle-both": {
+     "point": 0.9669,
+     "ci": [
+      0.9354,
+      0.9894
+     ]
+    }
+   },
+   "per_seed": {
+    "shuffle-1": {
+     "s0": {
+      "point": 0.9359,
+      "ci": [
+       0.903,
+       0.9635
+      ]
+     },
+     "s1": {
+      "point": 0.9167,
+      "ci": [
+       0.8844,
+       0.9439
+      ]
+     },
+     "s2": {
+      "point": 0.9375,
+      "ci": [
+       0.902,
+       0.9677
+      ]
+     }
+    },
+    "shuffle-2": {
+     "s0": {
+      "point": 0.9343,
+      "ci": [
+       0.9014,
+       0.96
+      ]
+     },
+     "s1": {
+      "point": 0.9407,
+      "ci": [
+       0.9045,
+       0.9643
+      ]
+     },
+     "s2": {
+      "point": 0.9487,
+      "ci": [
+       0.9116,
+       0.9762
+      ]
+     }
+    },
+    "shuffle-both": {
+     "s0": {
+      "point": 0.9679,
+      "ci": [
+       0.9354,
+       0.9932
+      ]
+     },
+     "s1": {
+      "point": 0.9647,
+      "ci": [
+       0.933,
+       0.9877
+      ]
+     },
+     "s2": {
+      "point": 0.9679,
+      "ci": [
+       0.9354,
+       0.9907
+      ]
+     }
+    }
+   },
+   "per_order": {
+    "010": {
+     "shuffle-1": {
+      "point": 0.9382,
+      "ci": [
+       0.893,
+       0.9692
+      ],
+      "above_zero": true
+     },
+     "shuffle-2": {
+      "point": 0.9373,
+      "ci": [
+       0.8906,
+       0.9677
+      ],
+      "above_zero": true
+     },
+     "shuffle-both": {
+      "point": 0.9704,
+      "ci": [
+       0.9282,
+       0.9962
+      ],
+      "above_zero": true
+     }
+    },
+    "101": {
+     "shuffle-1": {
+      "point": 0.918,
+      "ci": [
+       0.8743,
+       0.9575
+      ],
+      "above_zero": true
+     },
+     "shuffle-2": {
+      "point": 0.9471,
+      "ci": [
+       0.9028,
+       0.9709
+      ],
+      "above_zero": true
+     },
+     "shuffle-both": {
+      "point": 0.9616,
+      "ci": [
+       0.9181,
+       0.9923
+      ],
+      "above_zero": true
+     }
+    }
+   }
+  },
+  "H-R3": {
+   "holds": true,
+   "tolerance": 0.02,
+   "loss-1": {
+    "point": 0.0064,
+    "ci": [
+     0.0,
+     0.0204
+    ]
+   },
+   "loss-2": {
+    "point": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "loss-2 - loss-1": {
+    "point": -0.0064,
+    "ci": [
+     -0.0204,
+     0.0
+    ]
+   },
+   "one_sided_return_costs_at_most_0.02_more": true,
+   "per_order": {
+    "010": {
+     "loss-1": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "loss-2": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "loss-2 - loss-1": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "101": {
+     "loss-1": {
+      "point": 0.0159,
+      "ci": [
+       0.0,
+       0.0556
+      ]
+     },
+     "loss-2": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "loss-2 - loss-1": {
+      "point": -0.0159,
+      "ci": [
+       -0.0556,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "H-R4": {
+   "holds": true,
+   "per_order": {
+    "010": {
+     "holds": true,
+     "soft-soft": 0.9758,
+     "oracle": 0.9866,
+     "n": 372,
+     "diff": {
+      "point": -0.0108,
+      "ci": [
+       -0.0345,
+       0.0
+      ]
+     }
+    },
+    "101": {
+     "holds": true,
+     "soft-soft": 0.9802,
+     "oracle": 1.0,
+     "n": 252,
+     "diff": {
+      "point": -0.0198,
+      "ci": [
+       -0.0694,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "H-R5": {
+   "holds": true,
+   "tolerance": 0.02,
+   "diff": {
+    "point": -0.008,
+    "ci": [
+     -0.0255,
+     0.0
+    ]
+   },
+   "decisive": false,
+   "per_order": {
+    "010": {
+     "point": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "101": {
+     "point": -0.0198,
+     "ci": [
+      -0.0694,
+      0.0
+     ]
+    }
+   }
+  },
+  "prediction": {
+   "H-R1": true,
+   "H-R2": true,
+   "H-R3": false,
+   "H-R4": true,
+   "H-R5": true
+  },
+  "as_predicted": {
+   "H-R1": true,
+   "H-R2": true,
+   "H-R3": false,
+   "H-R4": true,
+   "H-R5": true
+  }
+ }
+}

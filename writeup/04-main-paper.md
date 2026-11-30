@@ -44,8 +44,9 @@ learned gates, including the one-way write gate that was the plan's test of inhi
 its precondition. A training-free follow-up shows that the reader's own confidence removes the interference the
 learned gate left (0.621 to 0.993 on distractor questions) and that this is selection: a graded gate, and a second
 confidence signal from the writer, add nothing measurable on the interference score (the writer's signal does lower
-confabulation AURC, by 0.078 [0.065, 0.092]). The message is one-way throughout; no experiment here exchanges
-latent messages in both directions. The hypothesis that composition
+confabulation AURC, by 0.078 [0.065, 0.092]). In that follow-up the message is one-way. A separate
+pre-registered test of a sequential round trip (A to B to A, a soft handoff each way, two specialists, oracle routing)
+reaches 0.978 against 0.992 with gold names and 0.986 with text; each one-way arm scores 0.000-0.003. The hypothesis that composition
 beats a generalist on quality at equal total compute is not supported.
 
 ## Scope and framing
@@ -751,10 +752,39 @@ model receives the other's distribution in its input space. The registered hypot
 inhibition of the weights equals each part attenuating itself (+0.000
 [-0.003, 0.003] on tier 2; -0.002 and -0.001 on two tier 4 specialist pairs) and sits 0.10-0.41 below the oracle.
 That is evidence against one weighting rule for peer decoding, not against reciprocal latent communication, which
-nothing here tests (Limitations). So
+it does not test (the round trip below does). So
 H3's failure was the learned gate's, not the signal's: the reader's confidence is enough to decide when a write
 should be used, in line with Section 4, but removing the interference needed neither a graded nor a mutual mechanism. One tier 2 specialist
 pair; the three "seeds" are derangement seeds and bootstrap draws, since nothing trains.
+
+**A sequential round trip (A to B to A; pre-registered, training-free).** The three-hop chains of tier 4 at N = 2
+alternate owners: A knows the first and third facts, B the second (372 chains), or the reverse (252). A writes a soft
+handoff to B, B writes one back, A answers; each message enters its reader's input-embedding space. The pooled
+soft and text accuracies on this split were known before the registration (they are the N = 2 three-hop numbers of
+Section 5); the split by order, the one-way arms and the per-handoff controls were new. Oracle routing, since the
+task fixes who speaks; primary set the retrained specialists (T = 1.5).
+
+| arm (624 chains) | retrained (primary) | original (replication) |
+|---|---|---|
+| gold names both ways (oracle) | 0.992 | 0.973 |
+| text both ways | 0.986 | 0.913 |
+| argmax both ways | 0.986 | 0.913 |
+| soft both ways | 0.978 | 0.910 |
+| soft then text / text then soft | 0.979 / 0.986 | 0.915 / 0.913 |
+| forward message only / return message only | 0.000 / 0.003 | 0.000 / 0.000 |
+| no handoff; either specialist alone | 0.000 | 0.000 |
+| first / second / both messages shuffled across rows (3 seeds, mean) | 0.048 / 0.036 / 0.011 | 0.044 / 0.035 / 0.009 |
+
+On the primary set all five registered hypotheses hold. The soft round trip is within the 0.05 margin of gold names
+(-0.014 [-0.038, 0.000]), in both orders (0.976 and 0.980). Each message is used: +0.930 [0.899, 0.955] and +0.941
+[0.908, 0.963] over the shuffled first and second message. The return message costs no more than the outbound one
+(difference in loss -0.006 [-0.020, 0.000]); we had predicted it would. Soft is within 0.02 of argmax (-0.008). On
+the original specialists the margin fails (-0.063 [-0.118, -0.019]; -0.091 on A-B-A chains), but text and argmax
+lose as much there (0.913), so we read that loss as those specialists' handoff names, not the soft form; that reading
+was not registered. The soft form adds nothing over tokens on this task: the result is that a round trip through the
+readers' embedding space works and needs both messages, not that the distribution helps. It is a sequential exchange
+(each model speaks in turn), not simultaneous mutual conditioning, between two same-base fine-tunes with one
+tokenizer, under oracle routing, with no confidence gating, at N = 2.
 
 **What held around H3.** Hiding the irrelevant phrase from the reader helps by +0.408 / +0.399 on the two distractor
 splits (pre-registered, holds). The hide gate learned to hide. Gating cost nothing on the main task (0.934 against
@@ -782,7 +812,7 @@ questions), so the encoder and data were sound. The tier was cut under its pre-s
 - N-best whole candidates (Section 4): recovers 45% of the rows where the right name is the writer's second or third
   candidate, without improving calibration over the soft mixture; the writer sometimes knows the right alternative,
   but sending alternatives does not by itself make the reader use them.
-- Bidirectional round trip (A to B to A with a soft handoff each way), cross-vocabulary pairs: designed, not run.
+- Cross-vocabulary pairs: designed, not run. (The A to B to A round trip was run; it is above, and it works.)
 
 ## Limitations
 
@@ -795,9 +825,11 @@ questions), so the encoder and data were sound. The tier was cut under its pre-s
 - **Post-registration additions at tier 4.** The retrained specialists, the constant-epoch series, the
   writer-unknown and combined-gate arms and the recall-first rerun were added after the pre-registration. The primary
   calibration numbers come from the retrained set.
-- **One direction.** The embedding handoff studied in the main experiments is one-way, A to B. The peer experiment
-  (Section 6) combines next-token distributions at decode time; it does not test reciprocal embedding-space messages
-  or an alternating latent round trip (A to B to A), which is designed and not run.
+- **Direction.** The embedding handoff studied in the main experiments is one-way, A to B. The one test with a
+  message each way (Section 6) is a sequential round trip between two same-base specialists under oracle routing, at
+  N = 2, with no gating; on it the soft form does not beat tokens. Simultaneous mutual conditioning, and a gated or
+  routed round trip, are not tested. The peer experiment combines next-token distributions at decode time and is not
+  an exchange of messages.
 - **Same vocabulary.** The channel in Sections 3-5 relies on the writer and reader sharing a tokenizer.
 - **The reader.** What a reader does with a soft token depends on its training (Section "Scope and framing").
 - **Seeds.** The full-data LoRA in Section 1 has one seed; every other C2C arm has three.

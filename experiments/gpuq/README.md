@@ -25,6 +25,8 @@ scripts never set it and always use `cuda` / `cuda:0`. PATH is minimal there: ea
 | `inhibit_tier4_p.sh` | one | 30 min | two-way inhibition: tier 4 N = 2 replication of Part P on both specialist sets (orig, u) |
 | `nbest_pre.sh` | one | 15 min | n-best whole candidates (E1, tier 4, retrained specialists, eval only): beam candidates on the validation splits, N = 2, 4, 8, and the precondition -> `experiments/tier4/nbest_pre.json` (exit 4 the precondition fails: E1 void) |
 | `nbest.sh` | one | 200 min | n-best whole candidates: the paper's arms, nbest-k1 / marginal / embed / text at k = 2, 3 and the shuffled-alternatives controls (seeds 0 1 2) under oracle routing, then the trained routers on confab, then the analysis -> `experiments/tier4/nbest.json` (exit 4 unless `nbest_pre.sh` passed, 5 the 300 min budget was reached: resubmit to resume) |
+| `reciprocal_pre.sh` | one | 8 min | reciprocal handoff (A to B to A, tier 4 N = 2 three-hop chains, both specialist sets, oracle routing, eval only): the integrity unit and the precondition arms on the 3-hop validation rows -> `experiments/tier4/reciprocal_pre.json` (exit 4 the preconditions fail: void; 7 an identity arm does not reproduce its reference) |
+| `reciprocal.sh` | one | 15 min | reciprocal handoff: the integrity unit against the frozen predictions, then every per-handoff arm and the shuffled controls (seeds 0 1 2) on `n2_joint_test3`, then the analysis -> `experiments/tier4/reciprocal.json` (exit 4 unless `reciprocal_pre.sh` passed, 5 the 90 min budget was reached: resubmit, 7 integrity) |
 
 The four `scale7b_*` jobs run in that order, each `--after` the one before; each takes `--print` (no GPU). Run book
 and pre-registration: `experiments/scale7b/README.md`.
@@ -35,3 +37,6 @@ file is committed before `inhibit_test.sh` is submitted (it exits 5 otherwise). 
 
 `nbest.sh` runs `--after` `nbest_pre.sh` (each takes `--print`, no GPU). Pre-registration:
 `experiments/tier4/README.md` ("N-best whole candidates").
+
+`reciprocal.sh` runs `--after` `reciprocal_pre.sh` (each takes `--print`, no GPU). Pre-registration:
+`experiments/tier4/README.md` ("Reciprocal handoff (A to B to A)").
