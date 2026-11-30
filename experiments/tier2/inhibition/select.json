@@ -1,0 +1,114 @@
+{
+ "chain": {
+  "T": 0.5,
+  "T_scores_J_sel_R0": {
+   "0.5": 0.7992,
+   "0.7": 0.7934,
+   "1": 0.7872,
+   "1.5": 0.7473,
+   "2": 0.6276,
+   "3": 0.2792
+  },
+  "gate_a": {
+   "signal": "pmax_min",
+   "mu": 0.8404455664694559,
+   "sd": 0.21645405317446254,
+   "k": 1.0,
+   "tau": -2.6895723462185748,
+   "base_rate": 0.9030398322851153,
+   "mean_gate": 0.9030398322851154,
+   "n": 1908
+  },
+  "gate_b": {
+   "signal": "margin_hide",
+   "mu": 5.91680588312369,
+   "sd": 5.094807919913861,
+   "k": 8.0,
+   "tau": -0.4018510835004655,
+   "base_rate": 0.5241090146750524,
+   "mean_gate": 0.5241090146750526,
+   "n": 1908
+  },
+  "lam": 0.5,
+  "k_scores_J_sel": {
+   "R1@k1": 0.847,
+   "R1@k2": 0.841,
+   "R1@k4": 0.8308,
+   "R1@k8": 0.8263,
+   "R2@k1": 0.9716,
+   "R2@k2": 0.9721,
+   "R2@k4": 0.9726,
+   "R2@k8": 0.9737
+  },
+  "lam_scores_J_sel": {
+   "R3": 0.9735,
+   "R0": 0.7992,
+   "R-hide": 0.5017,
+   "R3-signed@lam0.5": 0.9735,
+   "R3-signed@lam1": 0.9735
+  },
+  "base_rate_a": 0.9030398322851153,
+  "base_rate_b": 0.5241090146750524,
+  "n": {
+   "joint_val_key": 908,
+   "dis_train": 1000
+  },
+  "run": "/path/to/host-disk/backups/callosum/freeze-2026-11-03/tier2/runs/c3softt05-tier2-s0",
+  "a": "/path/to/host-disk/backups/callosum/freeze-2026-11-03/tier2/runs/spec-a2-tier2-s0/final",
+  "b": "/path/to/host-disk/backups/callosum/freeze-2026-11-03/tier2/runs/spec-b2-tier2-s0/final",
+  "git_head": "bc7214a",
+  "timestamp": "2026-11-29T12:22:33Z",
+  "files": [
+   "joint_val_key",
+   "dis_train:1000"
+  ],
+  "data_sha256": {
+   "joint_val_key": "757b745e5de590bc4cc5a9009c56d1fbb5808b8ec68e0146c1d8b695951a5aa0",
+   "dis_train": "e20037c538587f1ce969559099c2aa25b904e238f3733c0c4f411dc3c5dc6552"
+  }
+ },
+ "peer": {
+  "k": 8.0,
+  "gate_a": {
+   "signal": "margin_a",
+   "mu": 3.4245777252132195,
+   "sd": 2.608062835287972,
+   "k": 8.0,
+   "tau": -0.22490678130956504,
+   "base_rate": 0.5330490405117271,
+   "mean_gate": 0.5330490405117271,
+   "n": 1876
+  },
+  "gate_b": {
+   "signal": "margin_b",
+   "mu": 6.88917160847548,
+   "sd": 5.390603936537158,
+   "k": 8.0,
+   "tau": 0.42606423398839943,
+   "base_rate": 0.4669509594882729,
+   "mean_gate": 0.466950959488273,
+   "n": 1876
+  },
+  "k_scores_acc_sel_Pself": {
+   "1": 0.9403,
+   "2": 0.9424,
+   "4": 0.9451,
+   "8": 0.9478
+  },
+  "base_rate_a": 0.5330490405117271,
+  "base_rate_b": 0.4669509594882729,
+  "n": 1876,
+  "a": "/path/to/host-disk/backups/callosum/freeze-2026-11-03/tier2/runs/spec-a2-tier2-s0/final",
+  "b": "/path/to/host-disk/backups/callosum/freeze-2026-11-03/tier2/runs/spec-b2-tier2-s0/final",
+  "git_head": "bc7214a",
+  "timestamp": "2026-11-29T12:23:17Z",
+  "files": [
+   "a_id_test_fresh:1000",
+   "joint_val_key@literal"
+  ],
+  "data_sha256": {
+   "a_id_test_fresh": "72274de7e9f4439d39b1d808098f52bf937728cfcb6c322bff7ea547ec95eab6",
+   "joint_val_key": "757b745e5de590bc4cc5a9009c56d1fbb5808b8ec68e0146c1d8b695951a5aa0"
+  }
+ }
+}

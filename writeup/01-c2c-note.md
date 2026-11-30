@@ -86,7 +86,7 @@ arm ran with 0 non-finite steps and loss scale 65536 throughout.
 Memory forced per-device batch 1 with gradient accumulation 256 (effective batch 256, as the paper).
 
 **Training budget.** All trained arms use the "10%" recipe: 50k OpenHermes-2.5 samples, one epoch, 49,075
-micro-steps, 192 optimizer updates, seeds 42 and 43 unless stated.
+micro-steps, 192 optimizer updates, seeds 42, 43 and 44.
 The paper's full recipe (500k samples, ~1929 steps) was not retrained (decision 2026-10-19); the released fuser is
 the full-data reference.
 A 10% fuser costs about 12 GPU-hours per seed on this card.
@@ -129,9 +129,9 @@ like the sharer's headroom (C-Eval > OpenBookQA > MMLU-Redux > ARC in our run). 
 ARC > OpenBookQA > C-Eval > MMLU-Redux, the paper's order and not the headroom order: ARC, where our sharer leads by
 2.09, gains 14.61.
 
-**Our 10% fuser (C).** Retrained in fp16 on 10% of the data, two seeds: 38.74 [38.69, 38.78] / 46.80 [46.60, 47.00]
-/ 49.44 [49.04, 49.83] (derived mean) on MMLU-Redux / OpenBookQA / ARC, gain over the receiver +3.70 / +7.40 /
-+9.53 (derived), C2C minus text channel 2.46 [2.28, 2.64] (paper 5.18 over the same three benchmarks at full data, derived).
+**Our 10% fuser (C).** Retrained in fp16 on 10% of the data, three seeds: 38.77 [38.69, 38.85] / 44.80 [40.80, 47.00]
+/ 48.26 [45.91, 49.83] on MMLU-Redux / OpenBookQA / ARC, gain over the receiver +3.74 / +5.40 /
++8.35. The third seed (44) is low on the two small sets (40.80 on OpenBookQA, 45.91 on ARC). C2C minus text channel is 2.46 [2.28, 2.64] on seeds 42 and 43 (paper 5.18 over the same three benchmarks at full data, derived).
 Seed 42 of C recovers 48-62% of the released fuser's gain, above the pre-registered threshold (about half) for running the controls at 10%
 rather than a larger recipe.
 
@@ -146,18 +146,18 @@ two or more seeds.
 | receiver alone | — | 0 | — | 35.03 | 39.40 | 39.91 | |
 | A: released fuser (full data) | — | 478M | released | 42.86 | 52.60 | 54.52 | ref. for E |
 | A two-stage (sharer writes text) | — | 0 | — | 41.30 | 38.80 | 47.48 | ref. for T |
-| C: own fuser, 10% | — | 478M | 2 | 38.74 [38.69, 38.78] | 46.80 [46.60, 47.00] | 49.44 [49.04, 49.83] | ref. for S, N, L |
+| C: own fuser, 10% | — | 478M | 3 | 38.77 [38.69, 38.85] | 44.80 [40.80, 47.00] | 48.26 [45.91, 49.83] | ref. for S, N, L |
 | **E**: released fuser, sharer reads the previous item | item content at test | 478M | 1 run | 42.93 | 52.40 | 53.65 | +0.07 / −0.20 / −0.87 |
 | **T**: receiver writes its own text | the sharer in the text channel | 0 | 1 run | 42.22 | 38.20 | 47.57 | +0.92 / −0.60 / +0.09 |
-| **S**: self-fusion (sharer = second Qwen3-0.6B) | the second model | 529M | 3 | 39.87 [39.04, 40.70] | 45.93 [43.80, 47.20] | 49.16 [47.65, 51.48] | +1.14 / −0.87 / −0.28 |
-| **N**: sharer reads the previous item during training | item-matched caches in training | 477.8M | 1 | 39.42 | 46.00 | 47.57 | +0.69 / −0.8 / −1.87 |
-| **L768**: LoRA r768 on the receiver | sharer and projector | 484.4M | 2 | 38.23 [36.79, 39.67] | 51.60 [51.60, 51.60] | 50.05 [48.87, 51.22] | −0.5 / +4.8 / +0.61 |
-| **L32**: LoRA r32 on the receiver | sharer, projector, 96% of its parameters | 20.19M (1.9% of 2N) | 3 | 39.84 [39.52, 40.04] | 47.80 [46.20, 48.60] | 49.60 [47.22, 50.87] | +1.11 / +1.0 / +0.16 |
+| **S**: self-fusion (sharer = second Qwen3-0.6B) | the second model | 529M | 3 | 39.87 [39.04, 40.70] | 45.93 [43.80, 47.20] | 49.16 [47.65, 51.48] | +1.10 / +1.13 / +0.90 |
+| **N**: sharer reads the previous item during training | item-matched caches in training | 477.8M | 3 | 39.45 [38.85, 40.07] | 46.13 [46.00, 46.40] | 48.52 [47.57, 49.30] | +0.68 / +1.33 / +0.26 |
+| **L768**: LoRA r768 on the receiver | sharer and projector | 484.4M | 3 | 37.45 [35.90, 39.67] | 50.53 [48.40, 51.60] | 49.22 [47.57, 51.22] | −1.32 / +5.73 / +0.96 |
+| **L32**: LoRA r32 on the receiver | sharer, projector, 96% of its parameters | 20.19M (1.9% of 2N) | 3 | 39.84 [39.52, 40.04] | 47.80 [46.20, 48.60] | 49.60 [47.22, 50.87] | +1.07 / +3.00 / +1.33 |
 
 
 
 **Every control passes the pre-registered test.** On MMLU-Redux and ARC every seed mean is within 2 points of its
-reference. Two single seeds fall outside 2 points, one each way: L32 s43 on ARC (−2.22) and S s44 on ARC (+2.04).
+reference (three seeds per trained arm; `experiments/c2c/equivalence.json`, 2026-11-30). Single seeds do fall outside 2 points of C's mean: L768 s44 on MMLU-Redux (−2.87), and on ARC S s44 (+3.22), L768 s43 (+2.96), L32 s42 and s44 (+2.61, +2.44) and C's own s44 (−2.35).
 Under the pre-registered table every arm matched the capacity column, not the communication column
 (plan-adw-phase0-capacity-controls "Objective" table). In order:
 
@@ -170,16 +170,17 @@ Under the pre-registered table every arm matched the capacity column, not the co
   Caveat: the previous item is from the same benchmark and format, so E removes item content, not a domain or format
   prior.
 - **S** (self-fusion). A second frozen Qwen3-0.6B as sharer, square 529M projector, same data and schedule:
-  +1.14 / −0.28 against C on MMLU-Redux / ARC over three seeds. This is a three-seed replication, at our budget, of the paper's own
+  +1.10 / +0.90 against C on MMLU-Redux / ARC over three seeds. This is a three-seed replication, at our budget, of the paper's own
   "Identical" row (Table 5 in v1, Table 6 in v2: 50.60 / 52.52 / 42.17 / 40.34 on OpenBookQA / ARC / MMLU-Redux /
   C-Eval, against C2C 52.60 / 54.52 / 42.92 / 41.77), which already recovers 85-90% of C2C's gain over the receiver.
   S's OpenBookQA seeds differ by 3.4 points (43.8 vs 47.2), the 500-item set's SE showing up in practice.
 - **N** (train-time shuffle). The projector never sees a sharer cache that matches its prompt during training
-  (hook counter 51,058 of 51,059 calls replaced: the 49,075 training micro-steps plus 1,984 calls, which divide evenly over the run's 4 validation passes) and is evaluated with the matched sharer: +0.69 / −1.87.
+  (hook counter 51,058 of 51,059 calls replaced: the 49,075 training micro-steps plus 1,984 calls, which divide evenly over the run's 4 validation passes) and is evaluated with the matched sharer: +0.68 / +0.26 over three seeds.
 - **L768** (parameter-matched LoRA, no sharer, no projector). Matched parameters (484.4M vs 478M), data and updates, 61%
-  of C's GPU-hours (7.42 vs ~12.2 per seed): −0.5 / +0.61, and 4.8 points (about 2 SE) above C on OpenBookQA on both
-  seeds. Its MMLU-Redux seeds differ by 2.9 points.
-- **L32** (a 20.19M LoRA, 1.9% of 2N, 4% of the projector). +1.11 / +0.16 over three seeds at ~60% of C's GPU-hours
+  of C's GPU-hours (7.42 vs ~12.2 per seed): −1.32 / +0.96 over three seeds, and 5.7 points above C on OpenBookQA.
+  Its MMLU-Redux seeds span 3.8 points (36.79 / 39.67 / 35.90), and it is the one control not shown non-inferior
+  there (below).
+- **L32** (a 20.19M LoRA, 1.9% of 2N, 4% of the projector). +1.07 / +1.33 over three seeds at ~60% of C's GPU-hours
   (7.67 / 6.92 per seed for s42 / s43). The pre-registered prediction "L32 between the receiver and C" failed: a small LoRA recovers the whole 10%
   gain. ARC's seed spread (3.7 points) is among the widest of any arm, so MMLU-Redux (seeds 0.5 apart) carries this row.
 - **T** (self-two-stage). Qwen3-0.6B writing its own background text matches the sharer writing it: +0.92 / −0.60 /
@@ -202,48 +203,50 @@ shuffle, no self-fusion and no LoRA or parameter-matched receiver baseline.
 
 
 **Non-inferiority test.** We test each control against C for non-inferiority at the pre-registered 2-point margin
-(54% of C's gain on MMLU-Redux, 21% on ARC), with a paired bootstrap over items and one-sided alpha 0.05. With the
-trained checkpoints held fixed, every control is non-inferior on MMLU-Redux (lower 90% bounds of control minus C from
--1.40 to +0.61), and self-fusion (S) and both LoRAs are on ARC (-1.33 to -1.22). The train-time shuffle (N), with two seeds, is
-not shown non-inferior on ARC (-1.30, 90% interval [-2.30, -0.30]). Adding seed-to-seed variation (seed SD pooled over
-the five arms: 0.91 points on MMLU-Redux, 1.71 on ARC, 7 degrees of freedom), self-fusion (S), the rank-32 LoRA (L32) and the
-train-time shuffle (N) stay non-inferior on MMLU-Redux, and no control is shown
-non-inferior on ARC, where 2 points is inside the seed noise of a single run. "Not shown" is inconclusive: no interval
-lies wholly below -2. Further seeds are queued; about nine per arm would be needed to settle ARC at this margin. This paragraph uses every seed finished by 2026-11-29 (C, L768 and the train-time shuffle two each; self-fusion and the rank-32 LoRA three each; `experiments/c2c/equivalence.json`). The tables in this section still show N at one seed; they and this paragraph are re-estimated when the queued third seeds finish.
+(53% of C's gain on MMLU-Redux, 24% on ARC), with a paired bootstrap over items and one-sided alpha 0.05. Every arm has
+three seeds. With the trained checkpoints held fixed, self-fusion (S), the train-time shuffle (N) and the rank-32 LoRA (L32) are
+non-inferior on MMLU-Redux (lower 90% bounds of control minus C from +0.31 to +0.62), and every control is on ARC
+(-0.81 to -0.03). The rank-768 LoRA (L768) is not shown non-inferior on MMLU-Redux (-1.32, 90% interval [-2.15, -0.47]): its
+seeds score 36.79 / 39.67 / 35.90. Adding seed-to-seed variation (seed SD pooled over
+the five arms: 1.00 points on MMLU-Redux, 1.84 on ARC, 10 degrees of freedom), self-fusion, the rank-32 LoRA and the
+train-time shuffle stay non-inferior on MMLU-Redux (lower bounds -0.47, -0.56, -0.86). On ARC only the rank-32 LoRA
+does (-1.78; self-fusion misses at -2.02), and not when each arm's own seed variance is used: there 2 points is about
+the seed SD of a single run. "Not shown" is inconclusive: no interval
+lies wholly below -2. More than three seeds per arm would be needed to settle ARC at this margin
+(`experiments/c2c/equivalence.json`). The tables in this section use the same three seeds per arm.
 
-**Reading.** Each control removed one thing and the score did not drop beyond the noise (on MMLU-Redux, S, N and L32 sit above every C seed): item content (E, N), the
+**Reading.** Each control removed one thing and the score did not drop beyond the noise (on MMLU-Redux, S and L32 sit above every C seed and N at or above; L768 is the exception, below): item content (E, N), the
 second model (S), the projector (L768), and 96% of the trainable parameters (L32). At this scale and budget the C2C
-gain is fine-tuning of the receiver on the training mix. The three controls that change what the sharer contributes
-(E, S, N) all land below their reference on ARC (−0.87, −0.28, −1.87; S was −1.44 at two seeds and moved toward 0 with
-the third); none clears 2 SE alone, and together they suggest a matched sharer may add on the order of 1 point on ARC, which is why ARC is reported as consistent with matching and not as established. Only E gives a usable test-time estimate: +0.87 (paired SE 0.44) on ARC and +0.18 (0.12) pooled, of a gain of 7.83-14.61 points. S and N are at the 10% budget with wider margins, and N is one seed. MMLU-Redux shows no such pattern.
+gain is fine-tuning of the receiver on the training mix. Of the three controls that change what the sharer contributes
+(E, S, N), only E lands below its reference on ARC (−0.87); with three seeds each, S and N sit above C there (+0.90, +0.26; at earlier seed counts both were below, −1.44 and −1.87, which is how far the seed mean moves on this set). E gives the one usable test-time estimate: +0.87 (paired SE 0.44) on ARC and +0.18 (0.12) pooled, of a gain of 7.83-14.61 points, so a matched sharer may add on the order of 1 point on ARC. The exception to "did not drop" is L768 on MMLU-Redux, which is unstable across seeds and averages 1.32 below C.
 
 ### 4.1 The decomposition at a glance
 
 Where C2C's gain over the receiver comes from, on the two decision benchmarks (MMLU-Redux / ARC-C). Rows (a)-(b) use
 the released fuser at full data; rows (c)-(g) use our 10% recipe, where the reference gain is C's. A share above 100%
-means the control recovers more than C's gain; with two or three seeds and ARC seed spreads up to 3.8 points, ARC shares within about ±20% of 100% are not distinguishable from 100%; S and L32 at 130-131% on MMLU-Redux are above that band, because those arms beat C there.
+means the control recovers more than C's gain; with three seeds and ARC seed spreads up to 3.9 points, ARC shares within about ±20% of 100% are not distinguishable from 100%; S and L32 at 129% on MMLU-Redux are above that band, because those arms beat C there, and L768 at 65% is below it.
 
 | component | how it is isolated | MMLU-Redux | ARC-C | share of the reference gain (MMLU / ARC) |
 |---|---|---|---|---|
 | (a) C2C gain over the receiver, released fuser, our harness | A − receiver | +7.83 | +14.61 | 100% (reference for (b)) |
 | (b) item-level sharer content at test time | A − E (one greedy run each) | −0.07 | +0.87 | −1% / 6% |
 | (b′) same, pooled over 19,624 items of all four sets, paired SE | A − E, E split | +0.18 (0.12) pooled | | 2% of +10.55 (derived) |
-| (c) C2C gain at 10% data, own fuser C (2 seeds) | C − receiver | +3.70 | +9.53 (derived) | 100% (reference for (d)-(g)) |
-| (d) second model replaced by a copy of the receiver | S − receiver (3 seeds) | +4.84 | +9.25 | 131% / 97% (derived) |
-| (e) item-matched sharer caches removed from training | N − receiver (1 seed) | +4.39 | +7.66 | 119% / 80% (derived) |
-| (f) sharer and projector removed, parameter-matched LoRA r768 on the receiver | L768 − receiver (2 seeds) | +3.20 | +10.14 | 86% / 106% (derived) |
-| (g) sharer and projector removed, LoRA r32 (4% of the projector) | L32 − receiver (3 seeds) | +4.81 | +9.69 | 130% / 102% (derived) |
+| (c) C2C gain at 10% data, own fuser C (3 seeds) | C − receiver | +3.74 | +8.35 | 100% (reference for (d)-(g)) |
+| (d) second model replaced by a copy of the receiver | S − receiver (3 seeds) | +4.84 | +9.25 | 129% / 111% (derived) |
+| (e) item-matched sharer caches removed from training | N − receiver (3 seeds) | +4.42 | +8.61 | 118% / 103% (derived) |
+| (f) sharer and projector removed, parameter-matched LoRA r768 on the receiver | L768 − receiver (3 seeds) | +2.42 | +9.31 | 65% / 111% (derived) |
+| (g) sharer and projector removed, LoRA r32 (4% of the projector) | L32 − receiver (3 seeds) | +4.81 | +9.69 | 129% / 116% (derived) |
 | (h) sharer removed from the text channel | T − A two-stage (receiver writes its own text) | +0.92 | +0.09 | — |
 | (i) sharer and projector removed at full data, LoRA r32 (1 seed) | L32-full − receiver vs (a) | +7.48 | +12.00 | 96% / 82% (derived) |
 
 
 Read as a decomposition: of the full-data gain, the item-specific part (b, b′) is 0-6%; the rest (E − receiver:
 +7.90 / +13.74, derived from L9 and L21 / L19) survives a sharer that reads the wrong item. At the 10% budget every
-ablation of the sharer's content (d, e) or of the sharer itself (f, g) recovers 80-131% of the gain, so the
+ablation of the sharer's content (d, e) or of the sharer itself (f, g) recovers 65-129% of the gain (65% is the rank-768 LoRA on MMLU-Redux; every other cell is 103% or more), so the
 remaining part is attributed to training the receiver's path on the OpenHermes mix, not to the sharer. At full data (row i) a rank-32 LoRA trained on the paper's 500k samples recovers 96% of the released fuser's
 MMLU-Redux gain (42.51 vs 42.86, −0.35) and 82% of its ARC gain (51.91 vs 54.52, −2.61). The pre-registered test
 (within 2 points on both) passes on MMLU-Redux and misses on ARC by 0.61. The rule written beforehand called for a retitle on a miss; the title was kept by author decision (2026-11-05), and this ARC row is reported as a partial defence of the projector. The ARC gap is 1.3 unpaired SE of one run
-each (about 2.1 points) and is not resolvable, but it points the same way as the E, S and N controls. About 0.87 of it (paired SE 0.44; row b) is item-level sharer content; the rest is projector capacity (478M vs 20M trainable) or a
+each (about 2.1 points) and is not resolvable, but it points the same way as the E control. About 0.87 of it (paired SE 0.44; row b) is item-level sharer content; the rest is projector capacity (478M vs 20M trainable) or a
 non-item-specific sharer contribution, which this design does not separate. On OpenBookQA, reported only, the LoRA
 is 5.2 points below (47.40 vs 52.60, about 1.7 SE).
 
@@ -392,11 +395,10 @@ single-token answers, so we detect no use by the released fuser of the next-toke
   schedule: cross-recipe, not seed-matched.
 - **Hardware and precision.** One RTX 6000, fp16 frozen models with an fp32 trainable part; the paper trains in bf16.
   The released fuser matches Table 4 within 0.32 points under our fp16 evaluation.
-- **Seeds.** S and L32, the two rows the conclusion rests on, have three seeds; C and L768 have two; N has one (by
-  decision, since S covers the same question); A, E and T are single greedy evaluation runs.
-  OpenBookQA (500 items) cannot resolve differences under about 4 points in one run; ARC seed spreads reach 3.8 points (S).
-  Tier 1 arms have three to five seeds except where marked. The project's own rule is three seeds minimum; C and L768
-  do not meet it.
+- **Seeds.** C, S, N, L768 and L32 have three seeds each (the third seeds of C, N and L768 and the second of N were added 2026-11-28 to 11-30); A, E and T are single greedy evaluation runs.
+  OpenBookQA (500 items) cannot resolve differences under about 4 points in one run; seed spreads reach 3.9 points on ARC and 6.2 on OpenBookQA (both C).
+  Tier 1 arms have three to five seeds except where marked. The project's own rule is three seeds minimum; the full-data LoRA (one seed)
+  does not meet it.
 - **Benchmarks.** Three multiple-choice benchmarks decide; C-Eval was dropped from the trained arms. Multiple choice
   cannot separate format exposure from knowledge as cleanly as a held-out-key task.
 - **E keeps a prior.** The shuffled sharer reads another item of the same benchmark, so E bounds item-level transfer,

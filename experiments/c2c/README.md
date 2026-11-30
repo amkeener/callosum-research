@@ -655,3 +655,23 @@ aggregate rows stay at their old lines: L47 (S) and L64 (L32), now three seeds e
 Both still pass. S's ARC deficit was −1.44 at two seeds and is −0.28 at three, so the shared negative ARC sign of
 E / S / N is now mostly E and N. S s44 alone is +2.04 on ARC against C, outside 2 points in the positive direction.
 C itself still has two seeds.
+
+## Third seeds of C, N and L768 (2026-11-28 to 11-30)
+
+Run through the host GPU queue after the freeze (`experiments/gpuq/c2c_seed.sh`; hours in
+`experiments/gpu_hours.md`, post-freeze ledger). Every 10% arm now has seeds 42, 43, 44. Per-seed accuracy and the
+non-inferiority analysis: `experiments/c2c/equivalence.json` (`scripts/analysis/c2c_equivalence.py`).
+
+| arm | MMLU-Redux | OpenBookQA | ARC-C | vs C mean (MMLU / OBQA / ARC) |
+|---|---|---|---|---|
+| C | 38.78 / 38.69 / 38.85 | 46.60 / 47.00 / 40.80 | 49.04 / 49.83 / 45.91 | |
+| S | 39.88 / 39.04 / 40.70 | 47.20 / 43.80 / 46.80 | 48.35 / 47.65 / 51.48 | +1.10 / +1.13 / +0.90 |
+| N | 39.42 / 38.85 / 40.07 | 46.00 / 46.40 / 46.00 | 47.57 / 48.70 / 49.30 | +0.68 / +1.33 / +0.26 |
+| L768 | 36.79 / 39.67 / 35.90 | 51.60 / 51.60 / 48.40 | 48.87 / 51.22 / 47.57 | -1.32 / +5.73 / +0.96 |
+| L32 | 40.04 / 39.52 / 39.97 | 48.60 / 46.20 / 48.60 | 50.87 / 47.22 / 50.70 | +1.07 / +3.00 / +1.33 |
+
+Every seed mean is still within 2 points of C on MMLU-Redux and ARC. C's gain over the receiver is +3.74 / +5.40 /
++8.35 (was +3.70 / +7.40 / +9.53 at two seeds: seed 44 is low on OpenBookQA and ARC). L768 is not shown non-inferior
+on MMLU-Redux with checkpoints fixed (-1.32, 90% interval [-2.15, -0.47]). An earlier N s44 attempt
+(`20261129012752-7982`) crashed in its evals (wrong card, out of memory) and was rerun.
+

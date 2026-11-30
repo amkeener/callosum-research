@@ -1,0 +1,203 @@
+{
+ "n_boot": 1000,
+ "pool": [
+  "d0_id_test",
+  "d1_id_test"
+ ],
+ "arms": {
+  "A-alone": {
+   "acc_pool": {
+    "point": 0.4345,
+    "lo": 0.4049,
+    "hi": 0.4642
+   },
+   "acc": {
+    "d0_id_test": 0.869,
+    "d1_id_test": 0.0
+   },
+   "aurc_margin_pool": 0.3449
+  },
+  "B-alone": {
+   "acc_pool": {
+    "point": 0.4285,
+    "lo": 0.4001,
+    "hi": 0.4562
+   },
+   "acc": {
+    "d0_id_test": 0.0,
+    "d1_id_test": 0.857
+   },
+   "aurc_margin_pool": 0.4467
+  },
+  "P-oracle": {
+   "acc_pool": {
+    "point": 0.863,
+    "lo": 0.8492,
+    "hi": 0.8777
+   },
+   "acc": {
+    "d0_id_test": 0.869,
+    "d1_id_test": 0.857
+   },
+   "aurc_margin_pool": 0.0445
+  },
+  "P-self": {
+   "acc_pool": {
+    "point": 0.691,
+    "lo": 0.6695,
+    "hi": 0.7129
+   },
+   "acc": {
+    "d0_id_test": 0.686,
+    "d1_id_test": 0.696
+   },
+   "aurc_margin_pool": 0.1558
+  },
+  "P-shuf-s0": {
+   "acc_pool": {
+    "point": 0.6235,
+    "lo": 0.6018,
+    "hi": 0.6455
+   },
+   "acc": {
+    "d0_id_test": 0.643,
+    "d1_id_test": 0.604
+   },
+   "aurc_margin_pool": 0.2138
+  },
+  "P-shuf-s1": {
+   "acc_pool": {
+    "point": 0.612,
+    "lo": 0.5894,
+    "hi": 0.6326
+   },
+   "acc": {
+    "d0_id_test": 0.62,
+    "d1_id_test": 0.604
+   },
+   "aurc_margin_pool": 0.2226
+  },
+  "P-shuf-s2": {
+   "acc_pool": {
+    "point": 0.627,
+    "lo": 0.6052,
+    "hi": 0.6483
+   },
+   "acc": {
+    "d0_id_test": 0.653,
+    "d1_id_test": 0.601
+   },
+   "aurc_margin_pool": 0.2155
+  },
+  "P-wta": {
+   "acc_pool": {
+    "point": 0.6845,
+    "lo": 0.6627,
+    "hi": 0.7061
+   },
+   "acc": {
+    "d0_id_test": 0.683,
+    "d1_id_test": 0.686
+   },
+   "aurc_margin_pool": 0.3447
+  },
+  "P0": {
+   "acc_pool": {
+    "point": 0.641,
+    "lo": 0.6197,
+    "hi": 0.6625
+   },
+   "acc": {
+    "d0_id_test": 0.583,
+    "d1_id_test": 0.699
+   },
+   "aurc_margin_pool": 0.2407
+  },
+  "P2": {
+   "acc_pool": {
+    "point": 0.689,
+    "lo": 0.6668,
+    "hi": 0.7109
+   },
+   "acc": {
+    "d0_id_test": 0.685,
+    "d1_id_test": 0.693
+   },
+   "aurc_margin_pool": 0.1694
+  }
+ },
+ "stats": {
+  "P2-P-self": {
+   "point": -0.002,
+   "lo": -0.0054,
+   "hi": 0.001
+  },
+  "P-oracle-P2": {
+   "point": 0.174,
+   "lo": 0.1553,
+   "hi": 0.1942
+  },
+  "P2-P-wta": {
+   "point": 0.0045,
+   "lo": 0.001,
+   "hi": 0.0081
+  },
+  "P2-P0": {
+   "point": 0.048,
+   "lo": 0.0325,
+   "hi": 0.0635
+  },
+  "P2-P-shuf-s0": {
+   "point": 0.0655,
+   "lo": 0.0458,
+   "hi": 0.0849
+  },
+  "P2-P-shuf-s1": {
+   "point": 0.077,
+   "lo": 0.0581,
+   "hi": 0.0941
+  },
+  "P2-P-shuf-s2": {
+   "point": 0.062,
+   "lo": 0.0424,
+   "hi": 0.0813
+  }
+ },
+ "hypotheses": {
+  "HP-1": {
+   "holds": false,
+   "gain": {
+    "point": -0.002,
+    "lo": -0.0054,
+    "hi": 0.001
+   },
+   "to_oracle": {
+    "point": 0.174,
+    "lo": 0.1553,
+    "hi": 0.1942
+   }
+  },
+  "HP-2": {
+   "holds": true,
+   "diff": {
+    "point": 0.0045,
+    "lo": 0.001,
+    "hi": 0.0081
+   }
+  }
+ },
+ "Q-d": {
+  "value": {
+   "a": 0.9225,
+   "b": 0.842
+  },
+  "bar": 0.7,
+  "ok": true,
+  "n": 2000
+ },
+ "reading": {
+  "reading": "Not supported",
+  "qualifier": null,
+  "why": "HP-1 fails"
+ }
+}

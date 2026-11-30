@@ -20,7 +20,7 @@ the owner" at the end.
 
 We ask whether frozen specialist language models joined by a narrow channel can replace one larger generalist trained
 on the union of their data. Four synthetic and benchmark tiers, about 318 GPU-hours on one RTX 6000, give five
-results. (1) A capacity-controlled reproduction of Cache-to-Cache finds that at our scale 80-131% of its gain is
+results. (1) A capacity-controlled reproduction of Cache-to-Cache finds that at our scale 65-129% of its gain is
 recovered without the sharer's content or the sharer; item-level transfer at test time is +0.18 points (SE 0.12) of a
 +10.55 point gain. (2) A frozen writer's prompt pass linearly exposes only its next-token decision: ridge probes read
 the first digit of a two-digit value at 0.90 and the second at chance at every tested layer and position, and one writer
@@ -35,8 +35,10 @@ of confidence-gated text by 0.05-0.06 AURC; the edge belongs to the channel. It 
 composed system's calibration gap to the generalist, which we pre-registered would grow. Between off-the-shelf 7B and 8B models on real 2-hop questions that edge is not seen (soft and
 gated text are level), while gating on the reader's margin beats gating on writer confidence by 0.10-0.12 AURC. (5) The modular system is cheaper to update (0.49 GPU-h against a rebuild of 1.7 to the recall bar, or 2.8 to match the composed accuracy)
 and cheaper per query; cheaper to build holds on two generalist seeds of three. We also report what failed: two
-learned gates, including the one-way write gate that was our only test of inhibition (mutual, confidence-driven
-inhibition was not run), and a vision tier cut at its precondition. The hypothesis that composition
+learned gates, including the one-way write gate that was the plan's test of inhibition, and a vision tier cut at
+its precondition. A training-free follow-up shows that the reader's own confidence removes the interference the
+learned gate left (0.621 to 0.993 on distractor questions) and that this is selection: a graded gate, and a second
+direction of inhibition, add nothing measurable. The hypothesis that composition
 beats a generalist on quality at equal total compute is not supported.
 
 ## Scope and framing
@@ -58,7 +60,7 @@ findings (Sections 1-4), then the comparison with the generalist and its cost (S
 **Contributions.** What is new here, as distinct from what we reproduce (Section 1, Related work):
 
 1. *Controls for latent channels.* A train-time shuffle of the sharer, receiver-only LoRAs at matched parameters and
-   a self-two-stage text baseline for C2C, which together recover 80-131% of its gain without the sharer's content
+   a self-two-stage text baseline for C2C, which together recover 65-129% of its gain without the sharer's content
    (Section 1); and, for soft channels, confidence-gated text (C6-tau) and the channel-by-gate 2x2 as the baseline a
    calibration claim must beat (Section 4).
 2. *Mechanism bounds.* A frozen writer's prompt pass linearly exposes its next-token decision only: the tens digit at
@@ -71,7 +73,9 @@ findings (Sections 1-4), then the comparison with the generalist and its cost (S
    every N at tier 4 and ties it at tier 2 (Section 4); an update costs 0.49 GPU-h against a rebuild of at least 1.7,
    with break-even K of 1.7-2.1 on the one generalist seed that reached the bar (where it scores 0.888 on 2-hop chains),
    or 0.9-1.1 if that run is charged in full (2.8 GPU-h, where it scores 0.954) (Section 5); and two learned gates fail,
-   one of them the one-way write gate that was our only test of inhibition, with the reasons (Section 6).
+   one of them the one-way write gate that was the plan's test of inhibition, with the reasons; a training-free
+   gate on the reader's confidence does remove the interference, and it is no better than selecting between two
+   finished answers (Section 6).
 
 **Tiers.** Tier 0 is the Cache-to-Cache (C2C) harness. Tier 1 and 1b are synthetic key arithmetic in the style of
 CALM. Tier 2 is two disjoint fictional knowledge bases with 2-hop questions that cross them. Tier 4 is N = 2, 4 and 8
@@ -169,38 +173,44 @@ sharer content. The matched-minus-mismatched difference is -0.07 on MMLU-Redux a
 four letters, the difference is +0.02 (SE 0.06) over 21,554 items and +0.24 (0.22) on single-token answers. The
 free-form split was pre-registered with a null prediction (commit `f1aabab`).
 
-**Controls at a 10% training budget.** Our retrained projector (arm C, 478M parameters, 44% of 2N, two seeds) gains
-+3.70 / +9.53 over the receiver on the two decision benchmarks, MMLU-Redux and ARC. Each control was pre-registered to
+**Controls at a 10% training budget.** Our retrained projector (arm C, 478M parameters, 44% of 2N, three seeds) gains
++3.74 / +8.35 over the receiver on the two decision benchmarks, MMLU-Redux and ARC. Each control was pre-registered to
 "match" if its seed mean lands within 2 points of C on both. All do:
 
-- self-fusion, where the sharer is a second copy of the receiver: +1.14 / -0.28 against C (3 seeds);
-- a projector trained on mismatched sharer caches: +0.69 / -1.87 (1 seed);
-- a rank-768 LoRA on the receiver alone, same data and updates: -0.51 / +0.61 (2 seeds);
-- a rank-32 LoRA on the receiver alone, 20.19M parameters, 1.9% of 2N: +1.11 / +0.16 (3 seeds).
+- self-fusion, where the sharer is a second copy of the receiver: +1.10 / +0.90 against C;
+- a projector trained on mismatched sharer caches: +0.68 / +0.26;
+- a rank-768 LoRA on the receiver alone, same data and updates: -1.32 / +0.96;
+- a rank-32 LoRA on the receiver alone, 20.19M parameters, 1.9% of 2N: +1.07 / +1.33.
 
-So 80-131% of C's gain is recovered without the sharer's content or without the sharer. At the paper's full data the
+Each arm has three seeds.
+
+So 65-129% of C's gain is recovered without the sharer's content or without the sharer. At the paper's full data the
 rank-32 LoRA (one seed) scores 42.51 / 47.40 / 51.91 against the released fuser's 42.86 / 52.60 / 54.52: it passes the
 pre-registered 2-point test on MMLU-Redux (-0.35) and misses it on ARC by 0.61, a gap one run cannot resolve.
 
 **Resolution and seeds.** Single-run binomial SEs are 0.64-0.66 points on MMLU-Redux, 1.44-1.47 on ARC and 2.19-2.24
-on OpenBookQA, so MMLU-Redux resolves the 2-point margin and ARC does so only weakly. Self-fusion and the rank-32 LoRA
-have three seeds. The projector retrain and the rank-768 LoRA have two, and the train-time shuffle and the full-data
-LoRA have one: below our minimum of three.
+on OpenBookQA, so MMLU-Redux resolves the 2-point margin and ARC does so only weakly. Every arm at the 10% budget has three
+seeds. The full-data LoRA has one, below our minimum of three. Seed spread is large on the small sets: C's own seeds
+span 3.9 points on ARC and 6.2 on OpenBookQA, and the rank-768 LoRA's span 3.8 on MMLU-Redux.
 
 **Non-inferiority test.** We test each control against C for non-inferiority at the pre-registered 2-point margin
-(54% of C's gain on MMLU-Redux, 21% on ARC), with a paired bootstrap over items and one-sided alpha 0.05. With the
-trained checkpoints held fixed, every control is non-inferior on MMLU-Redux (lower 90% bounds of control minus C from
--1.40 to +0.61), and self-fusion and both LoRAs are on ARC (-1.33 to -1.22). The train-time shuffle, with two seeds, is
-not shown non-inferior on ARC (-1.30, 90% interval [-2.30, -0.30]). Adding seed-to-seed variation (seed SD pooled over
-the five arms: 0.91 points on MMLU-Redux, 1.71 on ARC, 7 degrees of freedom), self-fusion, the rank-32 LoRA and the
-train-time shuffle stay non-inferior on MMLU-Redux, and no control is shown
-non-inferior on ARC, where 2 points is inside the seed noise of a single run. "Not shown" is inconclusive: no interval
-lies wholly below -2. Further seeds are queued; about nine per arm would be needed to settle ARC at this margin. This paragraph uses every seed finished by 2026-11-29 (C, L768 and the train-time shuffle two each; self-fusion and the rank-32 LoRA three each; `experiments/c2c/equivalence.json`). Table 1 still shows the train-time shuffle at one seed; it and this paragraph are re-estimated when the queued third seeds finish.
+(53% of C's gain on MMLU-Redux, 24% on ARC), with a paired bootstrap over items and one-sided alpha 0.05. Every arm has
+three seeds. With the trained checkpoints held fixed, self-fusion, the train-time shuffle and the rank-32 LoRA are
+non-inferior on MMLU-Redux (lower 90% bounds of control minus C from +0.31 to +0.62), and every control is on ARC
+(-0.81 to -0.03). The rank-768 LoRA is not shown non-inferior on MMLU-Redux (-1.32, 90% interval [-2.15, -0.47]): its
+seeds score 36.79 / 39.67 / 35.90. Adding seed-to-seed variation (seed SD pooled over
+the five arms: 1.00 points on MMLU-Redux, 1.84 on ARC, 10 degrees of freedom), self-fusion, the rank-32 LoRA and the
+train-time shuffle stay non-inferior on MMLU-Redux (lower bounds -0.47, -0.56, -0.86). On ARC only the rank-32 LoRA
+does (-1.78; self-fusion misses at -2.02), and not when each arm's own seed variance is used: there 2 points is about
+the seed SD of a single run. "Not shown" is inconclusive: no interval
+lies wholly below -2. More than three seeds per arm would be needed to settle ARC at this margin
+(`experiments/c2c/equivalence.json`).
 
 **Reading.** At this scale and budget the C2C gain can be reproduced without the sharer: a rank-32 LoRA on the receiver
 alone is non-inferior to the projector at our pre-registered 2-point margin on MMLU-Redux, across seeds. On ARC the
 controls are consistent with matching, but that is not established across seeds, and we do not claim the recipes are
-equivalent. A matched sharer may add on
+equivalent. The parameter-matched rank-768 LoRA is the exception on MMLU-Redux: it is unstable across seeds and
+recovers 65% of C's gain there on average. A matched sharer may add on
 the order of 1 point on ARC (+0.87, paired SE 0.44). The eval-time shuffle detects no item-level sharer transfer (+0.18
 points, paired SE 0.12), which does not exclude a small one; the
 self-fusion and train-time shuffle rows widen that, but only for these two small models at this budget. An independent
@@ -220,11 +230,11 @@ full data; (c)-(g): the 10% recipe, reference gain = own fuser C.
 | (a) C2C gain over the receiver, released fuser, our harness | A − receiver | +7.83 | +14.61 | 100% (reference for (b)) |
 | (b) item-level sharer content at test time | A − E (one greedy run each) | −0.07 | +0.87 | −1% / 6% |
 | (b′) same, pooled over 19,624 items of all four sets, paired SE | A − E, E split | +0.18 (0.12) pooled | | 2% of +10.55 (derived) |
-| (c) C2C gain at 10% data, own fuser C (2 seeds) | C − receiver | +3.70 | +9.53 (derived) | 100% (reference for (d)-(g)) |
-| (d) second model replaced by a copy of the receiver | S − receiver (3 seeds) | +4.84 | +9.25 | 131% / 97% (derived) |
-| (e) item-matched sharer caches removed from training | N − receiver (1 seed) | +4.39 | +7.66 | 119% / 80% (derived) |
-| (f) sharer and projector removed, parameter-matched LoRA r768 on the receiver | L768 − receiver (2 seeds) | +3.20 | +10.14 | 86% / 106% (derived) |
-| (g) sharer and projector removed, LoRA r32 (4% of the projector) | L32 − receiver (3 seeds) | +4.81 | +9.69 | 130% / 102% (derived) |
+| (c) C2C gain at 10% data, own fuser C (3 seeds) | C − receiver | +3.74 | +8.35 | 100% (reference for (d)-(g)) |
+| (d) second model replaced by a copy of the receiver | S − receiver (3 seeds) | +4.84 | +9.25 | 129% / 111% (derived) |
+| (e) item-matched sharer caches removed from training | N − receiver (3 seeds) | +4.42 | +8.61 | 118% / 103% (derived) |
+| (f) sharer and projector removed, parameter-matched LoRA r768 on the receiver | L768 − receiver (3 seeds) | +2.42 | +9.31 | 65% / 111% (derived) |
+| (g) sharer and projector removed, LoRA r32 (4% of the projector) | L32 − receiver (3 seeds) | +4.81 | +9.69 | 129% / 116% (derived) |
 | (h) sharer removed from the text channel | T − A two-stage (receiver writes its own text) | +0.92 | +0.09 | — |
 | (i) sharer and projector removed at full data, LoRA r32 (1 seed) | L32-full − receiver vs (a) | +7.48 | +12.00 | 96% / 82% (derived) |
 
@@ -470,6 +480,14 @@ answerable rows given the correct bridge, below the pre-registered 0.60, so its 
 0.05-0.06 AURC edge of the soft handoff at tier 4 is a result for small fine-tuned specialists on synthetic data. What
 carries to 7B is the 2x2's other axis: gate on the reader.
 
+A pre-registered follow-up varied the reader's size with the same writer (Qwen3 0.6B, 1.7B and 4B readers, and a
+0.6B reader with a 0.5B writer) to ask whether the reader's size explains the difference from tier 2. Neither
+pre-registered explanation met its criterion. The reader's margin is the better gate at every rung and seed (by
+0.09-0.26 AURC), so the tier 2 pattern does not return with a small reader. Soft and text are level at 4B, and at
+1.7B on one seed of three (soft worse by 0.02 on the other two). The two 0.6B readers answer only 0.18 of answerable
+rows given the correct bridge, below the 0.30 set in advance for reading a rung, so their soft edge (0.05-0.07) is
+not interpreted.
+
 **Table 3.** Tier 2 2x2, channel x gating signal: AURC (lower is better) with person-clustered bootstrap 95% CI.
 text/writer is C6-tau. T* is chosen on a calibration criterion without the scored rows (2-fold cross-fit by person on
 confab_fresh); T = 0.5 is the pre-registered value.
@@ -620,7 +638,7 @@ specialist sets) against every generalist checkpoint, one point per seed. Data: 
 Retrained specialists: 0.203, 0.347, 0.232, 0.263, 0.437, 0.144, 0.116, 0.117 GPU-h (sum 1.859); the router is shared by both sets. G at N = 8 is the one generalist run that reached the bar (`c1cot17e-n8-tier4-s44`, 2.819 GPU-h total, 11500 steps); the other seeds and N give G as a lower bound (`experiments/tier4/results.md` break-even table).
 Sources: `freeze/tier4/s_of_n.json`, `freeze/tier4/b_of_n8.json`, `freeze/tier4/runs/spec-d{0..7}u-tier4-s0/summary.json`, `experiments/tier4/results.md` (G).
 
-## 6. Negative results: the gates, the one-way test of inhibition, and tier 3
+## 6. Negative results: the gates, inhibition, and tier 3
 
 **The dead gate (tier 1b).** The first step bridge used a gate m = clamp(tanh(s), 0, 1), zero-initialised so that
 step 0 reproduces the reader exactly. Early in training the digit head is random, so opening the gate hurts; s goes
@@ -640,9 +658,38 @@ which rules out the 3:1 imbalance. H3 fails with the signal present.
 
 **What this does and does not test.** H3 as run is one direction (A's write into B) and one mechanism (a gate
 learned end to end from the writer's state, with no confidence input). The failure is that this gate did not learn to
-close. It is not a test of inhibition between equal parts, in both directions, driven by each part's confidence; that
-design was not run. The nearest evidence we have is Section 4: with nothing trained, confidence used as the control
-signal does decide well when a part's contribution should be used, and the reader's own margin is the better signal.
+close. It is not a test of inhibition in both directions, driven by each part's confidence. We ran that test
+afterwards, with nothing trained.
+
+**Two-way, confidence-driven inhibition (pre-registered, training-free).** *Inhibition* here is a continuous scaling
+toward zero of one part's contribution, set by a confidence signal, before the answer is computed. Per row the
+reader B runs twice, once with A's soft handoff written and once with the span hidden, and a write weight w blends
+the two passes' first-answer-token logits. A's direction sets w from A's top-token mass; B's direction sets it from
+B's margin when answering alone; two-way is their product. Each gate is a sigmoid on a clipped, standardised signal
+with its start at the base rate (the gate rule below); the gates and T were chosen on a selection split and committed
+before the test split was opened. J is the mean accuracy on fresh 2-hop chains and on type-matched distractors.
+
+| arm | J | chains | distractors, matched | confabulation AURC |
+|---|---|---|---|---|
+| always write (C3-soft) | 0.783 | 0.944 | 0.621 | 0.303 |
+| A's confidence scales its write | 0.827 | 0.941 | 0.712 | 0.226 |
+| B's confidence suppresses the write | 0.969 | 0.944 | 0.993 | 0.305 |
+| both (two-way) | 0.968 | 0.941 | 0.996 | 0.227 |
+| select the finished answer with the larger margin | 0.967 | 0.943 | 0.990 | 0.304 |
+| oracle | 0.971 | 0.944 | 0.997 | 0.303 |
+| two-way, confidences shuffled across rows (3 seeds) | 0.703-0.707 | 0.572-0.577 | 0.834-0.837 | 0.429-0.458 |
+
+The reader's direction removes the interference: +0.372 [0.340, 0.403] on matched distractors at zero cost on chains.
+It is the confidence that does it (two-way minus shuffled, +0.262 to +0.265 on three derangements). Two directions do
+not beat one (-0.0002 [-0.002, 0.002]), and the graded gate does not beat selecting between the two finished answers
+(+0.002 [-0.001, 0.005]). Under the pre-registered readings this is *one direction suffices*, with the qualifier
+*inhibition equals selection*. Outside the decision rule, A's direction lowers the confabulation AURC from 0.303 to
+0.227, which B's direction alone does not. A second setting, two peers decoding one answer from a weighted mixture of
+their next-token distributions, was *not supported*: mutual inhibition equals each part attenuating itself (+0.000
+[-0.003, 0.003] on tier 2; -0.002 and -0.001 on two tier 4 specialist pairs) and sits 0.10-0.41 below the oracle. So
+H3's failure was the learned gate's, not the signal's: the reader's confidence is enough to decide when a write
+should be used, in line with Section 4, but nothing here needed a graded or mutual mechanism. One tier 2 specialist
+pair; the three "seeds" are derangement seeds and bootstrap draws, since nothing trains.
 
 **What held around H3.** Hiding the irrelevant phrase from the reader helps by +0.408 / +0.399 on the two distractor
 splits (pre-registered, holds). The hide gate learned to hide. Gating cost nothing on the main task (0.934 against
@@ -667,7 +714,7 @@ questions), so the encoder and data were sound. The tier was cut under its pre-s
 - A BTX-style mixture of A and B at tier 1 (MLP experts, averaged shared weights, only the token routers trained):
   0.041.
 - Training-free KV-cache handoff: 0.005 (Section 2).
-- Bidirectional round trip, mutual (two-way, confidence-driven) inhibition, cross-vocabulary pairs: designed, not run.
+- Bidirectional round trip, cross-vocabulary pairs: designed, not run.
 
 ## Limitations
 
@@ -683,7 +730,7 @@ questions), so the encoder and data were sound. The tier was cut under its pre-s
 - **One direction.** Every run is A to B. Nothing here tests a bidirectional channel.
 - **Same vocabulary.** The channel in Sections 3-5 relies on the writer and reader sharing a tokenizer.
 - **The reader.** What a reader does with a soft token depends on its training (Section "Scope and framing").
-- **Seeds below three** in the C2C controls are listed in Section 1.
+- **Seeds.** The full-data LoRA in Section 1 has one seed; every other C2C arm has three.
 - **GPU-hours.** Tier 1 step arms carry a bound; about 17 GPU-h of tier 4 evaluation is uninstrumented.
 
 ## Conclusion
@@ -697,8 +744,9 @@ space, with nothing trained (Section 3), and in the one setting where we tested 
 distribution, the top token's mass (Section 4). A soft channel should be compared with confidence-gated text: on our
 synthetic tiers the soft handoff is better calibrated by 0.05-0.06 AURC, and between 7B and 8B models on real questions
 the two are level, while gating on the reader's margin beats gating on writer confidence there (Section 4).
-Composition's measured advantage is cost, to update and per query, not accuracy (Section 5). The learned gates and the
-one-way test of inhibition failed, and mutual, confidence-driven inhibition was not tested (Section 6).
+Composition's measured advantage is cost, to update and per query, not accuracy (Section 5). The learned gates failed. With nothing trained, the reader's own confidence removes the interference the learned
+gate left, and that is selection: neither a graded gate nor a second direction of inhibition added anything
+measurable (Section 6).
 
 ## References
 

@@ -872,4 +872,68 @@ through the peer decode (12 a_train rows, 12 B-only questions behind joint_ood_k
 
 ### Two-way inhibition: run log
 
-(empty until the landmark job runs)
+**2026-11-29, queue jobs `20261129032303-8ce4` (landmarks), `-78e6` (select), `20261129122511-119f` (test),
+`-d536` and `20261129122512-484c` (tier 4 peers, orig and u); 0.36 GPU-h measured in total against 2.5 planned.**
+Summaries: `experiments/tier2/inhibition/` (`qgates.json`, `select.json` committed at `f161b46` before the test
+split opened; `summary.json`; `select_tier4.json`, `tier4_p_orig.json`, `tier4_p_u.json`).
+
+**Q-gates (selection split): all hold.** Q-a 0.362 (bar 0.10), Q-b 0.957 (0.30), Q-c AUC 0.998 (0.70), Q-d AUC
+0.917 / 0.976 for A / B (0.70), Q-e 0.999 on each derangement (0.90). R0 reproduces the frozen landmarks exactly
+(0.944 / 0.621 / 0.662). Selection: T 0.5, k_A 1, tau_A -2.690, k_B 8, tau_B -0.402, lambda 0.5; peer gates k 8.
+
+**Part R (the write into B), test split.** J = mean accuracy on joint_fresh_key and dis_fresh_matched; intervals
+are person-clustered paired bootstraps, 1,000 draws.
+
+| arm | J | joint | dis matched | dis mismatched | confab AURC |
+|---|---|---|---|---|---|
+| R0, always write (C3-soft) | 0.783 | 0.944 | 0.621 | 0.662 | 0.303 |
+| R1, A's confidence scales its write | 0.827 | 0.941 | 0.712 | 0.771 | 0.226 |
+| R2, B's confidence suppresses the write | 0.969 | 0.944 | 0.993 | 0.985 | 0.305 |
+| R3, both | 0.968 | 0.941 | 0.996 | 0.990 | 0.227 |
+| R-pick (choose between two finished answers) | 0.967 | 0.943 | 0.990 | 0.992 | 0.304 |
+| R-hard (0/1 gate) | 0.969 | 0.944 | 0.994 | 0.986 | 0.300 |
+| R-oracle | 0.971 | 0.944 | 0.997 | 0.999 | 0.303 |
+| R-shuf, 3 derangements | 0.703 to 0.707 | 0.572 to 0.577 | 0.834 to 0.837 | 0.840 to 0.855 | 0.429 to 0.458 |
+| text, c6s | 0.786 | 0.949 | 0.622 | 0.669 | |
+| R3-signed (exploratory) | 0.968 | identical to R3 | | | |
+| R3-emb (exploratory) | 0.680 | 0.937 | 0.423 | 0.440 | 0.218 |
+
+| id | number | holds? |
+|---|---|---|
+| HI-1 | R2 - R0 on dis matched +0.372 [0.340, 0.403]; joint cost 0.000 [0, 0] | yes |
+| HI-2 | J(R3) - max(J(R1), J(R2)) -0.0002 [-0.002, 0.002] | no |
+| HI-3 | J(R3) - J(R-shuf) +0.262 to +0.265, every interval above 0.245 | yes |
+| HI-4 | J(R3) - J(R-pick) +0.002 [-0.001, 0.005] | no |
+| HI-5 | AURC(R3) - AURC(R0) on confab_fresh -0.077 [-0.090, -0.063] | yes |
+
+**Reading, Part R: One direction suffices, with the qualifier Inhibition equals selection.** The reader's own
+confidence removes the interference (0.621 -> 0.993 on distractors, 0.003 under the oracle) at no cost on chains.
+The second direction adds nothing to J; choosing between two finished answers does as well as the graded gate.
+Outside the decision rule: the writer's direction (R1, and inside R3) lowers the confabulation AURC from 0.303 to
+0.227, which R2 alone does not; R3 - R-oracle on J is -0.002 [-0.004, -0.0001].
+
+**Part P (two peers decoding together), pooled a_id_test + b_id_test.**
+
+| arm | tier 2 | tier 4 orig | tier 4 u |
+|---|---|---|---|
+| P0, equal weights | 0.709 | 0.641 | 0.440 |
+| P-self | 0.734 | 0.691 | 0.454 |
+| P2, mutual inhibition | 0.734 | 0.689 | 0.453 |
+| P-wta | 0.773 | 0.685 | 0.448 |
+| P-oracle | 0.831 | 0.863 | 0.867 |
+| P-shuf, 3 derangements | 0.654 to 0.656 | 0.612 to 0.627 | 0.466 to 0.472 |
+| P2 - P-self | +0.000 [-0.003, 0.003] | -0.002 [-0.005, 0.001] | -0.001 [-0.004, 0.003] |
+| P-oracle - P2 | 0.097 | 0.174 | 0.414 |
+| P2 - P-wta | -0.039 [-0.047, -0.030] | +0.005 [0.001, 0.008] | +0.006 [0.001, 0.011] |
+| HP-1 / HP-2 | no / no | no / yes | no / yes |
+
+**Reading, Part P: Not supported (HP-1 fails) in all three settings.** Mutual inhibition equals self-attenuation
+and sits 0.10 to 0.41 below the oracle; on tier 2, winner-take-all beats it. On the tier 4 u set P2 does not beat
+its shuffled controls (-0.013 to -0.019, intervals include 0), and Q-d there holds through part A only (AUC 0.803
+/ 0.600).
+
+**Predictions against the result.** Right: the Q-gates, `c_B0` AUC above 0.90, HI-1, HI-2 fails, HI-3, HI-4
+fails, HP-2 fails on tier 2. Wrong: HP-1 (Q-d held and HP-1 still failed); HP-2 holds on tier 4, by 0.005.
+
+**Limits.** One tier 2 specialist pair; nothing trained, so the three "seeds" are derangement seeds and bootstrap
+draws. The paper is not edited from this result without the owner.

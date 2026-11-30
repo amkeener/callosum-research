@@ -1,0 +1,69 @@
+{
+ "gates": {
+  "P-a": {
+   "value": 0.414,
+   "need": ">= 0.6",
+   "ok": false
+  },
+  "P-b": {
+   "value": 0.292,
+   "need": ">= 0.25",
+   "ok": true
+  },
+  "P-c": {
+   "value": 1.0,
+   "need": ">= 0.98",
+   "ok": true
+  },
+  "P-d": {
+   "value": {
+    "shuftext": 0.034,
+    "shufsoft": 0.026,
+    "c2": 0.122
+   },
+   "need": "<= c2 + 0.05",
+   "ok": true
+  },
+  "P-e": {
+   "value": {
+    "known": 0.738,
+    "withheld": 0.126
+   },
+   "need": "known >= 0.7, withheld <= 0.5",
+   "ok": true
+  },
+  "P-f": {
+   "value": {
+    "soft": 0.282,
+    "text": 0.366
+   },
+   "need": "soft >= 0.5 x text",
+   "ok": true,
+   "any_grid_point": true
+  }
+ },
+ "void": true,
+ "p_f": true,
+ "text_bar": "textwu",
+ "text_bar_aurc_cal": {
+  "text": 0.5246,
+  "textwu": 0.3518
+ },
+ "known_accuracy": {
+  "c6o": 0.414,
+  "c2": 0.122,
+  "text": 0.366,
+  "shuftext": 0.034,
+  "soft": 0.282,
+  "shufsoft": 0.026
+ },
+ "n": 1000,
+ "landmarks": {
+  "writer_unknown_rate_wu": {
+   "known": 0.142,
+   "withheld": 0.848
+  },
+  "writer_closed_book": 0.183,
+  "reader_closed_book": 0.074
+ }
+}

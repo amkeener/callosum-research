@@ -192,8 +192,7 @@ Path: **U** = uncached step path, **C** = cached step path, **n/a** = no writer 
 Every job here ran through the host GPU queue on one card. **Measured** = wall-clock the job held its card, from
 the creation time of its queue log to the queue's `ended` stamp (`~/.local/state/gpu-queue/{logs,done}/`); a
 queue estimate (`est_min`) is never used as a figure. Hours include model loading and failed attempts. Jobs
-still running or pending on 2026-11-29 06:30 UTC (C s44, L768 s44, the reader-size ladder, the two-way
-inhibition jobs, N s44, N-best) are not listed; they are added when they end.
+still running or pending on 2026-11-29 06:30 UTC (N-best) are not listed; they are added when they end.
 
 | job (queue id) | what | exit | measured h |
 |---|---|---|---|
@@ -208,10 +207,17 @@ inhibition jobs, N s44, N-best) are not listed; they are added when they end.
 | `20261128181722-f095` | 7B P1 held-out `test`, 3 data seeds | 0 | 5.98 |
 | `20261128181722-f19b` | 7B P2 `cal` (void at P-a, exit 4 by design) | 4 | 0.67 |
 | `20261129012752-7982` | C2C control N, seed 44, crashed (evals on the wrong card, out of memory) | 1 | 0.37 |
-| **total** | | | **22.66** |
+| `20261129022409-1826` | 7B reader-size ladder, four rungs (cal + test, 3 data seeds each) | 0 | 9.90 |
+| `20261129032303-8ce4`, `-78e6` | two-way inhibition: landmarks and Q-gates, selection | 0 | 0.08 |
+| `20261129122511-119f` | two-way inhibition: held-out test, Parts R and P | 0 | 0.15 |
+| `20261129122511-d536`, `20261129122512-484c` | two-way inhibition: tier 4 peer replication, orig and u | 0 | 0.13 |
+| `20261128172702-5edc` | C2C fuser C, seed 44 (train + evals) | 0 | 11.90 |
+| `20261128172702-5a11` | C2C control L768, seed 44 (train + evals) | 0 | 8.42 |
+| `20261129122512-d1f4` | C2C control N, seed 44 (train + evals) | 0 | 13.15 |
+| **total** | | | **66.39** |
 
-By experiment: 7B scale check 8.60 (against a plan of about 17, hard stop 24); C2C seeds 12.66; tier 4
-follow-ups 1.42.
+By experiment: 7B scale check 8.60 (against a plan of about 17, hard stop 24) plus its reader-size ladder 9.90
+(planned at about 5); C2C seeds 46.13; tier 4 follow-ups 1.42; two-way inhibition 0.36.
 
 The paper's "1.7 GPU-h to the recall bar" for the seed-44 generalist (1.7251) is **derived**, not a job in this
 table: it is that run's training time up to step 7,000, read from the original training log; the 0.85 h job above

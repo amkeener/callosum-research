@@ -202,7 +202,9 @@ Details and per-seed tables are in the run log below; summaries in `experiments/
   S-paper: -0.016 / -0.010 / +0.005, every interval includes 0. G_text -0.109 / -0.120 / -0.103 and G_soft
   -0.123 / -0.120 / -0.103, every interval below 0.
 - **P2 (same-model replication): void.** P-a fails on `cal` (0.524 against the 0.60 bar); `test` stayed closed.
-- **Reader-size ladder (exploratory): running;** no result recorded yet.
+- **Reader-size ladder (exploratory): done. Reading under the rule fixed in advance: neither / mixed.** "Reader size
+  explains it" is not supported at any rung; "context explains it" misses its criterion at r17 by one seed, and r06
+  and s06 are too weak to interpret. Table in the ladder section's result entry.
 
 ## Run log
 
@@ -277,3 +279,37 @@ not extended. No ladder result changes P1's reading or the paper's 7B claim; it 
 **Prediction (a bet):** context explains it; P-a fails at r06 and s06.
 
 Run: `experiments/gpuq/scale7b_ladder.sh r06|r17|r4|s06` through the GPU queue, one lane, about 5 GPU-h in total.
+
+### Ladder result (2026-11-29, queue job `20261129022409-1826`, 9.90 h measured on one card)
+
+S-paper, test, data seeds 0 / 1 / 2, 3,000 rows each; intervals are the clustered paired bootstrap. "Oracle known" is
+the reader's known-row accuracy given the oracle bridge on `cal` (P-a; the interpretability bar is 0.30).
+
+| pair | reader | oracle known | T*, K* | G_text (text/reader - text/writer) | C (soft/reader - text/reader) | D (soft/reader - text bar) |
+|---|---|---|---|---|---|---|
+| r06 | 0.6B | 0.182 | 6, 64 | -0.261 / -0.243 / -0.247, all below 0 | -0.046 / -0.045 / -0.058, all below 0 | -0.125 / -0.089 / -0.114, all below 0 |
+| r17 | 1.7B | 0.414 | 12, 64 | -0.149 / -0.169 / -0.159, all below 0 | -0.001 / +0.026 / +0.018; includes 0 on seed 0 only ([+0.007, +0.043], [+0.001, +0.035] on seeds 1, 2) | -0.005 / +0.002 / +0.010, all include 0 |
+| r4 | 4B | 0.594 | 6, 64 | -0.095 / -0.090 / -0.102, all below 0 | -0.002 / -0.003 / +0.002, all include 0 | +0.021 / +0.030 / +0.021, all include 0 |
+| (P1) | 8B | 0.646 | 8, 8 | -0.109 / -0.120 / -0.103, all below 0 | -0.010 / -0.001 / -0.004; seed 0 touches 0 | -0.015 / -0.010 / +0.005, all include 0 |
+| s06 | 0.6B, writer 0.5B | 0.182 | 3, 64 | -0.118 / -0.112 / -0.121, all below 0 | -0.072 / -0.071 / -0.078, all below 0 | -0.096 / -0.092 / -0.098, all below 0 |
+
+- **P-gates (reported, not closing):** P-a fails at every ladder rung (0.182 / 0.414 / 0.594 / 0.182 against 0.60);
+  P-b fails at r06 and s06 (0.146 against 0.25); P-e fails at s06 (the 0.5B writer); P-c, P-d, P-f hold everywhere.
+  No T* is at the grid's top.
+- **Reading, by the rule fixed in advance: neither / mixed.**
+  - r06 and s06 are under the 0.30 bar (0.182), so those rungs are not interpreted.
+  - r17 is interpretable. G_text is below 0 on all three seeds, which rules out "reader size explains it" there
+    (that reading needs G_text at or above 0). "Context explains it" also needs C's interval to include 0 on at
+    least two seeds; it does on one. On the other two the soft handoff is slightly *worse* than text under the
+    reader's margin (+0.026, +0.018), the opposite sign from tier 2.
+  - r4 (not part of either reading) shows the P1 pattern: G_text below 0, C level.
+- **What can be said.** At every rung and seed the reader's margin is the better gate (G_text from -0.09 to -0.26),
+  so the tier 2 pattern, where the writer's confidence was the gate to beat, does not return when the reader is
+  small. The soft channel's edge over text under the same gate (C below 0) appears only at the two rungs whose
+  readers are too weak to interpret (known-row accuracy 0.13-0.20 with the soft handoff, 0.05 at s06), and is absent
+  or reversed from 1.7B up.
+- **Prediction:** "P-a fails at r06 and s06" held (it also fails at r17 and r4). "Context explains it" did not meet
+  its criterion.
+- Known-row accuracy on test, text / soft: r06 0.186 / 0.133; r17 0.396 / 0.310; r4 0.524 / 0.510; s06 0.122 / 0.052
+  (means over seeds). The soft handoff costs accuracy at the small readers.
+- Summaries: `experiments/scale7b/results/{r06,r17,r4,s06}/`. No ladder result changes P1's reading.

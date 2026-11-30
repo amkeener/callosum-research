@@ -1,0 +1,90 @@
+{
+ "peer_orig": {
+  "k": 1.0,
+  "gate_a": {
+   "signal": "margin_a",
+   "mu": 4.30745703125,
+   "sd": 3.4997575759178994,
+   "k": 1.0,
+   "tau": -0.03509629071465664,
+   "base_rate": 0.5,
+   "mean_gate": 0.5,
+   "n": 2000
+  },
+  "gate_b": {
+   "signal": "margin_b",
+   "mu": 5.85923046875,
+   "sd": 4.076977988822974,
+   "k": 1.0,
+   "tau": -0.013892105253798415,
+   "base_rate": 0.5,
+   "mean_gate": 0.5000000000000001,
+   "n": 2000
+  },
+  "k_scores_acc_sel_Pself": {
+   "1": 0.882,
+   "2": 0.8805,
+   "4": 0.8755,
+   "8": 0.866
+  },
+  "base_rate_a": 0.5,
+  "base_rate_b": 0.5,
+  "n": 2000,
+  "a": "/path/to/host-disk/backups/callosum/freeze-2026-11-03/tier4/runs/spec-d0-tier4-s0/final",
+  "b": "/path/to/host-disk/backups/callosum/freeze-2026-11-03/tier4/runs/spec-d1-tier4-s0/final",
+  "git_head": "c1ae1a3",
+  "timestamp": "2026-11-29T12:37:11Z",
+  "files": [
+   "d0_inline_test",
+   "d1_inline_test"
+  ],
+  "data_sha256": {
+   "d0_inline_test": "8a556f0ff57a0eee63b3d4e45a5ccb314376da7ba257459632cacc77ada389a9",
+   "d1_inline_test": "475d46de59f438eaccd3b8b110350259797e0c9b5971d7c9c1aa545bde64c32d"
+  }
+ },
+ "peer_u": {
+  "k": 1.0,
+  "gate_a": {
+   "signal": "margin_a",
+   "mu": 4.84401171875,
+   "sd": 3.5179415230610545,
+   "k": 1.0,
+   "tau": -0.028470480220835676,
+   "base_rate": 0.5,
+   "mean_gate": 0.5,
+   "n": 2000
+  },
+  "gate_b": {
+   "signal": "margin_b",
+   "mu": 7.38437890625,
+   "sd": 4.520185023882456,
+   "k": 1.0,
+   "tau": -0.012000346933831674,
+   "base_rate": 0.5,
+   "mean_gate": 0.5000000000000001,
+   "n": 2000
+  },
+  "k_scores_acc_sel_Pself": {
+   "1": 0.7155,
+   "2": 0.714,
+   "4": 0.712,
+   "8": 0.7
+  },
+  "base_rate_a": 0.5,
+  "base_rate_b": 0.5,
+  "n": 2000,
+  "a": "/path/to/host-disk/backups/callosum/freeze-2026-11-03/tier4/runs/spec-d0u-tier4-s0/final",
+  "b": "/path/to/host-disk/backups/callosum/freeze-2026-11-03/tier4/runs/spec-d1u-tier4-s0/final",
+  "git_head": "c1ae1a3",
+  "timestamp": "2026-11-29T12:40:08Z",
+  "files": [
+   "d0_inline_test",
+   "d1_inline_test"
+  ],
+  "data_sha256": {
+   "d0_inline_test": "8a556f0ff57a0eee63b3d4e45a5ccb314376da7ba257459632cacc77ada389a9",
+   "d1_inline_test": "475d46de59f438eaccd3b8b110350259797e0c9b5971d7c9c1aa545bde64c32d"
+  }
+ }
+}

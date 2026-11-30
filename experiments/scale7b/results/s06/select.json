@@ -1,0 +1,227 @@
+{
+ "T": 3.0,
+ "K": 64,
+ "T_acc": 16.0,
+ "K_acc": 64,
+ "score": "final_margin",
+ "scoring": "paper",
+ "at_grid_top": false,
+ "grid": [
+  {
+   "T": 0.5,
+   "K": 8,
+   "aurc": 0.5051,
+   "aurc_writer_gate": 0.6499,
+   "accuracy": 0.396,
+   "accuracy_known": 0.108,
+   "accuracy_withheld": 0.684
+  },
+  {
+   "T": 0.5,
+   "K": 64,
+   "aurc": 0.5038,
+   "aurc_writer_gate": 0.6491,
+   "accuracy": 0.397,
+   "accuracy_known": 0.11,
+   "accuracy_withheld": 0.684
+  },
+  {
+   "T": 0.7,
+   "K": 8,
+   "aurc": 0.5006,
+   "aurc_writer_gate": 0.6484,
+   "accuracy": 0.403,
+   "accuracy_known": 0.11,
+   "accuracy_withheld": 0.696
+  },
+  {
+   "T": 0.7,
+   "K": 64,
+   "aurc": 0.4984,
+   "aurc_writer_gate": 0.6476,
+   "accuracy": 0.404,
+   "accuracy_known": 0.112,
+   "accuracy_withheld": 0.696
+  },
+  {
+   "T": 1.0,
+   "K": 8,
+   "aurc": 0.4953,
+   "aurc_writer_gate": 0.6453,
+   "accuracy": 0.409,
+   "accuracy_known": 0.112,
+   "accuracy_withheld": 0.706
+  },
+  {
+   "T": 1.0,
+   "K": 64,
+   "aurc": 0.4901,
+   "aurc_writer_gate": 0.6423,
+   "accuracy": 0.413,
+   "accuracy_known": 0.116,
+   "accuracy_withheld": 0.71
+  },
+  {
+   "T": 1.5,
+   "K": 8,
+   "aurc": 0.4873,
+   "aurc_writer_gate": 0.6422,
+   "accuracy": 0.417,
+   "accuracy_known": 0.11,
+   "accuracy_withheld": 0.724
+  },
+  {
+   "T": 1.5,
+   "K": 64,
+   "aurc": 0.4768,
+   "aurc_writer_gate": 0.6352,
+   "accuracy": 0.427,
+   "accuracy_known": 0.112,
+   "accuracy_withheld": 0.742
+  },
+  {
+   "T": 2.0,
+   "K": 8,
+   "aurc": 0.4803,
+   "aurc_writer_gate": 0.6339,
+   "accuracy": 0.427,
+   "accuracy_known": 0.112,
+   "accuracy_withheld": 0.742
+  },
+  {
+   "T": 2.0,
+   "K": 64,
+   "aurc": 0.4581,
+   "aurc_writer_gate": 0.6339,
+   "accuracy": 0.438,
+   "accuracy_known": 0.096,
+   "accuracy_withheld": 0.78
+  },
+  {
+   "T": 3.0,
+   "K": 8,
+   "aurc": 0.4681,
+   "aurc_writer_gate": 0.6349,
+   "accuracy": 0.432,
+   "accuracy_known": 0.102,
+   "accuracy_withheld": 0.762
+  },
+  {
+   "T": 3.0,
+   "K": 64,
+   "aurc": 0.4402,
+   "aurc_writer_gate": 0.623,
+   "accuracy": 0.449,
+   "accuracy_known": 0.084,
+   "accuracy_withheld": 0.814
+  },
+  {
+   "T": 4.0,
+   "K": 8,
+   "aurc": 0.4543,
+   "aurc_writer_gate": 0.6347,
+   "accuracy": 0.439,
+   "accuracy_known": 0.094,
+   "accuracy_withheld": 0.784
+  },
+  {
+   "T": 4.0,
+   "K": 64,
+   "aurc": 0.4492,
+   "aurc_writer_gate": 0.6079,
+   "accuracy": 0.461,
+   "accuracy_known": 0.074,
+   "accuracy_withheld": 0.848
+  },
+  {
+   "T": 6.0,
+   "K": 8,
+   "aurc": 0.4492,
+   "aurc_writer_gate": 0.6262,
+   "accuracy": 0.443,
+   "accuracy_known": 0.094,
+   "accuracy_withheld": 0.792
+  },
+  {
+   "T": 6.0,
+   "K": 64,
+   "aurc": 0.4509,
+   "aurc_writer_gate": 0.6262,
+   "accuracy": 0.462,
+   "accuracy_known": 0.05,
+   "accuracy_withheld": 0.874
+  },
+  {
+   "T": 8.0,
+   "K": 8,
+   "aurc": 0.4513,
+   "aurc_writer_gate": 0.6219,
+   "accuracy": 0.448,
+   "accuracy_known": 0.094,
+   "accuracy_withheld": 0.802
+  },
+  {
+   "T": 8.0,
+   "K": 64,
+   "aurc": 0.4604,
+   "aurc_writer_gate": 0.632,
+   "accuracy": 0.462,
+   "accuracy_known": 0.042,
+   "accuracy_withheld": 0.882
+  },
+  {
+   "T": 12.0,
+   "K": 8,
+   "aurc": 0.4551,
+   "aurc_writer_gate": 0.6278,
+   "accuracy": 0.446,
+   "accuracy_known": 0.082,
+   "accuracy_withheld": 0.81
+  },
+  {
+   "T": 12.0,
+   "K": 64,
+   "aurc": 0.4665,
+   "aurc_writer_gate": 0.6261,
+   "accuracy": 0.466,
+   "accuracy_known": 0.042,
+   "accuracy_withheld": 0.89
+  },
+  {
+   "T": 16.0,
+   "K": 8,
+   "aurc": 0.4547,
+   "aurc_writer_gate": 0.623,
+   "accuracy": 0.451,
+   "accuracy_known": 0.082,
+   "accuracy_withheld": 0.82
+  },
+  {
+   "T": 16.0,
+   "K": 64,
+   "aurc": 0.4676,
+   "aurc_writer_gate": 0.6221,
+   "accuracy": 0.469,
+   "accuracy_known": 0.04,
+   "accuracy_withheld": 0.898
+  },
+  {
+   "T": 24.0,
+   "K": 8,
+   "aurc": 0.4556,
+   "aurc_writer_gate": 0.6163,
+   "accuracy": 0.457,
+   "accuracy_known": 0.082,
+   "accuracy_withheld": 0.832
+  },
+  {
+   "T": 24.0,
+   "K": 64,
+   "aurc": 0.4681,
+   "aurc_writer_gate": 0.6285,
+   "accuracy": 0.469,
+   "accuracy_known": 0.038,
+   "accuracy_withheld": 0.9
+  }
+ ]
+}

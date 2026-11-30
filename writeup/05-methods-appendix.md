@@ -164,11 +164,11 @@ hop of every joint training chain, and one phrasing per relation of each unknown
 unknown-entity test chains (8,184 / 10,000 / 10,000 rows) and is never used for selection.
 
 **C2C harness (tier 0).** The harness is the C2C authors' code at commit `bdb932aa` with the released fuser, run in
-its receiver, sharer, two-stage and fused modes. Our arms: C, a projector retrain at 10% of the data (seeds 42, 43);
+its receiver, sharer, two-stage and fused modes. Our arms: C, a projector retrain at 10% of the data (seeds 42-44);
 E, the released fuser fed the previous item's sharer cache at test time; S, self-fusion with a second frozen
-Qwen3-0.6B as sharer and a 529M projector (seeds 42-44); N, a projector trained on shuffled sharer caches (1 seed);
+Qwen3-0.6B as sharer and a 529M projector (seeds 42-44); N, a projector trained on shuffled sharer caches (seeds 42-44);
 L768 and L32, LoRA of rank 768 (484.4M) and rank 32 (20.19M, 1.9% of 2N) on the frozen receiver alone, same data and
-updates; L32-full, the rank-32 LoRA at 500k samples (1 seed); T, the receiver writing its own text context.
+updates (seeds 42-44 each); L32-full, the rank-32 LoRA at 500k samples (1 seed); T, the receiver writing its own text context.
 
 ### A.4 Data
 
@@ -306,7 +306,7 @@ pre-registration with the owner's approval and reported as post hoc.
 
 | abstract claim | status | dated source |
 |---|---|---|
-| (1) C2C controls recover 80-131% of the gain without the sharer or its content | Pre-registered test on the seed means: every control within 2 points of the retrain on the decision benchmarks; all pass. The percentage is a descriptive summary. The interval-based non-inferiority analysis at the same margin was added post hoc (2026-11-28): across seeds it holds on MMLU-Redux for self-fusion, the rank-32 LoRA and the train-time shuffle, and is not established for any control on ARC (inconclusive, not failed). Seeds as of 2026-11-29: C, L768 and the train-time shuffle two each, self-fusion and the rank-32 LoRA three each; third seeds are running | c2c "Phase 0 capacity controls", 2026-10-18; `experiments/c2c/equivalence.json`; `scripts/analysis/c2c_equivalence.py` |
+| (1) C2C controls recover 65-129% of the gain without the sharer or its content | Pre-registered test on the seed means: every control within 2 points of the retrain on the decision benchmarks; all pass. The percentage is a descriptive summary. The interval-based non-inferiority analysis at the same margin was added post hoc (2026-11-28): across seeds it holds on MMLU-Redux for self-fusion, the rank-32 LoRA and the train-time shuffle, and on ARC for the rank-32 LoRA only, under a pooled seed variance (inconclusive elsewhere, not failed); the rank-768 LoRA is not shown non-inferior on MMLU-Redux. Three seeds per arm; the third seeds of C, L768 and the train-time shuffle (and its second) were run after the freeze, 2026-11-28 to 11-30 | c2c "Phase 0 capacity controls", 2026-10-18; `experiments/c2c/equivalence.json`; `scripts/analysis/c2c_equivalence.py` |
 | (1) Item-level transfer +0.18 points (SE 0.12) | Arm E pre-registered with the controls. The free-form split was pre-registered with a null prediction, which holds; its prompt change was not registered | 2026-10-18; commit `f1aabab`, 2026-11-04 |
 | (2) One pass carries only the next-token decision (probes 0.90 against chance) | Diagnostic, run to explain a failed decode on held-out keys; no prediction was written before it | t1 "Training-free pipeline and what A actually exposes" |
 | (2) One writer step per later decision recovers it | Pre-registered go rule (step probe at least 0.5), passed at 0.917. The teacher-forcing prediction of 0.60-0.66 per seed failed (0.49-0.564) | t1 "Phase 1b: writer steps", 2026-10-26; "gate-opening bimodality", 2026-10-27 |
@@ -325,6 +325,8 @@ pre-registration with the owner's approval and reported as post hoc.
 | (5) Cheaper to build on two generalist seeds of three | Post hoc: G from the constant-epoch series (owner revision); not claimed | t4 "Owner revision", "Break-even" |
 | Two learned gates failed | Dead gate: observed, then a pre-registered fix (opens 5 of 5). Saturated gate: half-open and balanced follow-up arms both re-saturate | t1 2026-10-27; t2 "Gate rule and H3 balanced arm" |
 | The inhibition hypothesis failed | Pre-registered (H1-H5): H1, H4, H5 hold, H2 misses, H3 fails with the signal present. The first reading was wrong and was corrected 2026-10-30 | t2 "H3 with two gates: pre-registration", 2026-10-29 |
+| (4) The reader-size ladder: the reader's margin is the better gate at every rung; neither explanation of the tier 2 difference met its criterion | Pre-registered before any run (rungs, the 0.30 interpretability bar, the two readings, predictions). Nothing trained; four rungs, three data seeds each. The two 0.6B-reader rungs fall below the bar and are not interpreted. The recorded prediction ("context explains it") did not meet its criterion | `experiments/scale7b/README.md` "Reader-size ladder" and "Ladder result", 2026-11-29 |
+| A training-free gate on the reader's confidence removes the interference; it equals selection; peer arbitration by mutual inhibition is not supported | Pre-registered before any number (definitions, arms, Q-gates, HI-1 to HI-5, HP-1, HP-2, readings, predictions); the selection was committed before the test split was opened. Nothing trained: one tier 2 specialist pair, three derangement seeds per shuffled control, person-clustered bootstrap, and the peer setting repeated on two tier 4 pairs. The confabulation-AURC observation for the writer's direction is outside the decision rule. Predictions: HP-1 was wrong | t2 "Two-way inhibition: pre-registration" and "run log", 2026-11-29; `experiments/tier2/inhibition/` |
 | Vision tier cut at its precondition | Pre-stated bars, each before its number; the placeholder bars fail and G3 was not taken | t3, 2026-10-30 and 2026-10-31 |
 | Quality at equal total compute is not supported | Gate records: G1 passed on its pre-registered criterion and is unsupported at matched total compute; G2 signed with the claim revised; G4 signed | t1 "G1 decision", 2026-10-26 / 27; t2 "G2 record", 2026-10-30; t4 "G4 reading", 2026-11-03, signed 2026-11-08 |
 
