@@ -8,7 +8,8 @@ findings" at the end; the quotes below are the audited wording, not the current 
 
 **Scope.** One row per substantive claim in the Abstract (A), the Conclusion (C), and the contributions and
 compute paragraphs of "Scope and framing" where they add a claim the abstract lacks (S). Five body sentences
-(B) are included because an abstract or conclusion claim rests on them. 41 rows.
+(B) are included because an abstract or conclusion claim rests on them. 41 rows, plus four rows (R, Table 7) added
+after the audit.
 
 **How to read the tables.**
 
@@ -97,6 +98,22 @@ from per-item rows.
 | B3 | Two-way inhibition paragraph and table (L759-787) | Tier 2 Parts R and P; tier 4 peer replication (jobs `-d536`, `-484c`) | `experiments/tier2/inhibition/summary.json` `arms.*`, `stats.*`, `part_p.*`; `tier4_p_orig.json`, `tier4_p_u.json`: every table cell and every interval in the paragraph matches, including +0.262 to +0.265, -0.0002 [-0.002, 0.002], +0.002 [-0.001, 0.005], +0.000 [-0.003, 0.003], -0.002 and -0.001 (file: -0.0005), 0.10-0.41 below the oracle (J) | Person-clustered paired bootstrap, 1,000 draws | One tier 2 pair; two tier 4 pairs for Part P; derangement seeds | Pre-registered | On the tier 4 retrained pair mutual inhibition does not beat its shuffled control (-0.013 to -0.019, intervals include 0; t2 run log). The paper omits this; it does not change the reading | supported as worded |
 | B4 | "On known chains the two arms tie." (L470) | Tier 4, soft against C6-tau | `frz/tier4/compose_u/rc_oracle_n{4,8}.json` `n{N}_joint_test{2,3}.aurc_ci["c3soft/final_margin - c6/logp_sum"]`: [+0.009, +0.065], [+0.021, +0.082] at N = 4; [+0.031, +0.073], [+0.130, +0.214] at N = 8. Original set: 2-hop intervals include 0; 3-hop [+0.023, +0.082], [+0.021, +0.064]. Accuracy at N = 8: 0.932 / 0.889 against 0.965 / 0.946 (J) | As A9 | As A9 | Q3, Q4 scored descriptively (t4 "G4 reading") | A tie in calibration on known chains. The README's "known chains tie" refers to accuracy by group inside the confabulation set | tighten |
 | B5 | "The second fails: the gap to the generalist does not grow with N on either specialist set." (L456-457) | Tier 4, C6-tau against the generalist's best confidence score | t4r AURC tables. Original set, matched-budget generalists: gap 0.016 (N = 2), 0.021 (N = 8, mean of 3). Retrained set, matched budget: 0.076 [0.038, 0.126] (N = 2), 0.131 (N = 4), 0.120 (N = 8, "gap mean 0.1195", three seeds off zero). Retrained set, constant epoch seed 42: 0.050 / 0.031 / 0.055 (R) | Paired AURC, subject-clustered bootstrap; Q2's rule compares the N = 8 mean gap with the N = 2 gap plus its interval half-width | 1 generalist seed at N = 2 and 4, 3 at N = 8 (matched budget) | Q2 (t4 "Predictions") | On the retrained set against the matched-budget generalists the gap is larger at N = 4 and 8 than at N = 2; by my arithmetic it misses Q2's growth criterion by about 0.001 (0.1195 - 0.0763 = 0.043 against a half-width of 0.044). Q2 was registered for the original set, where the gap is flat | tighten |
+
+## Table 7. Added after the audit: the sequential round trip (2026-11-30)
+
+These rows were checked against the committed JSON by the author of the paper edit, not by the independent auditor
+of Tables 1 to 6; no GPU rerun and no recomputation of the bootstrap. The claims are in the abstract, Section 6
+("A sequential round trip") and Limitations ("Direction") of the current `04-main-paper.md`; they are not in the
+audited snapshot, whose sentence "no experiment here exchanges latent messages in both directions" they supersede.
+Evidence file throughout: `experiments/tier4/reciprocal.json` (**J**), `sets.{retrained,original}`;
+preconditions in `reciprocal_pre.json` (**J**); queue jobs `20261130073610-8f81`, `-d43d`.
+
+| id | Claim | Experiment | Evidence and check | Statistical support | Replication | Registration | Does not establish | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| R1 | A sequential A to B to A embedding-space handoff solves chains that neither specialist nor either one-way handoff solves (0.978; 0.992 gold names; one-way and alone 0.000-0.003) | Tier 4, N = 2, `n2_joint_test3`, 624 chains (372 A-B-A, 252 B-A-B), retrained specialists, T = 1.5, oracle routing | `verdicts.H-R1`: soft-soft 0.9776, oracle 0.992, diff -0.0144 [-0.0376, 0.0]: matches. `verdicts.H-R4`: -0.0108 (A-B-A), -0.0198 (B-A-B): matches. Preconditions hold on 250 validation rows. Existing arms reproduced on 624 of 624 rows | Paired, subject-clustered bootstrap, 1,000 draws; interval inside the 0.05 margin | Fails on the original pair (R4) | Pre-registered before any new number, **partially**: the pooled soft, argmax and text accuracies on this split were already known (stated in the registration), so H-R1 and H-R5 were predictable; the order split, one-way arms and per-handoff shuffles were new | Simultaneous mutual conditioning; routed or gated round trips; N > 2; other bases or tokenizers; real data | Supported, primary set only |
+| R2 | Both messages are used: shuffling either one drops accuracy to 0.04-0.05 | Same; shuffle-1, shuffle-2, shuffle-both, three derangement seeds | `verdicts.H-R2.diff`: +0.930 [0.8987, 0.9554], +0.9412 [0.9079, 0.9634]; per seed 0.917-0.949; both orders above zero: matches. `descriptives.shuffle-*`: the foreign message names the true entity on 0.029-0.069 of rows; accuracy without those rows 0.000-0.003 | Intervals far from zero on every seed and order | Holds on the original pair (+0.866, +0.875) | Pre-registered; not known beforehand | That the reader uses more than the top token of each message (H-R5 says it need not) | Supported |
+| R3 | The soft handoff does not outperform argmax or text | Same | text-text and argmax-argmax 0.986, soft-soft 0.978; `verdicts.H-R5.diff` -0.008 [-0.0255, 0.0]; `H-R3` loss-2 minus loss-1 -0.0064 [-0.0204, 0.0] (predicted to fail, holds) | Soft is never above tokens; the interval's upper end is 0 | Original pair: -0.0032 [-0.016, 0.0085] | H-R5 registered as reported, not decisive | Whether soft helps calibration on a round trip (no gating or confabulation arm here) | Supported (a null result for the soft form) |
+| R4 | The near-oracle result does not replicate on the original specialist pair | Same, original specialists, T = 2 | `verdicts.H-R1`: 0.9103 against 0.9728, -0.0625 [-0.1183, -0.0185]; `H-R4`: A-B-A -0.0914 [-0.1855, -0.025] fails, B-A-B -0.0198 holds: matches. text-text 0.913 | Interval crosses the 0.05 margin | | Replication set registered. The reading that the loss is the handoff names and not the soft form (text loses as much) is **post hoc** | Why the original pair loses; one specialist set per condition, no training seeds | Supported as a failure to replicate; the explanation is not established |
 
 ## Findings
 
@@ -233,8 +250,4 @@ embedding handoff from the peer output ensemble; the inhibition paragraph is ren
 handoff" with post hoc paired AURC comparisons (`experiments/tier2/inhibition/aurc_pairs_posthoc.json`); the
 reader-size ladder is described as exploratory and void under the main check's accuracy gate.
 
-Added 2026-11-30, after the audit and not audited: the abstract, Section 6 and Limitations now report a sequential
-soft round trip (A to B to A). Evidence: `experiments/tier4/reciprocal.json` (`headline`, `sets.*`),
-`reciprocal_pre.json`; registration in `experiments/tier4/README.md` "Reciprocal handoff (A to B to A):
-pre-registration"; queue jobs `20261130073610-8f81`, `-d43d`. The abstract sentence "no experiment here exchanges
-latent messages in both directions" (audited text) is superseded.
+Added 2026-11-30: the sequential round trip (A to B to A) has its own rows in Table 7.

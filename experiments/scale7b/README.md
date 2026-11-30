@@ -190,8 +190,11 @@ The commands inside the jobs, for reference (one lane shown; `--reader-device cu
   full pass on the CPU (the KV cache is re-concatenated at every generated token), not the 5 % the plan assumed.
   On a card the copy is far cheaper relative to the prefix pass, but it is unmeasured: the probe + pilot job
   measures seconds per row with the full arm set and projects the budget before `cal` is queued.
-- **Not done yet:** the fp32 reference of the real 7B / 8B weights for the probe (`experiments/scale7b/cpu_ref.sh`,
-  CPU, 4 threads, three model passes of 40 rows).
+- **fp16 against the fp32 reference, real weights** [done 2026-11-28, queue job `20261128061928-84f4`; this line
+  said "not done yet" until 2026-11-30 and was stale]: 40 pilot rows per model and role, no non-finite logit, argmax
+  agreement 1.0 on all three: Qwen2.5-7B writer (max |delta logit| over the reference's top 64: 0.111), Qwen3-8B
+  reader (0.119), Qwen2.5-7B reader (0.113). The references were regenerated on 2026-11-30 (`cpu_ref.sh`, 4 threads);
+  the comparison was not rerun against the regenerated files.
 
 ## Results
 

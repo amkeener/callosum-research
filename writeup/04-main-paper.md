@@ -44,9 +44,13 @@ learned gates, including the one-way write gate that was the plan's test of inhi
 its precondition. A training-free follow-up shows that the reader's own confidence removes the interference the
 learned gate left (0.621 to 0.993 on distractor questions) and that this is selection: a graded gate, and a second
 confidence signal from the writer, add nothing measurable on the interference score (the writer's signal does lower
-confabulation AURC, by 0.078 [0.065, 0.092]). In that follow-up the message is one-way. A separate
-pre-registered test of a sequential round trip (A to B to A, a soft handoff each way, two specialists, oracle routing)
-reaches 0.978 against 0.992 with gold names and 0.986 with text; each one-way arm scores 0.000-0.003. The hypothesis that composition
+confabulation AURC, by 0.078 [0.065, 0.092]). In that follow-up the message is one-way. Separately, on 624
+alternating three-hop chains a sequential A to B to A embedding-space handoff lets two frozen specialists solve a task
+that neither specialist nor either one-way handoff solves (0.978 against 0.000-0.003; 0.992 with gold names), and
+shuffling either message drops accuracy to 0.04-0.05, so both directions carry task information. The soft handoff
+does not beat argmax or text (0.986), and the near-oracle result does not replicate on the original specialist pair
+(0.910 against 0.973). Scope: same-base fine-tunes with one tokenizer, two specialists, oracle routing, a synthetic
+task, no confidence gating, and a sequential exchange, not simultaneous mutual conditioning. The hypothesis that composition
 beats a generalist on quality at equal total compute is not supported.
 
 ## Scope and framing
@@ -757,7 +761,7 @@ H3's failure was the learned gate's, not the signal's: the reader's confidence i
 should be used, in line with Section 4, but removing the interference needed neither a graded nor a mutual mechanism. One tier 2 specialist
 pair; the three "seeds" are derangement seeds and bootstrap draws, since nothing trains.
 
-**A sequential round trip (A to B to A; pre-registered, training-free).** The three-hop chains of tier 4 at N = 2
+**A sequential round trip (A to B to A; pre-registered with the pooled accuracies already known; training-free).** The three-hop chains of tier 4 at N = 2
 alternate owners: A knows the first and third facts, B the second (372 chains), or the reverse (252). A writes a soft
 handoff to B, B writes one back, A answers; each message enters its reader's input-embedding space. The pooled
 soft and text accuracies on this split were known before the registration (they are the N = 2 three-hop numbers of
@@ -775,16 +779,22 @@ task fixes who speaks; primary set the retrained specialists (T = 1.5).
 | no handoff; either specialist alone | 0.000 | 0.000 |
 | first / second / both messages shuffled across rows (3 seeds, mean) | 0.048 / 0.036 / 0.011 | 0.044 / 0.035 / 0.009 |
 
+The claim is narrow. On these 624 chains a sequential A to B to A embedding-space handoff lets two frozen
+specialists solve a task that neither specialist, nor either one-way handoff, solves; shuffling either message
+destroys performance, so both directions carry task-relevant information; the soft handoff does not outperform
+argmax or text; and the near-oracle result does not replicate on the original specialist pair. Its scope: same-base
+fine-tunes, a shared tokenizer, two specialists, oracle routing, a synthetic task, no confidence gating, and a
+sequential exchange (each model speaks in turn), not simultaneous mutual conditioning.
+
 On the primary set all five registered hypotheses hold. The soft round trip is within the 0.05 margin of gold names
 (-0.014 [-0.038, 0.000]), in both orders (0.976 and 0.980). Each message is used: +0.930 [0.899, 0.955] and +0.941
-[0.908, 0.963] over the shuffled first and second message. The return message costs no more than the outbound one
+[0.908, 0.963] over the shuffled first and second message; what accuracy the shuffled arms keep (0.04-0.05) is the
+3-6% of rows where the foreign message happens to name the right entity (0.000-0.002 without them). The return message costs no more than the outbound one
 (difference in loss -0.006 [-0.020, 0.000]); we had predicted it would. Soft is within 0.02 of argmax (-0.008). On
 the original specialists the margin fails (-0.063 [-0.118, -0.019]; -0.091 on A-B-A chains), but text and argmax
 lose as much there (0.913), so we read that loss as those specialists' handoff names, not the soft form; that reading
 was not registered. The soft form adds nothing over tokens on this task: the result is that a round trip through the
-readers' embedding space works and needs both messages, not that the distribution helps. It is a sequential exchange
-(each model speaks in turn), not simultaneous mutual conditioning, between two same-base fine-tunes with one
-tokenizer, under oracle routing, with no confidence gating, at N = 2.
+readers' embedding space works and needs both messages, not that the distribution helps.
 
 **What held around H3.** Hiding the irrelevant phrase from the reader helps by +0.408 / +0.399 on the two distractor
 splits (pre-registered, holds). The hide gate learned to hide. Gating cost nothing on the main task (0.934 against
@@ -812,7 +822,7 @@ questions), so the encoder and data were sound. The tier was cut under its pre-s
 - N-best whole candidates (Section 4): recovers 45% of the rows where the right name is the writer's second or third
   candidate, without improving calibration over the soft mixture; the writer sometimes knows the right alternative,
   but sending alternatives does not by itself make the reader use them.
-- Cross-vocabulary pairs: designed, not run. (The A to B to A round trip was run; it is above, and it works.)
+- Cross-vocabulary pairs: designed, not run. (The A to B to A round trip was run: above; it works on the primary specialist set.)
 
 ## Limitations
 
