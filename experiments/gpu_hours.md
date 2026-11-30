@@ -191,8 +191,8 @@ Path: **U** = uncached step path, **C** = cached step path, **n/a** = no writer 
 
 Every job here ran through the host GPU queue on one card. **Measured** = wall-clock the job held its card, from
 the creation time of its queue log to the queue's `ended` stamp (`~/.local/state/gpu-queue/{logs,done}/`); a
-queue estimate (`est_min`) is never used as a figure. Hours include model loading and failed attempts. Jobs
-still running or pending on 2026-11-29 06:30 UTC (N-best) are not listed; they are added when they end.
+queue estimate (`est_min`) is never used as a figure. Hours include model loading and failed attempts. Every
+job submitted up to 2026-11-30 05:30 UTC is listed.
 
 | job (queue id) | what | exit | measured h |
 |---|---|---|---|
@@ -214,10 +214,12 @@ still running or pending on 2026-11-29 06:30 UTC (N-best) are not listed; they a
 | `20261128172702-5edc` | C2C fuser C, seed 44 (train + evals) | 0 | 11.90 |
 | `20261128172702-5a11` | C2C control L768, seed 44 (train + evals) | 0 | 8.42 |
 | `20261129122512-d1f4` | C2C control N, seed 44 (train + evals) | 0 | 13.15 |
-| **total** | | | **66.39** |
+| `20261130022458-9abc`, `-d68a` | N-best whole candidates (E1): precondition, then every arm at N = 2, 4, 8 | 0 | 2.78 |
+| **total** | | | **69.17** |
 
 By experiment: 7B scale check 8.60 (against a plan of about 17, hard stop 24) plus its reader-size ladder 9.90
-(planned at about 5); C2C seeds 46.13; tier 4 follow-ups 1.42; two-way inhibition 0.36.
+(planned at about 5); C2C seeds 46.13; tier 4 follow-ups 1.42; two-way inhibition 0.36;
+N-best 2.78 (against a plan of about 3, hard stop 6).
 
 The paper's "1.7 GPU-h to the recall bar" for the seed-44 generalist (1.7251) is **derived**, not a job in this
 table: it is that run's training time up to step 7,000, read from the original training log; the 0.85 h job above

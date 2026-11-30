@@ -669,3 +669,64 @@ behaves like C3-soft).
 **Run.** `experiments/gpuq/nbest_pre.sh`, then `experiments/gpuq/nbest.sh` (GPU queue; each takes `--print`).
 Runner `scripts/dl385/_tier4_nbest.py` (preds under `$CALLOSUM_SCRATCH/tier4/compose_nbest/preds`); analysis
 `scripts/analysis/tier4_nbest.py` -> `experiments/tier4/nbest_pre.json`, `experiments/tier4/nbest.json`.
+
+## N-best whole candidates: run log (2026-11-30)
+
+Jobs: `nbest_pre.sh` (`20261130022458-9abc`, exit 0, 0.07 GPU-h) and `nbest.sh` (`20261130022458-d68a`, exit 0,
+2.71 GPU-h); 2.78 GPU-h against a budget of about 3 (hard stop 6). Summaries: `nbest_pre.json`, `nbest.json`.
+No deviation from the pre-registration above.
+
+**Precondition: holds.** k = 3, pooled over N: the true bridge is among candidates 2..3 on 45 of 105 validation
+rows where candidate 1 is wrong = 0.43 (needs >= 0.03). Per N: 6/26, 15/26, 24/53. k = 2: 33/105 = 0.31.
+
+**Integrity.** nbest-k1 equals c3argmax row for row (answers and margins) at every N; every row had 3 candidates;
+every eligible row was shuffled in the controls.
+
+**AURC on the confabulation set, oracle routing, k = 3** (lower is better; 3,000 rows per N; intervals in
+`nbest.json`):
+
+| N | c6-tau | c3argmax = k1 | C3-soft at T* | nbest-marginal | nbest-embed | nbest-text |
+|---|---|---|---|---|---|---|
+| 2 | 0.0906 | 0.0626 | 0.0279 | 0.0380 | 0.0387 | 0.3104 |
+| 4 | 0.0856 | 0.0568 | 0.0323 | 0.0348 | 0.0389 | 0.2889 |
+| 8 | 0.1001 | 0.0647 | 0.0433 | 0.0397 | 0.0408 | 0.2648 |
+
+Accuracy at N = 8: c3argmax 0.802, nbest-marginal 0.838, nbest-embed 0.850, C3-soft 0.886, nbest-text 0.594.
+
+**Paired differences (95 %, subject-clustered):**
+
+| N | marginal - C3-soft | marginal - c6-tau | marginal - shuffled (mean of 3) | embed - marginal | marginal - k1 |
+|---|---|---|---|---|---|
+| 2 | +0.0100 [-0.0000, +0.0192] | -0.0526 [-0.0651, -0.0419] | -0.0008 [-0.0030, +0.0013] | +0.0007 [-0.0066, +0.0087] | -0.0246 [-0.0343, -0.0153] |
+| 4 | +0.0025 [-0.0069, +0.0102] | -0.0508 [-0.0634, -0.0374] | +0.0025 [-0.0006, +0.0070] | +0.0040 [-0.0022, +0.0109] | -0.0219 [-0.0281, -0.0157] |
+| 8 | -0.0036 [-0.0138, +0.0057] | -0.0604 [-0.0708, -0.0493] | -0.0014 [-0.0045, +0.0019] | +0.0011 [-0.0053, +0.0080] | -0.0250 [-0.0343, -0.0160] |
+
+**Hypotheses (k = 3, the primary; k = 2 gives the same four verdicts):**
+
+| | verdict | number | predicted |
+|---|---|---|---|
+| H-N1 calibration | **fails** | below c6-tau at every N (interval off zero each time), but not below C3-soft at N = 8: -0.0036 [-0.0138, +0.0057] | hold |
+| H-N2 accuracy | **holds** | 71 of 157 eligible rows recovered = 0.45 [0.37, 0.56] (needs >= 1/3); per N 14/41, 29/55, 28/61 | hold weakly |
+| H-N3 it is the alternatives | **fails** | marginal - shuffled at N = 8: -0.0014 [-0.0045, +0.0019]; no N has the interval below zero | hold |
+| H-N4 one pass is enough | **holds** | embed - marginal +0.0007, +0.0040, +0.0011 (all within 0.01) | fail |
+
+One of four as predicted (H-N2).
+
+**Other reported numbers.**
+- nbest-text is far worse than every other arm (AURC 0.26 to 0.31; accuracy 0.56 to 0.59 against c3argmax's 0.80
+  to 0.83), and its shuffled control is worse still (text - shuffled -0.046, -0.061, -0.081, intervals below zero):
+  the text arm is the only one where the identity of the alternatives shows.
+- On the H-N2 rows, nbest-text is right on 0.29 / 0.45 / 0.44 (N = 2, 4, 8), C3-soft on 0.00 / 0.36 / 0.07,
+  nbest-embed on 0.00 / 0.33 / 0.20.
+- Trained routers (descriptive), k = 3, marginal - C3-soft: +0.0117 (N = 2), +0.0075 (N = 4), +0.0527
+  [range +0.0442, +0.0620] over three router seeds at N = 8; marginal - c6-tau at N = 8: +0.0045
+  [-0.0039, +0.0109]; embed - marginal at N = 8: +0.0274 [+0.0222, +0.0340]. Under a trained router at N = 8
+  the n-best arms do not beat confidence-gated text and are well behind C3-soft.
+
+**Reading (mine, not pre-registered).** N-best over whole names improves on the argmax handoff (about -0.025 AURC,
++0.03 to +0.04 accuracy) and recovers 45 % of the rows where the gold bridge is candidate 2 or 3, but it does not
+beat the per-position soft mixture, and the calibration gain is the same with another row's alternatives. So the
+gain in AURC comes from the weights (how sure the writer is of candidate 1), not from which alternatives are sent;
+the accuracy recovery on the eligible rows (under 3 % of rows) is the only place their identity matters. This is
+the plan's "if it does not hold" outcome for calibration: the "reader uses only a scalar" finding carries over to
+intact alternatives. Limits: one specialist set; shuffled controls under oracle routing only; tier 2 not run.

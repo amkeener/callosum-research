@@ -448,6 +448,31 @@ permuted variant's AURC is worse by [0.001, 0.035]. Scope: the diagnostic was ad
 pre-registration, with no registered prediction, and is exploratory. It is evaluation only, on one specialist set
 (retrained, seed 0) with oracle routing; it was not repeated with the trained routers, on other seeds or at tier 2.
 
+**Whole candidates in place of the blend (pre-registered, training-free).** The diagnostic leaves one way out: the
+per-position mixture blends pieces of different names, so the reader may ignore the tail because the tail is not a
+usable alternative. We tested that at tier 4 by sending the writer's top k complete names with their probabilities
+(beam search over the name's tokens; k = 3 primary, k = 2 gives the same verdicts), in three forms: one reader pass
+per candidate with the answer decoded from the weighted mixture of the passes (marginal), one span whose embeddings
+are the weighted sum of the candidates' embeddings (embed), and the candidates and weights written as text. The
+precondition held: on validation rows where the top candidate is wrong, the true bridge is candidate 2 or 3 on
+45 of 105 (0.43). Under oracle routing the marginal arm's AURC on the confabulation set is 0.038 / 0.035 / 0.040 at
+N = 2 / 4 / 8, against 0.063 / 0.057 / 0.065 for the argmax handoff, 0.091 / 0.086 / 0.100 for C6-tau and
+0.028 / 0.032 / 0.043 for the soft mixture. It beats argmax (-0.025 [-0.034, -0.016] at N = 8) and C6-tau at
+every N, but not the soft mixture (-0.004 [-0.014, 0.006] at N = 8; the pre-registered calibration hypothesis
+fails), and it trails it on accuracy (0.838 against 0.886 at N = 8; argmax 0.802). The control decides the reading:
+with candidates 2..k taken from another row and the weights kept, the marginal arm's AURC is unchanged (real minus
+shuffled -0.001 [-0.005, 0.002] at N = 8; no N resolved), so the hypothesis that the gain comes from the
+alternatives fails. The gain over argmax comes from the weights, that is, from how sure the writer is of its first
+candidate. Identity matters only on the rows the precondition counts: where the top candidate is wrong and the true
+bridge is among the k, the marginal arm answers 71 of 157 correctly (0.45 [0.37, 0.56]; the accuracy hypothesis
+holds), but those are under 3% of rows. The one-pass embed arm is within 0.01 AURC of the marginal arm at every N
+(holds; we had predicted it would not). Candidates written as text are far worse than every other arm (AURC
+0.26-0.31, accuracy 0.56-0.59). One of four predictions was right. With the trained routers (descriptive; three
+router seeds at N = 8) the marginal arm is 0.053 AURC behind the soft mixture at N = 8 [range 0.044, 0.062] and
+level with C6-tau. So intact alternatives do not give the reader more than the scalar: the finding of the
+diagnostic carries over. Scope: evaluation only, one specialist set, shuffled controls under oracle routing only;
+tier 2 was not run.
+
 **The methods rule that survives.** Report every soft or latent channel against confidence-gated text, not plain
 text. Choose T on a calibration criterion. Show the full 2x2.
 
@@ -741,7 +766,8 @@ checked against capacity: at our scale most of Cache-to-Cache's gain survives re
 writer pass carries one decision, so a handoff of several decisions needs writer steps (Section 2). Between
 same-vocabulary models the handoff that works is the writer's output distribution written in the reader's embedding
 space, with nothing trained (Section 3), and in the one setting where we tested it the reader takes a scalar from that
-distribution, the top token's mass (Section 4). A soft channel should be compared with confidence-gated text: on our
+distribution, the top token's mass, and sending whole candidate names with their weights does not give it more
+(Section 4). A soft channel should be compared with confidence-gated text: on our
 synthetic tiers the soft handoff is better calibrated by 0.05-0.06 AURC, and between 7B and 8B models on real questions
 the two are level, while gating on the reader's margin beats gating on writer confidence there (Section 4).
 Composition's measured advantage is cost, to update and per query, not accuracy (Section 5). The learned gates failed. With nothing trained, the reader's own confidence removes the interference the learned
