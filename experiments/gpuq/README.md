@@ -5,10 +5,17 @@ process directly. The queue sets `CUDA_VISIBLE_DEVICES` to one card's uuid (or b
 scripts never set it and always use `cuda` / `cuda:0`. PATH is minimal there: each script sources
 `scripts/remote/env.sh` (venv, `HF_HOME`, scratch) itself.
 
-    Q=<the host's gpu_queue.py>
-    python3 $Q submit --lane 0 --project callosum --class normal --nice 10 --after <id> --est-min <min> \
+    gpuq submit --lane 0 --project callosum --class normal --nice 10 --after <id> --est-min <min> \
         --name <name> --cwd ~/callosum -- bash experiments/gpuq/<job>.sh
-    python3 $Q status
+    gpuq status          # gpuq wait <id>, gpuq cancel <id>
+
+`gpuq` (`~/.local/bin/gpuq`) is the queue's one-file client, the entry point tooling's
+`docs/gpu-queue-contract.md` gives other projects (2026-12-02; earlier notes called a tooling worktree's
+`gpu_queue.py` by path, and that worktree is gone). The client finds the server through
+`~/.local/state/gpu-queue/server`. If `gpuq status` says "server unavailable", that file points at a deleted
+checkout: tooling reinstalls the client (`gpu_queue.py install-client`); Callosum does not edit it. The client has no
+`--lanes all`, so a two-lane job (`scale7b_test.sh`, `scale7b_p2.sh`) calls the server itself:
+`python3 "$(cat ~/.local/state/gpu-queue/server)" submit --lanes all --project callosum ...`. Never `--preempt`.
 
 | job | lane | est. | what |
 |---|---|---|---|
@@ -27,6 +34,9 @@ scripts never set it and always use `cuda` / `cuda:0`. PATH is minimal there: ea
 | `nbest.sh` | one | 200 min | n-best whole candidates: the paper's arms, nbest-k1 / marginal / embed / text at k = 2, 3 and the shuffled-alternatives controls (seeds 0 1 2) under oracle routing, then the trained routers on confab, then the analysis -> `experiments/tier4/nbest.json` (exit 4 unless `nbest_pre.sh` passed, 5 the 300 min budget was reached: resubmit to resume) |
 | `reciprocal_pre.sh` | one | 8 min | reciprocal handoff (A to B to A, tier 4 N = 2 three-hop chains, both specialist sets, oracle routing, eval only): the integrity unit and the precondition arms on the 3-hop validation rows -> `experiments/tier4/reciprocal_pre.json` (exit 4 the preconditions fail: void; 7 an identity arm does not reproduce its reference) |
 | `reciprocal.sh` | one | 15 min | reciprocal handoff: the integrity unit against the frozen predictions, then every per-handoff arm and the shuffled controls (seeds 0 1 2) on `n2_joint_test3`, then the analysis -> `experiments/tier4/reciprocal.json` (exit 4 unless `reciprocal_pre.sh` passed, 5 the 90 min budget was reached: resubmit, 7 integrity) |
+| `entity_vector_pre.sh` | one | 30 min | one vector per entity (E2, tier 2, A2 / B2 / C3-soft from the freeze; only small maps are fitted, fp32): A2's single-pass states on joint_train / joint_val_key, the ridge maps and the identity probe per fit seed 0 1 2, the precondition -> `experiments/tier2/entity_vector/pre.json` (exit 4 the precondition fails: E2 void) |
+| `entity_vector.sh` | one | 120 min | E2: the MLP per seed, the landmarks (argmax 0.953, C3-soft 0.944 on joint_fresh_key; exit 6 on a miss), every arm and the shuffled-state controls on joint_fresh_key / confab_fresh / joint_val_key, the writer timing at batch 128, the analysis -> `experiments/tier2/entity_vector/summary.json` (exit 4 unless `entity_vector_pre.sh` passed, 5 the 180 min budget was reached: resubmit) |
+| `cache_reuse.sh` | one | 120 min | cache reuse between same-base specialists (E3, tier 4 N = 8, retrained specialists + base, eval only): every arm at L = 200 / 800 / 2000, passage seeds 0 1 2, prefill timing, then the analysis -> `experiments/tier4/cache_reuse.json` (exit 3 input missing, 5 the 220 min budget was reached: resubmit, 8 pre-registration not committed) |
 
 The four `scale7b_*` jobs run in that order, each `--after` the one before; each takes `--print` (no GPU). Run book
 and pre-registration: `experiments/scale7b/README.md`.
@@ -40,3 +50,16 @@ file is committed before `inhibit_test.sh` is submitted (it exits 5 otherwise). 
 
 `reciprocal.sh` runs `--after` `reciprocal_pre.sh` (each takes `--print`, no GPU). Pre-registration:
 `experiments/tier4/README.md` ("Reciprocal handoff (A to B to A)").
+
+`entity_vector.sh` runs `--after` `entity_vector_pre.sh` (each takes `--print`, no GPU): `gpuq submit --lane 0
+--project callosum --class normal --nice 10 --est-min 30 --name entvec-pre ... -- bash experiments/gpuq/entity_vector_pre.sh`,
+then the same with `--after <its id> --est-min 120 --name entvec` for `entity_vector.sh`. Pre-registration:
+`experiments/tier2/README.md` ("Entity vector (E2)").
+
+`cache_reuse.sh` (E3, cache reuse between same-base specialists; `gpuq submit --lane 0 --project callosum --class normal
+--nice 10 --est-min 120 --name cachereuse ... -- bash experiments/gpuq/cache_reuse.sh`; budget 2 GPU-h, hard
+stop 4): N = 8 retrained specialists and the base, WikiText-103 passages of 200 / 800 / 2000 tokens, every arm,
+passage seeds 0 1 2 and the reader's prefill timing, then the analysis -> `experiments/tier4/cache_reuse.json`
+(exit 3 an input is missing, e.g. WikiText-103 not in the HF datasets cache; 5 the 220 min budget was reached:
+resubmit to resume; 8 the pre-registration is not committed). Takes `--print` (no GPU). Pre-registration:
+`experiments/tier4/README.md` ("Cache reuse (E3)").

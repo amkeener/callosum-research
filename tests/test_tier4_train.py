@@ -310,7 +310,7 @@ def _tier2_rows() -> list[dict]:
     root = Path("data/tier2")
     for d in (root, root / "sample"):
         for p in sorted(d.glob("*.jsonl")):
-            if p.stem not in ("entities", "facts"):
+            if p.stem.removesuffix("_fresh") not in ("entities", "facts"):  # entity and fact tables carry no answer
                 rows += [json.loads(x) for x in p.read_text().splitlines() if x.strip()]
         if rows:
             break

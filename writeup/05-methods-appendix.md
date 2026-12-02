@@ -329,6 +329,8 @@ pre-registration with the owner's approval and reported as post hoc.
 | A training-free gate on the reader's confidence removes the interference; it equals selection; peer arbitration by mutual inhibition is not supported. The message is one-way (dual-signal gating); the peer setting is an output-level ensemble. The paired AURC comparisons between arms other than both-against-always-write are post hoc (`aurc_pairs_posthoc.json`) | Pre-registered before any number (definitions, arms, Q-gates, HI-1 to HI-5, HP-1, HP-2, readings, predictions); the selection was committed before the test split was opened. Nothing trained: one tier 2 specialist pair, three derangement seeds per shuffled control, person-clustered bootstrap, and the peer setting repeated on two tier 4 pairs. The confabulation-AURC observation for the writer's direction is outside the decision rule. Predictions: HP-1 was wrong | t2 "Two-way inhibition: pre-registration" and "run log", 2026-11-29; `experiments/tier2/inhibition/` |
 | A sequential soft round trip (A to B to A) works on the primary specialist set (0.978 against 0.992 with gold names) and needs both messages; no gain over tokens; the 0.05 margin fails on the original set, where text fails equally | Pre-registered before any new number (arms, preconditions P-a to P-c, H-R1 to H-R5, predictions); the pooled soft, argmax and text accuracies on the split were already known and the registration says so. Nothing trained; tier 4 N = 2, 624 three-hop chains, oracle routing, three shuffle seeds, subject-clustered paired bootstrap. Preconditions hold on both sets. Primary: all five hold, H-R3 against its prediction. Replication: H-R1 and H-R4 fail. The reading of the replication failure is post hoc | t4 "Reciprocal handoff (A to B to A): pre-registration" and "run log", 2026-11-30; `experiments/tier4/reciprocal.json` |
 | (4) N-best whole candidates do not beat the soft mixture; the calibration gain over argmax does not depend on which alternatives are sent | Pre-registered before any number (arms, candidate and weight rules, the precondition, H-N1 to H-N4, predictions). Nothing trained; N = 2, 4, 8, one specialist set, oracle routing primary, three shuffle seeds, subject-clustered paired bootstrap. Precondition held; H-N1 and H-N3 fail, H-N2 and H-N4 hold; one of four predictions right. The reading that the gain comes from the weights is ours, not registered. Tier 2 was not run (stated in the pre-registration) | t4 "N-best whole candidates: pre-registration" and "run log", 2026-11-29 / 30; `experiments/tier4/nbest.json` |
+| (2) One writer pass does not demonstrably carry a whole multi-token name (E2; Section 2) | Pre-registered (precondition, arms, H-V1 to H-V4), with amendments 1 (logistic identity probe) and 2 (splice length) committed before run 2 and before any vec-arm number. The precondition (identity >= 0.90 on every seed) failed twice: run 1, 0.010-0.014, a build that departed from the spec and is kept on record; run 2, 0.045-0.052. Void: no arm and no hypothesis was tested. The first-token, length and ridge-map reads are descriptive. Probe capacity (about 6 fit rows per class) is a confound | t2 "Entity vector (E2): pre-registration", amendments 1 and 2, 2026-12-02; `experiments/tier2/entity_vector/pre.json` |
+| Cache reuse for shared context: specialists collapse behind neutral text; base-encoded context recovers part of it (E3; Limitations) | Pre-registered (precondition, arms, H-K1 to H-K4, predictions; the gated arm an owner addition). Precondition (own keeps 0.80 of its no-context accuracy) fails at every length, so H-K1, H-K3 and H-K4 are void; H-K2 fails at 800 tokens. The base-cache recovery and its two candidate mechanisms are exploratory; the seeds vary passage and shuffle, not weights. Timing is reader-side only | t4 "Cache reuse (E3): pre-registration", 2026-12-02; `experiments/tier4/cache_reuse.json` |
 | Vision tier cut at its precondition | Pre-stated bars, each before its number; the placeholder bars fail and G3 was not taken | t3, 2026-10-30 and 2026-10-31 |
 | Quality at equal total compute is not supported | Gate records: G1 passed on its pre-registered criterion and is unsupported at matched total compute; G2 signed with the claim revised; G4 signed | t1 "G1 decision", 2026-10-26 / 27; t2 "G2 record", 2026-10-30; t4 "G4 reading", 2026-11-03, signed 2026-11-08 |
 
@@ -428,3 +430,68 @@ Passages:\n[1] <title>: <text>\n ... <form note>[<reader rule>]
 The writer answers the hop-1 sub-question. The reader's question is the hop-2 sub-question with the handoff at its
 `#1` slot: the writer's name as text, or the same token positions filled with the argmax or soft embeddings. The two
 example questions in the form note are invented and are not dataset rows.
+
+### A.9 Entity vector (E2) and cache reuse (E3)
+
+Both are evaluation only: nothing trains, fp16, one lane of the GPU queue. Full write-up:
+`research/2026-12-02-channel-options-e2-e3.md`.
+
+**E2, one vector per entity (tier 2).** *Question:* can one writer pass, mapped into the reader's input embeddings,
+replace the T = 4 decode steps of a name of 1-4 tokens? *Writer and reader:* A2 and B2 from the 2026-11-03 freeze.
+*State:* A2's last-layer state at the last prompt position, one forward pass. *Data:* `joint_train` (12,792 rows;
+85 % fit-train, 15 % fit-val, disjoint by person) to fit; `joint_val_key` (908 rows, 200 held-out people) for the
+precondition; train, validation and probe people do not overlap. *Seeds:* three fit and shuffle seeds; a hypothesis
+holds only on every seed. *Precondition:* a multinomial logistic probe over the bridge entities seen in fit-train
+reads entity identity at >= 0.90 on held-out people. Rows whose entity never occurs in fit-train cannot be scored
+and are excluded (224 of 908 on seed 0). *Arms (not run):* ridge, snapped-ridge and MLP maps from the state to the
+T slot embeddings, one name token as text, and a shuffled state, against the step-based argmax and C3-soft arms.
+
+| read from the one-pass state | accuracy |
+|---|---|
+| entity identity, logistic probe (precondition), seeds 0 / 1 / 2 | 0.045 / 0.052 / 0.049 (bar 0.90) |
+| same, run 1 (build defect; kept on record) | 0.010 / 0.013 / 0.014 |
+| first name token, A2's own output head (seed 0) | 0.981 |
+| first name token, logistic probe (seed 0; 401 classes) | 0.536 (seed 1: 0.493) |
+| name length, logistic probe (seed 0) | 0.420 (majority rate 0.438) |
+| identity read back through the ridge map (seed 0) | 0.015 |
+
+Run 1 scored a hit only when the predicted length was right and pooled one ridge lambda over slots; both departed
+from the plan's spec, and run 2 (amendments 1 and 2) fixed them. The identity probe has about 6 fit rows per class
+over 1,394 classes and chose the smallest lambda in its grid (1e-5) on every seed; a lower grid was not tried. The
+ridge map's lambda per slot was [1e4, 1e5, 1e5, 1e5]: this readout found no useful later-slot signal, which is a
+failure of the readout, not evidence that the information is absent.
+
+**E3, cache reuse between same-base specialists (tier 4).** *Question:* can a reader reuse another model's KV cache
+of a shared context to skip its own prefill, at small accuracy cost? *Models:* the N = 8 retrained specialists, full
+fine-tunes of Qwen3-0.6B (28 layers); the un-fine-tuned base also encodes. *Context:* WikiText-103 test paragraphs
+cut to L = 200, 800 or 2,000 tokens, chosen per row by a seeded hash and placed before the question. *Rows:* 800
+one-hop (100 per domain; the writer for domain k is k + 1 mod 8) and 800 joint rows under oracle routing.
+*Arms:* the reader's context cache comes from its own prefill (own), the writer or the base at every layer (-all),
+or the writer's or base's layers 0-13 with the reader running its own layers 14-27 on the source's layer-14 state
+(-lower); a shuffled cache; two reported-only splice arms; and an owner-added gated arm. *Seeds:* 0, 1, 2, each
+setting the passage and the shuffle. *Analysis:* paired, subject-clustered bootstrap (1,000 draws); timing on 64
+rows, median. *Precondition:* own keeps at least 0.80 of its no-context accuracy; where it does not, H-K1, H-K3 and
+H-K4 are void.
+
+| one-hop, mean [range] over seeds | L = 200 | L = 800 | L = 2,000 |
+|---|---|---|---|
+| own (no context: 0.864) | 0.175 [0.165, 0.183] | 0.122 [0.100, 0.139] | 0.095 [0.083, 0.108] |
+| writer-all | 0.340 [0.334, 0.344] | 0.233 [0.223, 0.239] | 0.188 [0.183, 0.190] |
+| writer-lower | 0.214 [0.201, 0.221] | 0.143 [0.125, 0.161] | 0.108 [0.100, 0.123] |
+| base-all | 0.590 [0.581, 0.606] | 0.478 [0.464, 0.493] | 0.421 [0.409, 0.441] |
+| base-lower | 0.260 [0.248, 0.271] | 0.170 [0.151, 0.183] | 0.135 [0.119, 0.154] |
+| shuffled | 0.179 [0.178, 0.181] | 0.109 [0.095, 0.116] | 0.088 [0.081, 0.094] |
+
+Joint accuracy of own falls from 0.969 to 0.140 / 0.065 / 0.046, so the precondition fails at every length. A CPU
+check with plain `generate` matched the own arm on 20 of 20 rows; own answers "unknown" on 10 of them. At L = 800,
+base-all minus own is +0.356 [+0.331, +0.383] on one-hop and +0.102 [+0.086, +0.119] on joint. Two mechanisms fit
+the recovery and these controls cannot separate them: the base represents irrelevant context without the
+fine-tunes' interference, or a foreign cache makes the reader attend less to the prefix. Lower-half substitution
+recovers far less (base-lower 0.170, base-lower-splice 0.144), which suggests most of the recovery needs the base's
+upper-layer cache; no layer-wise ablation was run. The shuffled arm stays within about 0.01 of own, so the passage's content does not matter here.
+
+*Timing* is the reader's prefill only; the source's prefill, cache construction and transfer, and end-to-end
+latency were not measured. Full reuse saves 42-93 % of reader prefill at 800-2,000 tokens (batch 1 and 8) and 9 % /
+30 % at 200 tokens. Lower-half reuse saves 10 % at 800 tokens and 47 % at 2,000 (batch 1), so H-K2 fails at its
+registered 30 % at 800, and is slower at batch 8 at every length. The gated arm's tau came out at 0 (coverage 1.0),
+so it equals the reuse arm.

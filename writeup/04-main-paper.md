@@ -295,9 +295,25 @@ on every checked arm.
 takes four steps. A's per-step token accuracy on held-out people is 0.983 / 0.976 / 0.974 / 0.983, and it recalls the
 whole name at 0.973. The channel built on those steps composes at 0.944 [0.931, 0.957] on a fresh split (Section 3).
 
+**One pass for a whole name is not demonstrated (pre-registered; void at its precondition).** Whole-name identity
+reads at 0.045-0.052 over three fit seeds from A2's final-layer state at the last prompt position, against a
+pre-registered bar of 0.90, so the test of one writer pass in place of the four name steps was not opened and no
+handoff number exists. From the same state A2's own output head reads the name's first token at 0.981. A trained
+logistic probe reads that token at 0.536 and the name's length at 0.420, against a majority rate of 0.438 (seed 0).
+A single final-layer prompt state exposes the writer's next token with high accuracy, but our tested readouts fail to
+reliably recover the complete multi-token entity or its length. This limits the demonstrated ability to replace
+sequential decoding with a single entity-level message. It does not show that later-token identity is absent from
+the state. Probe capacity is a confound: the identity probe has about 6 fit rows per class over 1,394 classes, its
+lambda sits at the lower edge of its grid, and the trained first-token probe reaches 0.536 where
+the native head, which is linear too, reaches 0.981. The precondition failed twice; the first run (0.010-0.014) was
+a build defect and is kept on record (Appendix A.9). This qualifies "one decision per pass": the unit we have
+demonstrated is the next token, not the entity. The bound above and the step-based channel do not change.
+
 **A training-free cache handoff does not transfer.** Passing A's KV cache to B, the LatentMAS mechanism, scores
 0.005 across our two fine-tunes: the floor, as pre-registered. That mechanism assumes one set of weights reading its
-own cache.
+own cache. A later test of cache reuse as a way to skip re-reading shared context, not as a way to pass knowledge,
+was void on accuracy at its precondition, because the tier 4 specialists collapse when neutral text precedes the
+question (Limitations; Appendix A.9).
 
 **Link to Section 1.** C2C fuses one prefill pass, so this bound applies to it. The bound does not explain the C2C
 null, however. One pass still carries the next-token decision, and on multiple choice that token is the whole answer.
@@ -822,6 +838,11 @@ questions), so the encoder and data were sound. The tier was cut under its pre-s
 - N-best whole candidates (Section 4): recovers 45% of the rows where the right name is the writer's second or third
   candidate, without improving calibration over the soft mixture; the writer sometimes knows the right alternative,
   but sending alternatives does not by itself make the reader use them.
+- One vector per entity (Section 2): void at its precondition; whole-name identity reads at 0.045-0.052 from one
+  writer pass against a bar of 0.90, with sample-starved probes.
+- Cache reuse for shared context (Appendix A.9): accuracy hypotheses void, since the specialists collapse behind
+  neutral text (Limitations); lower-half reuse saves 0.10 of the reader's prefill at 800 tokens against a
+  registered 0.30.
 - Cross-vocabulary pairs: designed, not run. (The A to B to A round trip was run: above; it works on the primary specialist set.)
 
 ## Limitations
@@ -842,6 +863,20 @@ questions), so the encoder and data were sound. The tier was cut under its pre-s
   an exchange of messages.
 - **Same vocabulary.** The channel in Sections 3-5 relies on the writer and reader sharing a tokenizer.
 - **The reader.** What a reader does with a soft token depends on its training (Section "Scope and framing").
+- **Neutral long context.** One-hop accuracy of the tier 4 retrained specialists falls from 0.864 to 0.175 [0.165,
+  0.183] / 0.122 [0.100, 0.139] / 0.095 [0.083, 0.108] when 200 / 800 / 2,000 tokens of neutral WikiText precede the
+  question, and joint accuracy from 0.969 to 0.140 / 0.065 / 0.046 (three passage seeds; Appendix A.9). That is a
+  property of these fine-tunes. It voided the accuracy hypotheses of a follow-up on KV-cache reuse, which leaves an
+  exploratory finding: with the reader's weights unchanged, reusing the un-fine-tuned base's cache of the passage
+  recovers one-hop accuracy to 0.478 [0.464, 0.493] at 800 tokens (+0.356 [+0.331, +0.383] over the reader's own
+  prefill). Two mechanisms fit it and the controls cannot separate them: the base represents irrelevant context
+  without the fine-tunes' interference, or a foreign cache makes the reader attend less to the prefix. The seeds vary
+  the passage and the shuffle, not model weights. Timing is the reader's prefill only, without the source's prefill,
+  cache transfer or end-to-end latency: full reuse saves 42-93% at 800-2,000 tokens, and lower-half reuse fails its
+  registered bar (0.10 at 800 tokens against 0.30). No claim of this paper rests on either.
+- **One pass per entity.** The readouts we tested do not recover a multi-token name from one writer pass (Section
+  2); with sample-starved probes, that is a limit on what is demonstrated and not evidence that the information is
+  absent.
 - **Seeds.** The full-data LoRA in Section 1 has one seed; every other C2C arm has three.
 - **GPU-hours.** Tier 1 step arms carry a bound; about 17 GPU-h of tier 4 evaluation is uninstrumented.
 
@@ -852,7 +887,9 @@ quality at equal total compute, is not supported. What the experiments support i
 checked against capacity: for our 0.6B / 0.5B pair most of the gain of a
 projector retrained at a 10% budget survives removing the sharer, and on one full-data seed 82-96% of the released
 gain does (Section 1). One
-writer pass linearly exposes one decision, so a handoff of several decisions needs writer steps (Section 2). Between
+writer pass linearly exposes one decision, so a handoff of several decisions needs writer steps; a later attempt to
+read a whole multi-token name from one pass failed its precondition with the readouts we tested (0.045-0.052 against
+0.90), which limits what is demonstrated without showing the information is absent (Section 2). Between
 same-vocabulary models the handoff that works is the writer's output distribution written in the reader's embedding
 space, with nothing trained (Section 3), and in the one setting where we tested it the reader takes the top token and one scalar from that
 distribution, the top token's mass, and sending whole candidate names with their weights does not improve calibration, though it

@@ -1,4 +1,4 @@
 pytest>=8
 pytest-timeout
-ruff
+ruff==0.9.6  # pinned 2026-12-02; matches [tool.ruff] required-version
 python-dotenv

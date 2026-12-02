@@ -950,3 +950,169 @@ drops accuracy to 0.04-0.05, and the soft round trip is 0.014 below gold names a
 
 **Limits.** Same-base fine-tunes, one tokenizer; one specialist set per condition; oracle routing; a sequential
 exchange, not simultaneous mutual conditioning; no confidence gating; N = 2; 624 chains.
+
+## Cache reuse (E3): pre-registration (2026-12-02, before any number exists)
+
+Plan: `specs/plan/plan-adw-channel-options.md`, E3 (owner decision 4, 2026-12-02: the hold is lifted; built now as a
+follow-up, not for the current draft; the context source is fixed as below). Speed only, eval only: nothing trains;
+fp16 on the GPU; one lane of the GPU queue. No E3 number exists at this commit. What was looked at: a CPU smoke run
+of the runner on dl385 (GPUs hidden) with the base Qwen3-0.6B standing in for every specialist (N = 2, 4 rows per
+file, L = 16 and 32, seed 0, a synthetic passage file), checked only for completing and for the record format; it
+carries no specialist number. The question is about engineering cost, not about the paper's claims (the plan: lowest priority;
+the synthetic tiers have no long shared context).
+
+**Question.** The tier 4 specialists are full fine-tunes of one base. When a shared context sits in front of every
+question, can a reader skip re-reading it by reusing another model's K/V cache of it, and at what accuracy cost?
+
+**Setting.**
+- N = 8. The retrained specialists `spec-d{k}u-tier4-s0` (k = 0..7; the freeze,
+  `tier4/runs/spec-d{k}u-tier4-s0/final`, read only), and the base they were all fine-tuned from, `Qwen/Qwen3-0.6B`
+  (`models:` in `configs/tier4/specialist_d{k}u.yaml`), from the HF cache. 28 layers, so the split is at layer 14:
+  "lower" = layers 0-13, "upper" = layers 14-27 (`n_layers // 2`).
+- Rows (`scripts/dl385/_tier4_cache_reuse.py` defaults; the ids land in the run's `manifest.json`):
+  - **one-hop**: 100 rows of each `d{k}_id_test` (800 rows), a seeded sample
+    (`random.Random("cache-reuse:rows:d{k}_id_test")`, kept in file order). Reader = the owner d{k}.
+    **Writer = d((k + 1) mod 8)**: a same-base fine-tune that does not own the fact; on a one-hop row it only
+    encodes the shared context.
+  - **joint**: 800 rows of `n8_joint_test2` (all 2,000 are known 2-hop chains; seeded sample
+    `cache-reuse:rows:n8_joint_test2`, file order). Oracle routing. Writer = the hop-1 owner, which writes the
+    bridge name as tier 4's C6 writer (greedy over the entity-name tokens + eos, 4 steps, the "prefix" prompt) after
+    the passage, on its own cache of it, once per row; reader = the hop-2 owner, which reads C6's text form of the
+    rewritten question. The writer's name is the same in every arm of a row, so the arms differ only in the
+    reader's context cache.
+- **Shared context.** WikiText-103 (`Salesforce/wikitext`, `wikitext-103-raw-v1`, test split) paragraphs: every
+  non-empty line that is not a section heading (` = ... = `), stripped, in file order. A row's passage starts at
+  paragraph `sha256("cache-reuse:<seed>:<row id>") mod #paragraphs` (first 8 bytes, big-endian); consecutive
+  paragraphs (wrapping round the split) are joined with a newline until the text has at least L tokens under the
+  Qwen3 tokenizer, and the token ids are cut to exactly L. The passage depends only on the row id, the seed and L:
+  the same for the writer, the reader, the base and every arm. **L in {200, 800, 2000}**; H-K1 and H-K3 are read
+  at 800, H-K2 at 800 and 2000; every L is reported.
+- Prompt: the passage's L tokens at positions 0..L-1, then the question segment `"\n\n" + <question> + "\nAnswer:"`
+  (the writer: `"\n\n" + <C6 writer prefix>`), positions continuing at L (as in one unpadded full prompt; a test
+  checks it). Greedy, at most 12 new tokens, eos stops; correct = tier 4's `exact_match`.
+
+**Arms** (`callosum/eval/cache_reuse.py`; what the reader attends to over the passage):
+
+| arm | context K/V | the reader's own context compute |
+|---|---|---|
+| own (baseline) | its own encoding | all 28 layers |
+| writer-all | the writer's, every layer | none |
+| writer-lower | the writer's K/V for layers 0-13; for 14-27 the reader's own layers run over the writer's residual stream entering layer 14 | layers 14-27 |
+| base-all | the base's encoding, every layer (one encoding serves every specialist) | none |
+| base-lower | the base's K/V for 0-13; the reader's own 14-27 over the base's residual | layers 14-27 |
+| shuffled | the reader's own encoding of another row's passage | (control) |
+| writer-lower-splice, base-lower-splice (descriptive) | the source's K/V for 0-13; the reader's own full-pass K/V for 14-27 | all 28 (saves nothing) |
+| no context (reference) | no passage; the specialists' own prompt | - |
+
+**Rules fixed now.**
+- *Seeds.* Three: 0, 1, 2. Seed s fixes both the passage choice (above) and the shuffle. Every arm runs at every
+  seed on the same rows; accuracies are given per seed with mean and range; a row's correctness is averaged over
+  the seeds before the paired interval.
+- *Shuffled.* Rows are processed in batches that share (question type, writer, reader); inside one batch the rows
+  are deranged with `random.Random("<seed>:cache-shuf:<L>:<first row id in the batch>")`, and each row reads the
+  reader's own cache of its donor's passage. A row is never its own donor (a test). A batch has at least two rows
+  unless its whole group is one row. Rows alone in their group are pooled and deranged among themselves with
+  `random.Random("<seed>:cache-shuf:<L>:singletons")` (a single such row draws its donor from the call's other rows
+  with the same generator); each reads its own reader's encoding of the donor's passage, and `shuffled_from` is
+  recorded. A row with no possible donor (a one-row call) is left unshuffled; the analysis drops it from the
+  shuffled comparison and reports the count. All passages have L tokens, so any cache fits any row position for
+  position. The control is the **passage-noise floor**: own -
+  shuffled is reported next to every cost, and a cost within it is not read as a cache effect.
+- *Cost* of an arm = acc(own) - acc(arm) on the same rows, per question type and L; 95 % interval by a paired
+  subject-clustered bootstrap (`callosum.eval.bootstrap.diff_ci`: subjects drawn with replacement, 1,000 draws,
+  draw seed 0, the same draws on both sides).
+- *Precondition P-K* (per question type and L): own's seed-mean accuracy is at least 0.80 x the no-context accuracy
+  on the same rows. The specialists never saw a long prefix in training; where P-K fails, the accuracy hypotheses at
+  that type and L are **void** (reported, not read). Timing does not depend on it.
+- *Timing.* Rows: the first 8 one-hop rows of each domain in the sample (64), passage seed 0. Per row at reader
+  batch 1 (the primary: latency) and per domain batch of 8 (descriptive: throughput), the reader's prefill in
+  seconds: `full` = context + question in one forward from nothing (the cost without reuse); `writer-all` /
+  `base-all` = the question on top of the reused cache; `writer-lower` / `base-lower` = the reader's layers 14-27
+  over the source's residual, then the question. The source encodings are computed beforehand and not timed (the
+  writer and the base pay for them anyway). First-token logits only; `torch.cuda.synchronize` before and after each
+  measurement; one untimed warm-up per measurement set, then the median of 3 repeats. Saving per row =
+  1 - t(arm) / t(full); reported as median and IQR per L, batch size and arm.
+- *Confidence-gated arm* (owner decision 2026-12-02, added before any number exists). For each reuse arm (writer-
+  lower, base-lower, writer-all, base-all) and L: per row, the reuse arm's answer when the reader's first-token
+  logit margin in that arm is >= tau, otherwise the own arm's answer (the reader falls back to reading the passage
+  itself). Computed in the analysis from the recorded margins and answers.
+  - *Calibration rows*, disjoint from the test rows: 25 other rows of each `d{k}_id_test` (200; seeded sample
+    `cache-reuse:rows:cal:d{k}_id_test` of the rows not in the test sample) and 200 other rows of `n8_joint_test2`
+    (`cache-reuse:rows:cal:n8_joint_test2`, from the rows not in the test sample); every arm at every L, passage
+    seed 0 (units `cal-{onehop,joint}-L{L}-s0`).
+  - *tau rule*: candidates are the arm's distinct first-token margins on the calibration rows (both types) and
+    +inf (always own); tau is the smallest candidate (the most reuse) at which the gated accuracy on the
+    calibration rows is at least own's calibration accuracy - 0.02 on each question type separately. +inf always
+    qualifies, so tau always exists. tau is fixed per arm and L before the test rows are read.
+  - *The bar*: on the test rows at that tau, the coverage (share of rows that keep the reuse answer, pooled over
+    seeds and types) and the gated accuracy per type, with its cost against own (paired clustered interval as
+    above, a row's gated correctness averaged over seeds).
+  - *Gated timing*: every row pays the reuse arm's prefill and a fallback row also pays own's full prefill:
+    saving = 1 - (T(arm) + (1 - coverage) x T(full)) / T(full), with T the median per-row seconds at reader batch 1
+    (timing rows above) and the coverage from the test rows at that L.
+
+**Hypotheses** (thresholds as in the plan; H-K4 added by the owner):
+- **H-K1** (lower reuse is nearly free). writer-lower or base-lower costs at most 0.02 at L = 800 on both one-hop
+  and joint. Per arm and type: holds if the interval's upper end is <= 0.02, fails if its lower end is > 0.02,
+  inconclusive otherwise; an arm holds if both types hold and fails if either fails; H-K1 holds if either arm
+  holds and fails if both fail.
+- **H-K2** (it saves time). For a lower arm at reader batch 1: the median saving is >= 0.30 at L = 800 and the
+  median saving at 2,000 is larger than at 800. H-K2 holds if it holds for writer-lower or base-lower; the report
+  names any arm that holds both H-K1 and H-K2 (the useful result).
+- **H-K3** (full reuse is not free). writer-all and base-all each cost more than 0.05 at L = 800 on both types.
+  Per arm and type: holds if the interval's lower end is > 0.05, fails if its upper end is <= 0.05, inconclusive
+  otherwise; H-K3 holds if all four hold and fails if any fails.
+- **H-K4** (the confidence-gated bar saves time at own's accuracy; owner, 2026-12-02). For some gated reuse arm
+  (writer-lower, base-lower, writer-all or base-all) at its calibrated tau at L = 800: the gated saving (fallbacks
+  charged) is >= 0.30, and its test cost against own is <= 0.02 on both types (point estimates; the intervals are
+  reported). Per arm: holds or fails; void where P-K fails at 800; untestable without the calibration or timing
+  units. H-K4 holds if any arm holds. Every L and every arm's coverage, accuracy and saving are reported.
+
+**Prediction (from the plan).** H-K3 holds; H-K1 holds for base-lower; H-K2 holds only at 2,000 tokens (the 800
+clause fails and the saving at 2,000 is at least 0.30). H-K4: no prediction (added by the owner, not in the plan).
+
+**Deviations from the plan, and choices it left open.**
+- *"writer-lower: its own above."* Read as the reader's own upper layers run over the source's residual stream at
+  the split, because that is the only reading in which the reader skips any of the context (half of it). The
+  literal reading (the reader's own upper K/V from its own full pass) saves nothing; it runs as the descriptive
+  `*-lower-splice` arms, which also separate "foreign lower K/V" from "foreign residual". **Owner decision
+  (2026-12-02): confirmed as built** (the writer's lower-half K/V, then the reader's own upper layers on the
+  writer's layer-14 hidden state; the same for the base).
+- *Which N and specialists*: N = 8, the retrained set (the only set of eight; all 56 ordered pairs occur among the
+  2,000 joint rows). *One-hop writer*: d((k + 1) mod 8), fixed above. *Joint*: 2-hop chains only
+  (`n8_joint_test2`), oracle routing; no trained router, no 3-hop rows.
+- *Shuffled* is the passage-noise floor, not a hypothesis control: in E3 nothing is transmitted, so "another row's
+  cache" differs from own only in which neutral passage it encodes.
+- The precondition P-K and the three-state reading of "at most" / "more than" are added here; the plan gives the
+  thresholds but not how an interval is read against them.
+- The confidence-gated bar is the methods rule's gated fallback applied to reuse (owner decision 2026-12-02):
+  E3 passes no message between the specialists, so the fallback is to own (the reader reads the passage itself),
+  not to text. H-K4, the calibration rows and the gated timing were added on 2026-12-02, before any number existed
+  (the first submission of the job was stopped while loading weights; nothing was scored).
+- Timing is at reader batch 1 (latency); the batch of 8 is descriptive. The plan does not fix a batch.
+
+**Budget.** About 2 GPU-h, hard stop 4. Not measured (both GPUs were in use while this was written). Estimate: per
+row, four 28-layer-equivalent context passes (own, writer, base, and the two half passes) at about 1 GFLOP per
+token, about 13 TFLOP per row over the three L; 1,600 rows x 3 seeds is about 60 PFLOP, about 40 min at an
+effective 25 TFLOP/s in fp16; plus about 30 min of launch-bound greedy decoding (8 arms, about 500 reader batches
+per seed), the timing (about 5 min), the calibration rows (400 rows at seed 0, about a quarter of one seed) and
+loading: about 1.4 GPU-h. The job runs the calibration rows and seed 0 at every L first, then the timing, then
+seeds 1 and 2, and starts no unit after 220 min (`CACHE_REUSE_MAX_MIN`). If seeds 1 and 2 do not
+finish within the hard stop, the analysis reads the seeds that finished and says so; rows, arms and rules do not
+change. Accuracy batches hold at most 12,000 context tokens (6 rows at L = 2,000), estimated at about 18 GB with
+nine fp16 models loaded; if that does not fit, only `--token-budget` is lowered (logged as a deviation).
+
+**Open items (checked on dl385 on CPU, 2026-12-02; the GPUs were held by another tenant, so nothing was measured).**
+1. WikiText-103 is **not** in the dl385 HF datasets cache (`$HF_HOME/datasets` holds ai2_arc, ceval, mmlu-redux,
+   nq_open, trivia_qa, openbookqa, open_hermes). It has to be fetched once (owner's go; only the test split is
+   read) or given as `--passages` before the job is submitted; until then `cache_reuse.sh --print` exits 3.
+2. The base's revision: the specialists' `run_config.json` names `Qwen/Qwen3-0.6B` without a revision; the dl385
+   HF cache holds exactly one snapshot of it, `c1899de289a04d12100db370d81485cdf75e47ca`, and the eight
+   `spec-d{k}u-tier4-s0/final` configs match it in shape (28 layers, vocabulary 151,936). Taken as the base; not
+   provable beyond that.
+3. Throughput and memory are the estimates above, not measurements.
+4. Resolved 2026-12-02: the owner confirmed "writer-lower" as built (see Deviations).
+
+**Run.** `experiments/gpuq/cache_reuse.sh` (GPU queue, one lane; takes `--print`). Runner
+`scripts/dl385/_tier4_cache_reuse.py` (preds under `$CALLOSUM_SCRATCH/tier4/cache_reuse/preds`); analysis
+`scripts/analysis/tier4_cache_reuse.py` -> `experiments/tier4/cache_reuse.json`. Tests: `tests/test_cache_reuse.py`.

@@ -947,3 +947,341 @@ draws. The paper is not edited from this result without the owner.
 - **Naming.** Part R is dual-signal gating of a one-way (A to B) handoff. Part P is a fixed-weight per-token opinion
   pool of two models' next-token distributions (weights set per row, not updated by the emitted prefix): an
   output-level ensemble. Neither is a reciprocal latent exchange; an A to B to A soft round trip is not run.
+
+## Entity vector (E2): pre-registration (2026-12-02, before any number exists)
+
+Plan: `specs/plan/plan-adw-channel-options.md`, E2 (owner decision 4, 2026-12-02: the hold is lifted, built now as a
+follow-up, not for the current draft). The specialists are not trained or edited. Only a small map from A2's state
+into B2's input embeddings is fitted: a closed-form ridge, or a two-layer MLP fitted by regression with no gradient
+through B2. Model passes run in fp16 on the card; the fits run in fp32. One lane of the GPU queue. No model has been
+run on any tier 2 row at this commit. One model-free check was made on the data (below).
+
+Code:
+- `callosum/eval/entity_vector.py`: the maps, the splice, the arms and the timing.
+- `scripts/dl385/_tier2_entity_vector.py`: the runner.
+- `scripts/analysis/tier2_entity_vector.py`: the precondition, the intervals and the readings.
+- `tests/test_entity_vector.py`.
+- Jobs: `experiments/gpuq/entity_vector_pre.sh`, then `entity_vector.sh`.
+
+**Question.** A bridge entity is one decision even when its name is four tokens. Can one writer pass, mapped into
+B2's embedding space, replace the T = 4 writer steps of the handoff?
+
+**Setting (stage 1, tier 2).** Everything is read from `/path/to/host-disk/backups/callosum/freeze-2026-11-03/tier2/runs/` and
+nothing is written there. All three were checked present on dl385 on 2026-12-02.
+- A2: `spec-a2-tier2-s0/final`.
+- B2: `spec-b2-tier2-s0/final`.
+- The frozen C3-soft run: `c3softt05-tier2-s0`, head temperature 0.5 in its `run_config.json`; `final/bus.pt` and
+  `codebook.pt`.
+
+T = `writer_steps` = 4. Every B-entity name is 1 to 4 Qwen3 tokens after a space.
+
+The data is `data/tier2`. The row counts below were checked on dl385. The people sets of the first three files are
+pairwise disjoint (checked).
+- `joint_train`: 12,792 rows, 1,376 train people. Used for fitting.
+- `joint_val_key`: 908 rows, 200 val people. Held out for the probe.
+- `joint_fresh_key`: 1,804 rows, 400 fresh people. Test.
+- `confab_fresh`: 2,000 rows, 751 people (1,000 known rows and 1,000 unknown rows). Test. Its known people overlap
+  the fresh people (377 people) and no train or val person.
+
+There are 2,000 B entities.
+
+**The handoff (fixed now).**
+- *Writer state.* A2 reads the joint prompt up to and including the last token of the phrase "<P>'s <rel>". These are
+  exactly the tokens before C3-soft's first writer step. A2 makes one pass, and the state is the final-norm output at
+  that position (what A2's head reads).
+- *Targets.* The bridge name's tokens (as it follows a space), left-aligned in T = 4 slots: slot i is B2's input
+  embedding of name token i. Slots past the name's length are absent and are masked out of every fit. The length
+  L (1 to 4) is a separate target.
+- *vec-ridge.*
+  - Features are standardised on the fit-train rows.
+  - Each slot has its own closed-form ridge with an unpenalised intercept, fitted on the rows whose name has that
+    slot.
+  - A ridge classifier (one-hot targets) predicts L.
+  - Lambda is chosen from {0.1, 1, 10, ..., 1e6} on the fit-val people: the slots by the smallest MSE over present
+    slots, the length by the highest accuracy. A tie goes to the larger lambda.
+  - The parameters are the fit-train fit (no refit).
+- *vec-ridge-snap.* The first L-hat slots of vec-ridge, each replaced by the nearest (L2) of B2's token embeddings
+  in the step vocabulary (the 1,183 entity-name tokens, the vocabulary argmax and C3-soft use). Spliced as token
+  ids, so text-equivalent.
+- *vec-mlp.*
+  - Architecture: Linear(1024, 2048), GELU, dropout 0.1, Linear(2048, 4 x 1024 + 4).
+  - Loss: masked MSE on standardised slot targets plus the length cross-entropy (weight 1).
+  - Training: AdamW at lr 1e-3, weight decay 1e-2, batch 256, at most 100 epochs.
+  - Early stop when the fit-val masked MSE has not improved for 8 epochs; the best epoch is kept.
+  - fp32 on the job's device.
+- *Fit split.* Per seed, a seeded 15 % of `joint_train`'s people are the fit-val people; the rest are fit-train. With
+  seeds 0, 1 and 2 that is 1,170 / 206 people (10,830 to 10,902 / 1,890 to 1,962 rows). Both maps select on fit-val
+  only. The runner refuses a fit whose people overlap the probe's or a test file's (`check_disjoint`).
+- *Splice.*
+  - B2's prompt with the phrase replaced by the first L-hat slot vectors. The vectors become input embeddings, the
+    rest is tokens, and the rotary positions are contiguous.
+  - This is where C3-soft writes its soft span (the aligned name positions, with the pre-name tokens hidden). Here
+    the phrase is dropped outright: the tier 2 ladder's "drop", which C3-soft's hide gate at g = 1 approximates up to
+    its 1e-4 floor.
+  - With the true name embeddings the splice equals the argmax splice and the text path exactly (unit test).
+  - On the real data the token splice of the true bridge equals the row's `literal` prompt, re-tokenised, on every
+    row of all four files. This is the model-free check, run on 2026-12-02. It also found no phrase at position 0.
+- *Answer.* B2 decodes greedily, KV-cached, up to 12 tokens or B2's eos.
+
+**Arms.**
+
+| arm | writer cost | what B2 reads in place of the phrase |
+|---|---|---|
+| argmax | 1 pass + 3 steps | A2's greedy name (4 steps over the step vocabulary + eos), spliced as token ids |
+| text | as argmax | the same name as text, re-tokenised (c6s); reported, equal to argmax up to tokenisation |
+| c3soft | as argmax | the frozen C3-soft bridge at T 0.5 (`ChainPasses.write`, the inhibition test's write pass) |
+| text-1step | 1 pass | A2's first greedy name token only, as text: the matched-cost text bar |
+| vec-ridge, vec-ridge-snap, vec-mlp | 1 pass | above; one per fit seed |
+| vec-ridge-shuf, vec-mlp-shuf | 1 pass | the map applied to another row's state (one per fit seed) |
+
+The shuffled-state donors:
+- A seeded derangement within each reader call (128 rows in file order), seeded by
+  `<seed>:entity-vec-shuf:<first row id>`.
+- A row never takes its own state.
+- The share of donors with the same bridge is reported.
+
+**Scores recorded per row:**
+- B2's first-answer-token top-1 minus top-2 logit margin. This gates every AURC.
+- The log-probability of the answer.
+- A2's greedy confidence over its name tokens (tier 2's a_conf statistics at temperature 1). `logp_sum` gates C6-tau,
+  which is the text arm's answers.
+- For the vec arms: L-hat and the snapped name.
+
+**Landmarks** (integration, at the start of the main job; the job exits 6 and stops on a miss):
+- argmax on `joint_fresh_key` is within 0.01 of the frozen C3-argmax 0.953 (= c6s, F1).
+- c3soft is within 0.01 of the frozen 0.944.
+
+**Precondition** (`entity_vector_pre.sh`; if it fails, E2 is void and `entity_vector.sh` does not run). The identity
+probe is a ridge map of the vec-ridge form, its lambda chosen by fit-val identity accuracy. Its prediction is decoded
+to the nearest B entity: among the 2,000 B entities whose name has L-hat tokens, the one with the smallest summed
+squared L2 distance over the slots. It must reach identity accuracy >= 0.90 on `joint_val_key` (200 held-out people,
+used for nothing else in the probe) on each of the three fit seeds.
+
+**Hypotheses** (the plan's thresholds). Each hypothesis is read per vec arm (vec-ridge, vec-mlp) and per fit seed
+(0, 1, 2). Every difference is paired on the same rows, with subject-clustered bootstrap intervals: 1,000 draws, 95 %
+percentile, the same draws for every arm and seed of a file.
+- **S (the shuffled control, before any positive claim).** The arm minus its shuffled-state control on
+  `joint_fresh_key` accuracy has its interval above zero. On a seed where S fails, H-V1 to H-V3 fail for that arm.
+- **H-V1 (accuracy at a quarter of the writer cost).** argmax minus the arm on `joint_fresh_key` accuracy is
+  <= 0.05 (point; the interval is reported).
+- **H-V2 (beats matched-cost text).** The arm minus text-1step on `joint_fresh_key` accuracy has its interval above
+  zero.
+- **H-V3 (calibration).** On `confab_fresh`, with both arms gated on B2's margin, the arm's AURC minus C3-soft's has
+  its interval's upper end <= +0.02. The arm is unsnapped.
+- **H-V4 (speed).**
+  - The comparison: the arm's writer time per query at batch 128 (one pass and the map) against the T-step writer's
+    (one pass and 3 cached steps, always all of them, as C3-soft's bus).
+  - It holds if the arm's time is <= 0.5 of the T-step writer's.
+  - The measurement: `joint_fresh_key` prompts, cuda-synchronised, 2 warm-up batches, the median batch.
+  - Three interleaved rounds; the median of the round medians. Seed 0's maps.
+
+**Readings.**
+- An arm's hypothesis HOLDS when it holds on all three seeds, FAILS when it holds on none, and is SPLIT otherwise
+  (reported per seed, no claim).
+- A hypothesis holds for E2 when it holds for at least one of the two arms (named). It fails when it fails for both;
+  otherwise it is split.
+- Reported, not read:
+  - vec-ridge-snap.
+  - Every arm's AURC against C6-tau (the methods rule: every latent channel is compared with confidence-gated text).
+  - Accuracy and AURC as mean and range over the seeds.
+  - The "unknown" rate on the unknown rows.
+  - How often the snapped name is the bridge.
+  - `joint_val_key`.
+
+**Prediction (from the plan).** The precondition holds. H-V1 holds with vec-mlp and not with plain ridge. H-V2 and
+H-V4 hold. H-V3 is a coin flip (no prediction).
+
+**Seeds.** Three fit seeds (0, 1, 2), each setting:
+- the fit-val people (and so the ridge lambdas);
+- the MLP's initialisation and batch order;
+- the shuffled-state derangement.
+
+One A2 / B2 pair exists; that limit is stated with the result.
+
+**Budget and stop rule.**
+- About 3 GPU-h for stage 1 (plan); the hard stop is 7 with E2b.
+- `entity_vector_pre.sh` takes about 30 min. `entity_vector.sh` takes about 120 min, with no new unit after 180
+  (`ENTVEC_MAX_MIN`, exit 5; a resubmit resumes).
+- Stop and report on:
+  - a failed precondition (exit 4: E2 void);
+  - a missed landmark (exit 6);
+  - the hard stop.
+- E2b (below) only if the precondition and H-V1 hold (owner decision 1).
+
+**Stage 2: tier 4 at N = 8 (after stage 1, fixed now in outline; not built at this commit).**
+- *Setting.* The retrained specialists `spec-d{0..7}u-tier4-s0`, oracle routing, the last handoff of
+  `n8_joint_test2` and `n8_confab`.
+- *Fit.* `n8_joint_train`, with lambda and early stop on a person-disjoint fit-val split of it. `n8_joint_val` is
+  held out for the probe.
+- *Arms.* The same arms. C3-soft runs at the selected T = 2.0 (`compose_u/T_n8.json`). The shuffled controls use the
+  same three seeds.
+- *Rules.* The precondition, H-V1 to H-V4 and the readings are the same, with the tier 4 executor's records in place
+  of tier 2's.
+- *Runs only* if stage 1's precondition held, whatever stage 1's hypotheses gave.
+- *Its runner* is built and unit-tested on CPU before its job. Open item 2 must be decided first.
+
+**E2b (cross-vocabulary writer; conditional, not built).** E2b runs only if stage 1's precondition and H-V1 hold
+(owner decision 1), and only with an owner go.
+- A writer from another tokenizer family is fine-tuned on A2's facts (about 0.5 GPU-h).
+- vec-ridge is repeated, with the training-free cross-vocabulary soft handoff as the bar (the writer's token strings
+  re-tokenised by B2, embeddings averaged).
+- Reading: E2b holds if it is within 0.05 of the same-family vec-ridge. It is pre-registered in its own section
+  before its job.
+
+**Deviations from the plan, and choices it left open (all fixed before any number).**
+1. *Length.* The plan's map produces "the T slot embeddings of the name", but names have 1 to 4 tokens. The length is
+   predicted by its own head (a ridge classifier, or the MLP's length logits). Slots are left-aligned, and an absent
+   slot is masked out of the fit; it is never a zero target.
+2. *Where the splice goes.* The splice drops the phrase rather than using C3-soft's hide bias (the bias has a 1e-4
+   floor).
+   - The argmax arm is A2's greedy name through this splice, not the bus's C3-argmax. That is the comparison that
+     isolates the content of the vectors.
+   - The landmark ties it to C3-argmax's 0.953.
+3. *Selection.* Lambda and early stopping are chosen on a person-disjoint 15 % of `joint_train`, not on
+   `joint_val_key`. That leaves `joint_val_key` (held-out people) to the probe alone.
+4. *The probe decodes over the closed list of B entities.* A one-hot classifier over entities cannot name an entity
+   no fit row bridges to: 0.183 of `joint_val_key` rows (0.218 of `joint_fresh_key`) have a bridge no `joint_train`
+   row has (measured 2026-12-02, model-free). A one-hot classifier would therefore sit near 0.82, below 0.90 by
+   construction.
+5. *H-V1 and the shuffled control.* "Within 0.05" is read on the point difference, as E1 read its tolerances.
+   - The plan names no rule for combining seeds or the two vec arms; the HOLDS / SPLIT / FAILS rule above is fixed
+     here.
+   - So is the requirement that an arm beat its shuffled control before H-V1 to H-V3 can hold for it.
+6. *The writer for H-V4* is timed through the E2 code (one pass and three cached steps), not through the bus.
+7. *Who runs what.* The plan's CPU steps say dl385. This build ran CPU-only on dl385 (`CUDA_VISIBLE_DEVICES=""`):
+   - the tests on tiny random models;
+   - the model-free data check above.
+   No GPU job ran.
+
+**Open items.**
+1. *Not verified without a GPU:*
+   - fp16 behaviour of the splice on the card, and that the landmarks reproduce;
+   - wall time per job;
+   - MLP fit time on the card.
+2. *Owner decision before stage 2 is built: which reader's embeddings the tier 4 maps target.* Each tier 4 hop has
+   its own writer and reader specialist (8 x 7 ordered pairs). There are three options:
+   - one map per (writer, reader) pair, with few rows per pair;
+   - one map per writer into the reader's own embeddings;
+   - one pooled map into the shared base embeddings (an approximation, since the retrained specialists' embeddings
+     drifted).
+
+**Run.**
+1. `bash experiments/gpuq/entity_vector_pre.sh`, then `entity_vector.sh`. Each goes through the host GPU queue with
+   `--project callosum --class normal --nice 10`, one lane, no `--preempt`. Each takes `--print`.
+2. Preds and fits go under `$CALLOSUM_SCRATCH/tier2/entity_vector`.
+3. The summaries: `experiments/tier2/entity_vector/pre.json` and `summary.json`.
+
+### Entity vector (E2): run log
+
+**Run 1 (2026-12-02): precondition failed, 0.010-0.014.** Queue job `20261202044733-d2a0`
+(`entity_vector_pre.sh`, log `~/.local/state/gpu-queue/logs/20261202044733-d2a0.log`).
+- *Identity probe on joint_val_key* (908 rows, 200 held-out people; needs >= 0.90 on each seed): 0.0099 / 0.0132 /
+  0.0143 for seeds 0 / 1 / 2.
+- *Length accuracy:* 0.443 / 0.431 / 0.467. That is about the majority-class rate (4-token names are 0.44 of rows).
+- *Lambdas.* Slots 1e5 on every seed. Length 1e5 / 1e4 / 1e5. Probe 1e4 / 1e2 / 1e3.
+- *Reading.* E2 is void as pre-registered, and `entity_vector.sh` was not submitted.
+
+*Diagnosis (from the review; a diagnosis, not a new rule).* The state is aligned correctly. A2's own head applied to
+the cached state gives the bridge's first token on 96.9 % of rows. The failure lies in the fit and decode design:
+- one lambda pooled across the four slots;
+- identity decoded only at the predicted length, while the length is not linearly readable;
+- the ridge reads slot 0 far worse than A2's head does.
+
+Any change to the fit, the probe or the decode is an owner decision and would be a new pre-registration. Nothing above
+is re-read under such a change.
+
+*Engineering fixes after the run (no scientific rule changed):*
+- the states and fits caches are keyed on a settings hash (the writer-prefix rule, T, the step vocabulary, lambdas,
+  the selection modes, the MLP settings);
+- the person-disjointness is checked on every call and its counts recorded;
+- the H-V4 timing runs the writer without bookkeeping and the map on the card in the model's dtype;
+- a one-row reader call is marked unshuffled and left out of the S gate.
+
+### E2 amendment 1 (2026-12-02): after run 1, before run 2
+
+Plan: `specs/plan/plan-adw-e2-fix.md` (owner decision 2026-12-02: bring E2 back to its original spec). Written and
+committed before run 2.
+- Run 1's numbers and the review's diagnosis stay on record above.
+- No `joint_val_key` probe output has been looked at for the choices below. Only fit-val rows inform the run, and
+  every grid and rule here was fixed without looking at any data.
+- The spec is not widened. The state is still A2's last-layer state at the last prompt position. The maps are still
+  ridge and the MLP. The bar is still 0.90 on held-out people.
+
+**Change 1: the precondition probe becomes the spec's "linear probe" (a deviation from the build, not from the
+plan).**
+- *What it is.* A multinomial logistic regression, state -> bridge entity (`fit_logistic`).
+- *Its classes* are the bridge entities that occur on the fit-train rows.
+- *Features* are standardised with the fit-train mean and sd.
+- *Loss* is mean cross-entropy + lam x ||W||^2, with the bias unpenalised.
+- *Lambda grid:* {1e-5, 1e-4, 1e-3, 1e-2, 1e-1}, chosen by fit-val accuracy on the fit-val rows whose entity is a
+  class. Ties go to the larger lambda. The parameters are the fit-train fit.
+- *Optimiser and convergence rule:*
+  - zero initialisation, fp32;
+  - full-batch L-BFGS: strong-Wolfe line search, at most 500 iterations, gradient tolerance 1e-6, change tolerance
+    1e-9, history 20;
+  - deterministic per seed. The fit-val split is the only seeded part.
+  - The iteration counts are recorded.
+- *Population.* The 0.90 bar applies to the `joint_val_key` rows (held-out people) whose bridge entity is a class.
+  - The other rows cannot be scored by any classifier. They are counted (`n_unseen_entity`) and reported, and are not
+    part of the bar.
+  - About 18 % of `joint_val_key` bridges never occur anywhere in `joint_train`, and more are missing from the 85 %
+    fit-train subset.
+  - The reading is therefore "held-out people, seen entities", not "held-out entities".
+- *The rest of the precondition is unchanged:* each of the three fit seeds must reach the bar, and a failure voids
+  E2.
+- *Reported, descriptive only:*
+  - the first token by A2's own head (the review's 0.969 reference) and by a logistic probe on first tokens;
+  - the length by a logistic probe against the fit-train majority-length rate;
+  - the vec-ridge map's identity read (`EntityCodes.decode`).
+- *Reason.* Run 1's probe (ridge to slot embeddings, decoded only among entities of the predicted length) measured
+  the length read and the pooled-lambda ridge, not whether identity is linearly readable (diagnosis above).
+
+**Change 2: vec-ridge with its selection fixed (a deviation from the build).**
+- Lambda is chosen per slot, from the same grid, by that slot's fit-val MSE. The length head keeps its own lambda (by
+  fit-val accuracy). Absent slots stay out of each slot's fit, as before.
+- The splice's length is L-hat from the length head, unchanged. It is the only length source.
+- `EntityCodes.decode` (the map's descriptive identity read) is no longer gated on L-hat:
+  - every candidate of every length is scored on the slots it has;
+  - per row and slot, the squared distances are standardised over the candidates that have the slot, and the
+    candidate's score is the mean of its slots' standardised distances.
+- The snapped arm (vec-ridge-snap) is unchanged: per-slot nearest token, first L-hat slots.
+- vec-mlp has the same architecture, targets and optimiser. Early stopping is per output: each slot keeps the
+  network state of its best fit-val MSE epoch, the length head that of its best fit-val cross-entropy, and training
+  stops when none has improved for 8 epochs.
+- *Reason.* A pooled lambda was driven to 1e5 by the sparse later slots, which flattened slot 0 (diagnosis above).
+
+**Engineering (change 3; no scientific rule).** As in the run 1 entry:
+- keyed caches, including the probe rule; run 2 refits everything;
+- disjointness recorded;
+- lean timing on the card;
+- a trailing one-row reader call is pooled into the one before it, and any row left unshuffled is excluded from the S
+  gate.
+
+**Unchanged.** H-V1 to H-V4, the S rule, the readings, the predictions, the splits, the seeds, the landmarks, the
+budget and the stop rule, all as pre-registered above.
+
+**Run 2.** `entity_vector_pre.sh` with the fits redone (the new cache keys force it), then, if the precondition
+holds, `entity_vector.sh`. Both go through `gpuq`, lane 0, normal class, nice 10.
+
+### E2 amendment 2 (2026-12-02): the splice length
+
+Owner decision, 2026-12-02. Committed after run 2's precondition job was queued, and before any vec-arm number exists:
+the main job is cancelled until this lands. No new fit and no new model.
+
+- **Rule.** For vec-ridge and vec-mlp:
+  - The splice length is the token count of the nearest B entity under the ungated decode (`EntityCodes.decode`
+    over every length, the scoring fixed in amendment 1).
+  - The map's own unsnapped vectors are spliced for that many slots.
+  - vec-ridge-snap uses the same length.
+  - The shuffled-state controls follow the same rule on the deranged states.
+- **What the length head does now.** It is no longer used for splicing. Each row records, descriptively:
+  - its prediction (`pred_len_head`) next to `pred_len_decode`;
+  - the decoded entity;
+  - whether each length is right (`len_head_ok`, `len_decode_ok`).
+  - The analysis reports both rates per arm and seed.
+- **Reason.** In run 1 the length head read at the majority-class rate (0.43 to 0.47 against 0.44 for 4-token
+  names). Splicing its prediction would have cut or padded most names whatever the slot vectors carried.
+- **Cache.** The splice-length rule is part of each preds file's key (`preds_key`: the states, the fits and
+  `SPLICE_RULE`), so no vec-arm preds written under another rule are kept. The fits do not depend on it and are not
+  redone.
+- **Unchanged.** Everything else in the pre-registration and in amendment 1.

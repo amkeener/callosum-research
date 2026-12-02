@@ -4,7 +4,13 @@ markers = ["cuda: needs a CUDA device; skipped without one"]
 timeout = 120
 
 [tool.ruff]
+# pinned 2026-12-02: ruff 0.17 widened the default rule set (477 findings) while 0.9.6 is clean; pinned here,
+# in requirements-dev.txt, and the rule set is explicit so an upgrade does not silently change it
+required-version = "==0.9.6"
 target-version = "py310"
 line-length = 100
 # .claude/hooks and .claude/scripts are symlinks into ../other workloads and are linted there
 extend-exclude = [".claude"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

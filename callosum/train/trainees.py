@@ -344,8 +344,9 @@ class LoraTrainee(Trainee):
         for n, p in self.model.named_parameters():
             if p.requires_grad:
                 p.data = p.data.float()  # fp32 adapters over the fp16 base
-        if self.grad_ckpt:
-            self.model.train()  # HF checkpoints only in training mode (Qwen3 and the adapters have no dropout here)
+        # HF checkpoints only in training mode (Qwen3 and the adapters have no dropout here); without checkpointing
+        # the model is in eval mode, set explicitly (transformers 5 / peft 0.21 no longer leave it there)
+        self.model.train(self.grad_ckpt)
         n_train = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
         self.pad = None
         self.info = {"trainable_params": n_train, "lora_rank": int(rank),

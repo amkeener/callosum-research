@@ -41,7 +41,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from callosum.eval.bootstrap import _all_keys, _weights
+from callosum.eval.bootstrap import _all_keys, _weights  # noqa: E402
 
 NS = (2, 4, 8)
 KS = (2, 3)

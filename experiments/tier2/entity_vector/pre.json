@@ -1,0 +1,133 @@
+{
+ "threshold": 0.9,
+ "acc": {
+  "0": 0.04532163742690058,
+  "1": 0.052478134110787174,
+  "2": 0.04941860465116279
+ },
+ "ok": false,
+ "per_seed": {
+  "0": {
+   "seed": 0,
+   "file": "joint_val_key",
+   "n": 908,
+   "probe": "logistic identity (amendment 1)",
+   "acc": 0.04532163742690058,
+   "n_scored": 684,
+   "n_unseen_entity": 224,
+   "lam": 1e-05,
+   "n_classes": 1394,
+   "descriptive": {
+    "first_token_a2_head": 0.9812775330396476,
+    "first_token_logistic": {
+     "acc": 0.535632183908046,
+     "n_scored": 870,
+     "n_unscored": 38,
+     "lam": 1e-05,
+     "n_classes": 401
+    },
+    "length_logistic": {
+     "acc": 0.4196035242290749,
+     "n_scored": 908,
+     "n_unscored": 0,
+     "lam": 0.1,
+     "n_classes": 4
+    },
+    "length_majority_rate": 0.43832599118942733,
+    "ridge_map_identity_read": 0.015418502202643172
+   },
+   "fit_people": 1170,
+   "fit_val_people": 206,
+   "probe_people": 200,
+   "overlaps": {
+    "fit_train&fit_val": 0,
+    "fit_train&probe": 0,
+    "fit_val&probe": 0
+   },
+   "disjoint": true,
+   "fit_key": "50f82132e19a9408"
+  },
+  "1": {
+   "seed": 1,
+   "file": "joint_val_key",
+   "n": 908,
+   "probe": "logistic identity (amendment 1)",
+   "acc": 0.052478134110787174,
+   "n_scored": 686,
+   "n_unseen_entity": 222,
+   "lam": 1e-05,
+   "n_classes": 1400,
+   "descriptive": {
+    "first_token_a2_head": 0.9812775330396476,
+    "first_token_logistic": {
+     "acc": 0.4930875576036866,
+     "n_scored": 868,
+     "n_unscored": 40,
+     "lam": 1e-05,
+     "n_classes": 404
+    },
+    "length_logistic": {
+     "acc": 0.4185022026431718,
+     "n_scored": 908,
+     "n_unscored": 0,
+     "lam": 0.1,
+     "n_classes": 4
+    },
+    "length_majority_rate": 0.43832599118942733,
+    "ridge_map_identity_read": 0.012114537444933921
+   },
+   "fit_people": 1170,
+   "fit_val_people": 206,
+   "probe_people": 200,
+   "overlaps": {
+    "fit_train&fit_val": 0,
+    "fit_train&probe": 0,
+    "fit_val&probe": 0
+   },
+   "disjoint": true,
+   "fit_key": "d65e005901554216"
+  },
+  "2": {
+   "seed": 2,
+   "file": "joint_val_key",
+   "n": 908,
+   "probe": "logistic identity (amendment 1)",
+   "acc": 0.04941860465116279,
+   "n_scored": 688,
+   "n_unseen_entity": 220,
+   "lam": 1e-05,
+   "n_classes": 1391,
+   "descriptive": {
+    "first_token_a2_head": 0.9812775330396476,
+    "first_token_logistic": {
+     "acc": 0.523972602739726,
+     "n_scored": 876,
+     "n_unscored": 32,
+     "lam": 1e-05,
+     "n_classes": 407
+    },
+    "length_logistic": {
+     "acc": 0.3920704845814978,
+     "n_scored": 908,
+     "n_unscored": 0,
+     "lam": 0.1,
+     "n_classes": 4
+    },
+    "length_majority_rate": 0.43832599118942733,
+    "ridge_map_identity_read": 0.01762114537444934
+   },
+   "fit_people": 1170,
+   "fit_val_people": 206,
+   "probe_people": 200,
+   "overlaps": {
+    "fit_train&fit_val": 0,
+    "fit_train&probe": 0,
+    "fit_val&probe": 0
+   },
+   "disjoint": true,
+   "fit_key": "b4c98d798acaeeda"
+  }
+ },
+ "limit": null,
+ "probe_file": "joint_val_key"
+}

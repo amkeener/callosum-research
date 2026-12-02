@@ -8,8 +8,8 @@ findings" at the end; the quotes below are the audited wording, not the current 
 
 **Scope.** One row per substantive claim in the Abstract (A), the Conclusion (C), and the contributions and
 compute paragraphs of "Scope and framing" where they add a claim the abstract lacks (S). Five body sentences
-(B) are included because an abstract or conclusion claim rests on them. 41 rows, plus four rows (R, Table 7) added
-after the audit.
+(B) are included because an abstract or conclusion claim rests on them. 41 rows, plus four rows (R, Table 7) and
+three rows (E, Table 8) added after the audit.
 
 **How to read the tables.**
 
@@ -114,6 +114,19 @@ preconditions in `reciprocal_pre.json` (**J**); queue jobs `20261130073610-8f81`
 | R2 | Both messages are used: shuffling either one drops accuracy to 0.04-0.05 | Same; shuffle-1, shuffle-2, shuffle-both, three derangement seeds | `verdicts.H-R2.diff`: +0.930 [0.8987, 0.9554], +0.9412 [0.9079, 0.9634]; per seed 0.917-0.949; both orders above zero: matches. `descriptives.shuffle-*`: the foreign message names the true entity on 0.029-0.069 of rows; accuracy without those rows 0.000-0.003 | Intervals far from zero on every seed and order | Holds on the original pair (+0.866, +0.875) | Pre-registered; not known beforehand | That the reader uses more than the top token of each message (H-R5 says it need not) | Supported |
 | R3 | The soft handoff does not outperform argmax or text | Same | text-text and argmax-argmax 0.986, soft-soft 0.978; `verdicts.H-R5.diff` -0.008 [-0.0255, 0.0]; `H-R3` loss-2 minus loss-1 -0.0064 [-0.0204, 0.0] (predicted to fail, holds) | Soft is never above tokens; the interval's upper end is 0 | Original pair: -0.0032 [-0.016, 0.0085] | H-R5 registered as reported, not decisive | Whether soft helps calibration on a round trip (no gating or confabulation arm here) | Supported (a null result for the soft form) |
 | R4 | The near-oracle result does not replicate on the original specialist pair | Same, original specialists, T = 2 | `verdicts.H-R1`: 0.9103 against 0.9728, -0.0625 [-0.1183, -0.0185]; `H-R4`: A-B-A -0.0914 [-0.1855, -0.025] fails, B-A-B -0.0198 holds: matches. text-text 0.913 | Interval crosses the 0.05 margin | | Replication set registered. The reading that the loss is the handoff names and not the soft form (text loses as much) is **post hoc** | Why the original pair loses; one specialist set per condition, no training seeds | Supported as a failure to replicate; the explanation is not established |
+
+## Table 8. Added after the audit: entity vector (E2) and cache reuse (E3) (2026-12-02)
+
+As Table 7: checked against the committed JSON by the author of the paper edit, not by the independent auditor; no
+GPU rerun, no recomputation. The claims are in Section 2 ("One pass for a whole name is not demonstrated"), the
+Conclusion, Limitations ("Neutral long context", "One pass per entity") and Appendix A.9 of the current
+`04-main-paper.md`; none is in the abstract. Source note: `research/2026-12-02-channel-options-e2-e3.md`.
+
+| id | Claim | Experiment | Evidence and check | Statistical support | Replication | Registration | Does not establish | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| V1 | A single final-layer prompt state exposes the writer's next token (A2's head 0.981), but the tested readouts do not reliably recover the whole multi-token entity (0.045-0.052 against 0.90) or its length (0.420 against a majority rate of 0.438) | Tier 2, A2 writes, `joint_val_key` (908 rows, 200 held-out people), three fit seeds; job `20261202051352-12f9` | `experiments/tier2/entity_vector/pre.json` (**J**): `acc` 0.0453 / 0.0525 / 0.0494, `ok` false; `per_seed.0.descriptive`: `first_token_a2_head` 0.9813, `first_token_logistic.acc` 0.5356, `length_logistic.acc` 0.4196, `length_majority_rate` 0.4383; `n_classes` 1394, `lam` 1e-05; people disjoint: matches | None beyond three seeds; descriptive reads on seed 0 | Run 1 (0.010-0.014, job `20261202044733-d2a0`) was a build defect | Precondition pre-registered; amendments 1 and 2 committed before run 2. Void: no arm ran | That later-token identity is absent from the state: the probes are sample-starved (about 6 rows per class, lambda at the grid edge; first-token probe 0.536 against the head's 0.981) | Supported as a scoped negative |
+| V2 | With neutral WikiText in front, the tier 4 specialists collapse (one-hop 0.864 to 0.175 / 0.122 / 0.095; joint 0.969 to 0.140 / 0.065 / 0.046 at 200 / 800 / 2,000 tokens), voiding the accuracy hypotheses of E3 | Tier 4, N = 8 retrained specialists, 800 one-hop and 800 joint rows, seeds 0-2; job `20261202051048-2e2d` | `experiments/tier4/cache_reuse.json` (**J**) `precondition.{onehop,joint}.{200,800,2000}`: own 0.1754 / 0.1217 / 0.0954 against 0.8638; `accuracy.joint.*.own` 0.1396 / 0.065 / 0.0462 against 0.9688; `holds` false everywhere: matches. A CPU `generate` check (20 rows) is in the note, not in a JSON | Seed ranges in `accuracy` | Not repeated on the original specialists | Precondition pre-registered | Why the specialists abstain (the note's reading is untested) | Supported |
+| V3 | Reusing the un-fine-tuned base's cache, reader weights unchanged, recovers one-hop accuracy to 0.478 at 800 tokens (+0.356 [+0.331, +0.383]); full reuse saves 42-93% of reader prefill at 800-2,000 tokens; lower-half reuse saves 0.10 at 800 (H-K2 fails) | Same | `accuracy.onehop.800.base-all` 0.478 [0.464, 0.493]; `cost.onehop.800.base-all` -0.3558 [-0.3828, -0.3305] (own minus arm; sign flipped in the paper); `timing.*.saving` base-all 0.416 / 0.818 (800, batch 1 / 8), 0.872 / 0.929 (2,000); `verdicts.H-K2` fails, `saving_800` 0.097 / 0.096: matches | Paired, subject-clustered bootstrap, 1,000 draws; timing medians on 64 rows | Seeds vary passage and shuffle, not weights | Recovery exploratory (the hypotheses it would bear on are void); H-K2 pre-registered | Which mechanism (representation or attention disruption); system-level speed-up (source prefill and transfer not timed); that a reused cache is semantically usable | Supported as exploratory |
 
 ## Findings
 
@@ -251,3 +264,4 @@ handoff" with post hoc paired AURC comparisons (`experiments/tier2/inhibition/au
 reader-size ladder is described as exploratory and void under the main check's accuracy gate.
 
 Added 2026-11-30: the sequential round trip (A to B to A) has its own rows in Table 7.
+Added 2026-12-02: entity vector (E2) and cache reuse (E3) have their own rows in Table 8.
