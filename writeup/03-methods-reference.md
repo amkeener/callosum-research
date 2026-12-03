@@ -371,7 +371,7 @@ chosen").
     (2026-10-31), then **cut** when the step-0 placeholder precondition failed; the write-up uses tiers 0-2 and 4 (plan
     "Task suite" deviation 1, "Tier 3, redesigned"; t3 "Tier 3 narrowed", precondition (b)). Tier 3's step 0 was itself a
     declared exception to the zero-init invariant (t3 "Step 0").
-11. Tier 4 added after the plan's three tiers (plan "Tier map" row 4); owner revisions after pre-registration:
+11. Tier 4 added after the plan's three tiers (plan "Tier map" row 4); PI revisions after pre-registration:
     constant-epoch series, retrained specialists, writer-unknown and combined-gate arms, recall-first rerun, all
     labelled post hoc (t4 "Owner revision", "Limitations stated"). Tier 4 spend ~60 vs 45 planned (t4 "G4 reading").
 12. Free-form E split: the prompt (answer-only instruction with three fixed few-shot chat turns) was changed after the

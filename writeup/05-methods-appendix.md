@@ -62,7 +62,7 @@ freeze; `code` = a file in the released code. Where a config and a plan differ, 
 | G1 | Tier 1 gate: C3 above C7 and above C1 at budget (i) on held-out keys | Section 5.1 |
 | G2 | Tier 2 gate, restated as four criteria on the confirmation split: (1) C3-soft separates from its shuffled control; (2) C3-soft's confabulation rate is below C3-argmax's by more than the seed range; (3) no wide arm beats the narrow channel on all three seeds; (4) C3's interference is smaller than C5's by more than the seed range. Both arms of criterion 2 are training-free, so it was scored against the bootstrap interval. Signed 2026-10-30: 1 and 2 met with the claim revised, 3 superseded, 4 not met | Section 5.1 |
 | G3 | Tier 3 gate, as last revised (2026-10-29) for the one-way stage: the gated projector's held-out-image accuracy within C8's seed range, its hub interference smaller than C8's by more than the seed range, and a hiding benefit above zero on image-irrelevant questions; accuracy alone does not pass. Not taken, because the tier was cut | Section 6 |
-| G4 | Tier 4 reading: five readings in order of support, signed by the owner | Section 5 |
+| G4 | Tier 4 reading: five readings in order of support, signed by the PI | Section 5 |
 | margin, margin AUC | Top-1 minus top-2 logit of the reader's first answer token; AUC of that margin for correct against wrong answers (0.5 = uninformative) | Section 4 |
 | confabulation rate | Share of items answered wrongly with a margin at or above the median margin of the model's correct answers on its own task | Section 4 |
 | selective accuracy | Accuracy over the items the system answers at a given coverage; risk = 1 - selective accuracy | Section 4 |
@@ -206,7 +206,7 @@ domain adds 10% extra rows answered "unknown" and holds out 1,000-row tests on a
 half unknown, used only to choose T.
 
 **Post-registration data changes at tier 4.** The retrained specialist set adds a further 20% of "unknown" rows on
-its own random stream, three times the original 10% (derived). It was an owner-approved revision made after the tier
+its own random stream, three times the original 10% (derived). It was a PI-approved revision made after the tier
 4 pre-registration and is the paper's primary set for calibration; the original set is the robustness row. The update
 event re-draws 10% of one domain's 2,800 facts (280) and adds 500-row tests of changed and unchanged chains.
 
@@ -301,8 +301,9 @@ the C1-CoT target format is given in A.1. The templates are quoted in A.8.
 
 ### A.7 Pre-registered and exploratory claims
 
-Pre-registrations were committed before the numbers they predict. "Owner revision" marks work added after a
-pre-registration with the owner's approval and reported as post hoc.
+Pre-registrations were committed before the numbers they predict. "PI revision" marks work added after a
+pre-registration with the PI's approval and reported as post hoc (the tier 4 README's heading for it is "Owner
+revision").
 
 | abstract claim | status | dated source |
 |---|---|---|
@@ -312,25 +313,25 @@ pre-registration with the owner's approval and reported as post hoc.
 | (2) One writer step per later decision recovers it | Pre-registered go rule (step probe at least 0.5), passed at 0.917. The teacher-forcing prediction of 0.60-0.66 per seed failed (0.49-0.564) | t1 "Phase 1b: writer steps", 2026-10-26; "gate-opening bimodality", 2026-10-27 |
 | (3) Soft handoff composes at 0.944 [0.931, 0.957], nothing trained | Pre-registered (F1-F4), confirmed on a fresh split. The arm was designed after the trained bridge missed | t2 "C3 fix arm: pre-registration", 2026-10-29 |
 | (3) Trained mid-layer bridge reaches 0.112 | Pre-registered prediction missed on all 5 seeds | t2 "Pre-registration", 2026-10-29 |
-| (4) Composition ties the best generalist seeds on 2-hop accuracy and does not beat them | Pre-registered parity prediction (Q6) holds on the composed side. The range includes the retrained specialists, an owner revision | t4 pre-registration, commit `39253cb`, 2026-11-01 |
+| (4) Composition ties the best generalist seeds on 2-hop accuracy and does not beat them | Pre-registered parity prediction (Q6) holds on the composed side. The range includes the retrained specialists, a PI revision | t4 pre-registration, commit `39253cb`, 2026-11-01 |
 | (4) Soft handoff is the best-calibrated arm at every N | Pre-registered in the opposite direction (Q8: gated text at least as good); fails at every N | same, 2026-11-01 |
-| (4) Edge of 0.05-0.06 AURC over gated text | Post hoc: measured on the retrained specialists (owner revision). The pre-registered original set gives 0.11-0.14 | t4 "Owner revision", "retrained specialists" |
-| (4) The edge belongs to the channel | Post hoc: eval-only 2x2 and combined-gate arms, and generalist calibration from the constant-epoch series (owner revision) | t4 "The 2x2", "Limitations stated" |
+| (4) Edge of 0.05-0.06 AURC over gated text | Post hoc: measured on the retrained specialists (PI revision). The pre-registered original set gives 0.11-0.14 | t4 "Owner revision", "retrained specialists" |
+| (4) The edge belongs to the channel | Post hoc: eval-only 2x2 and combined-gate arms, and generalist calibration from the constant-epoch series (PI revision) | t4 "The 2x2", "Limitations stated" |
 | (4) The edge does not grow with N | Pre-registered prediction of growth; fails. The numbered prediction is (Q2), which registers growth for the gap between gated text and the generalist's own confidence, and fails as stated. No numbered prediction registers growth of the soft arm's edge over gated text: (Q8) predicted the opposite ordering, by 0.005-0.02 at every N | t4 pre-registration, 2026-11-01 |
 | (4) The reader uses the top token's mass, not the identity of the alternatives | Exploratory, evaluation only, added 2026-11-28 after the tier 4 pre-registration with no registered prediction. One specialist set (retrained, seed 0), oracle routing, the selected T per N; 1,000 subject-clustered paired bootstrap draws. Not repeated with trained routers, other seeds or tier 2 | t4 "Entropy against identity in the soft handoff", 2026-11-28; `experiments/tier4/entropy_diag.json`; `scripts/analysis/tier4_entropy_diag.py` |
 | (4) At 7B / 8B on real 2-hop questions the soft edge over gated text is not seen; the reader's margin is the better gate | Pre-registered before any run on the real models (quantities, preconditions, decision rule, predictions). Nothing trained; one model pair; the same 3,000 test rows under three data seeds. The T grid was extended on the calibration split, as the pre-registered rule requires when T* is at the grid's edge; one engineering deviation (a reader batch halved for memory). The prediction for T* missed. The same-model replication (P2) is void at its precondition | `experiments/scale7b/README.md` "Pre-registration", "Run log", 2026-11-28 and 2026-11-29; `experiments/scale7b/results/p1/` |
 | (4), (5) The seed-44 generalist scores 0.888 where it first passes the recall bar (step 7,000, 1.7 GPU-h) and 0.954 at the end (2.8 GPU-h) | Post hoc rerun of one seed to its crossing step (2026-11-28); bit-identical to the original run where they overlap. One seed | t4 "Seed 44 at the recall-bar crossing step", 2026-11-28; `experiments/tier4/cross7000/c1calib_e_n8_s44_step7000.json` |
-| (5) Cheaper to update (0.49 against at least 1.7 GPU-h) | Update event measured as designed; the generalist figure comes from the constant-epoch series (owner revision). The update cost is prediction (C4) of the cost-scaling branch, which was not the recorded branch: b about 0.4 GPU-h, range 0.25-0.45. Measured 0.485, just above the stated range and scored as holding on "about 0.4"; (C5) covers the break-even | t4 "Domain update event", "Owner revision" |
+| (5) Cheaper to update (0.49 against at least 1.7 GPU-h) | Update event measured as designed; the generalist figure comes from the constant-epoch series (PI revision). The update cost is prediction (C4) of the cost-scaling branch, which was not the recorded branch: b about 0.4 GPU-h, range 0.25-0.45. Measured 0.485, just above the stated range and scored as holding on "about 0.4"; (C5) covers the break-even | t4 "Domain update event", "Owner revision" |
 | (5) Not cheaper per query (corrected 2026-11-30) | Pre-registered prediction (composed 1.5-2.5 times slower): level at N = 2, holds at N = 8. The earlier "fails in the favourable direction" rested on a generalist timing that is not in the committed files | t4 "Break-even", predictions (C7), 2026-11-01 |
-| (5) Cheaper to build on two generalist seeds of three | Post hoc: G from the constant-epoch series (owner revision); not claimed | t4 "Owner revision", "Break-even" |
+| (5) Cheaper to build on two generalist seeds of three | Post hoc: G from the constant-epoch series (PI revision); not claimed | t4 "Owner revision", "Break-even" |
 | Two learned gates failed | Dead gate: observed, then a pre-registered fix (opens 5 of 5). Saturated gate: half-open and balanced follow-up arms both re-saturate | t1 2026-10-27; t2 "Gate rule and H3 balanced arm" |
 | The inhibition hypothesis failed | Pre-registered (H1-H5): H1, H4, H5 hold, H2 misses, H3 fails with the signal present. The first reading was wrong and was corrected 2026-10-30 | t2 "H3 with two gates: pre-registration", 2026-10-29 |
 | (4) The reader-size ladder: the reader's margin is the better gate at every rung; neither explanation of the tier 2 difference met its criterion; a feasibility result | Exploratory, with readings fixed before any run; every rung fails the main check's P-a (0.60), so the per-rung result files say void and the ladder is read under its own rule (rungs, the 0.30 interpretability bar, the two readings, predictions). Nothing trained; four rungs, three data seeds each. The two 0.6B-reader rungs fall below the bar and are not interpreted. The recorded prediction ("context explains it") did not meet its criterion | `experiments/scale7b/README.md` "Reader-size ladder" and "Ladder result", 2026-11-29 |
 | A training-free gate on the reader's confidence removes the interference; it equals selection; peer arbitration by mutual inhibition is not supported. The message is one-way (dual-signal gating); the peer setting is an output-level ensemble. The paired AURC comparisons between arms other than both-against-always-write are post hoc (`aurc_pairs_posthoc.json`) | Pre-registered before any number (definitions, arms, Q-gates, HI-1 to HI-5, HP-1, HP-2, readings, predictions); the selection was committed before the test split was opened. Nothing trained: one tier 2 specialist pair, three derangement seeds per shuffled control, person-clustered bootstrap, and the peer setting repeated on two tier 4 pairs. The confabulation-AURC observation for the writer's direction is outside the decision rule. Predictions: HP-1 was wrong | t2 "Two-way inhibition: pre-registration" and "run log", 2026-11-29; `experiments/tier2/inhibition/` |
 | A sequential soft round trip (A to B to A) works on the primary specialist set (0.978 against 0.992 with gold names) and needs both messages; no gain over tokens; the 0.05 margin fails on the original set, where text fails equally | Pre-registered before any new number (arms, preconditions P-a to P-c, H-R1 to H-R5, predictions); the pooled soft, argmax and text accuracies on the split were already known and the registration says so. Nothing trained; tier 4 N = 2, 624 three-hop chains, oracle routing, three shuffle seeds, subject-clustered paired bootstrap. Preconditions hold on both sets. Primary: all five hold, H-R3 against its prediction. Replication: H-R1 and H-R4 fail. The reading of the replication failure is post hoc | t4 "Reciprocal handoff (A to B to A): pre-registration" and "run log", 2026-11-30; `experiments/tier4/reciprocal.json` |
 | (4) N-best whole candidates do not beat the soft mixture; the calibration gain over argmax does not depend on which alternatives are sent | Pre-registered before any number (arms, candidate and weight rules, the precondition, H-N1 to H-N4, predictions). Nothing trained; N = 2, 4, 8, one specialist set, oracle routing primary, three shuffle seeds, subject-clustered paired bootstrap. Precondition held; H-N1 and H-N3 fail, H-N2 and H-N4 hold; one of four predictions right. The reading that the gain comes from the weights is ours, not registered. Tier 2 was not run (stated in the pre-registration) | t4 "N-best whole candidates: pre-registration" and "run log", 2026-11-29 / 30; `experiments/tier4/nbest.json` |
-| (2) One writer pass does not demonstrably carry a whole multi-token name (E2; Section 2) | Pre-registered (precondition, arms, H-V1 to H-V4), with amendments 1 (logistic identity probe) and 2 (splice length) committed before run 2 and before any vec-arm number. The precondition (identity >= 0.90 on every seed) failed twice: run 1, 0.010-0.014, a build that departed from the spec and is kept on record; run 2, 0.045-0.052. Void: no arm and no hypothesis was tested. The first-token, length and ridge-map reads are descriptive. Probe capacity (about 6 fit rows per class) is a confound | t2 "Entity vector (E2): pre-registration", amendments 1 and 2, 2026-12-02; `experiments/tier2/entity_vector/pre.json` |
-| Cache reuse for shared context: specialists collapse behind neutral text; base-encoded context recovers part of it (E3; Limitations) | Pre-registered (precondition, arms, H-K1 to H-K4, predictions; the gated arm an owner addition). Precondition (own keeps 0.80 of its no-context accuracy) fails at every length, so H-K1, H-K3 and H-K4 are void; H-K2 fails at 800 tokens. The base-cache recovery and its two candidate mechanisms are exploratory; the seeds vary passage and shuffle, not weights. Timing is reader-side only | t4 "Cache reuse (E3): pre-registration", 2026-12-02; `experiments/tier4/cache_reuse.json` |
+| (2) No practically sufficient single-pass readout of a whole multi-token name was found (E2, closed 2026-12-03; Section 2) | Pre-registered (precondition, arms, H-V1 to H-V4), with amendments 1 (logistic identity probe) and 2 (splice length) committed before run 2 and before any vec-arm number. The precondition (identity >= 0.90 on every seed) failed twice: run 1, 0.010-0.014, a build that departed from the spec and is kept on record; run 2, 0.045-0.052. Void: no arm and no hypothesis was tested. Follow-ups, each registered as descriptive before its numbers: the diagnostics D1-D7 (2026-12-02; the relation baselines added to them are post hoc) and the protocol fix (2026-12-03; candidates, grids, the first-token gate, baselines, shuffles, intervals and the reading table fixed first). Registered failure, preserved: no candidate passes the >= 0.95 first-token gate (A2's own head 0.9495 on seed 1's validation rows), reading "not recoverable by a control-passing readout". Post hoc: amendment 1 of the protocol fix (2026-12-03; gate = the native head's accuracy on the same validation rows minus 0.01, per seed), made after validation identity results had been observed and before any held-out result of the protocol fix had been computed or inspected; no further threshold amendments. Under it the registered reading is "inconclusive" (the substantial-and-robust criteria are not met), which closes E2. Exploratory: the mid-layer reads and their relation-aware point estimates | t2 "Entity vector (E2): pre-registration", amendments 1 and 2; "E2 diagnostics (descriptive): pre-registration"; "E2 protocol fix: pre-registration", "amendment 1", "report"; "E2: consolidated findings and closure", 2026-12-02 / 03; `experiments/tier2/entity_vector/{pre,diagnostics,protocol_select,protocol_select_amended,protocol}.json` |
+| Cache reuse for shared context: specialists collapse behind neutral text; base-encoded context recovers part of it (E3; Limitations) | Pre-registered (precondition, arms, H-K1 to H-K4, predictions; the gated arm a PI addition). Precondition (own keeps 0.80 of its no-context accuracy) fails at every length, so H-K1, H-K3 and H-K4 are void; H-K2 fails at 800 tokens. The base-cache recovery and its two candidate mechanisms are exploratory; the seeds vary passage and shuffle, not weights. Timing is reader-side only | t4 "Cache reuse (E3): pre-registration", 2026-12-02; `experiments/tier4/cache_reuse.json` |
 | Vision tier cut at its precondition | Pre-stated bars, each before its number; the placeholder bars fail and G3 was not taken | t3, 2026-10-30 and 2026-10-31 |
 | Quality at equal total compute is not supported | Gate records: G1 passed on its pre-registered criterion and is unsupported at matched total compute; G2 signed with the claim revised; G4 signed | t1 "G1 decision", 2026-10-26 / 27; t2 "G2 record", 2026-10-30; t4 "G4 reading", 2026-11-03, signed 2026-11-08 |
 
@@ -455,11 +456,108 @@ T slot embeddings, one name token as text, and a shuffled state, against the ste
 | name length, logistic probe (seed 0) | 0.420 (majority rate 0.438) |
 | identity read back through the ridge map (seed 0) | 0.015 |
 
-Run 1 scored a hit only when the predicted length was right and pooled one ridge lambda over slots; both departed
-from the plan's spec, and run 2 (amendments 1 and 2) fixed them. The identity probe has about 6 fit rows per class
-over 1,394 classes and chose the smallest lambda in its grid (1e-5) on every seed; a lower grid was not tried. The
-ridge map's lambda per slot was [1e4, 1e5, 1e5, 1e5]: this readout found no useful later-slot signal, which is a
-failure of the readout, not evidence that the information is absent.
+Run 1 scored a hit only when the predicted length was right and pooled one ridge lambda over slots; both departed from
+the plan's spec, and run 2 (amendments 1 and 2) fixed them. The identity probe has about 7.8 fit rows per
+class (10,830 / 10,851 / 10,902 fit-train rows over 1,394 / 1,400 / 1,391 classes, seeds 0 / 1 / 2) and chose 1e-5, the smallest lambda of its registered grid, on every seed. The diagnostics extended the
+grid to {0, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 0.1}: the validation rows choose 1e-5 again on every seed, so
+the value lies inside the grid; train accuracy is 1.000, L-BFGS stops on its tolerances after 13-76 iterations, and
+held-out identity is 0.047-0.053. Lower regularisation does not help. The ridge map's lambda per slot was [1e4, 1e5,
+1e5, 1e5]: this readout found no useful later-slot signal, which is a failure of the readout, not evidence that the
+information is absent.
+
+**E2 follow-ups and closure (2026-12-03).** E2 is closed and its vec arms are not reopened. Three kinds of evidence
+are kept apart. *Registered:* the precondition above, and the protocol fix's original gate. *Descriptive* (registered
+as descriptive before any of its numbers existed): the diagnostics D1-D7 and the protocol fix's report. *Post hoc or
+exploratory:* the gate amendment, and the mid-layer reads. *Reporting scope:* the diagnostics were registered with
+their results going to the tier 2 README and not to the paper; that restriction stands as registered, and the
+reporting scope was expanded on 2026-12-03, by the PI's decision, to include the closed E2 account here, without
+changing any hypothesis, criterion or verdict. All numbers are on `joint_val_key` (held-out people; entities seen in
+fit-train) per fit seed 0 / 1 / 2, or the mean [seed range]; "fit-val" is the validation part of `joint_train`.
+Intervals are 95 %, paired, person-clustered bootstrap, 1,000 draws. The follow-ups ran on CPU (about 19 h wall, about
+60 core-hours), apart from one GPU job that collected the step states.
+
+| (i) the native next-token head (descriptive) | value |
+|---|---|
+| first name token, A2's head, all 908 rows | 0.981 |
+| same, on the fit-val rows, seeds 0 / 1 / 2 | 0.971 / 0.950 / 0.956 |
+| teacher-forced next-token agreement after 0 / 1 / 2+ fed tokens | 0.975 / 0.99 / 1.00 |
+| A2's greedy name exactly right | 0.973 |
+| most frequent fit-train entity with the row's true first token (D1) | 0.264 [0.254, 0.273] |
+| rows whose first token no other B entity shares | 11.2 % |
+
+| (ii) limits of the trained readouts (descriptive) | value |
+|---|---|
+| D2 positive control: linear first-token readout on native logits | 0.600 [0.594, 0.609] (head 0.98; train 1.000) |
+| D5, entities with >= 10 fit rows, at 2 / 4 / 6 / all rows per class | 0.126 / 0.155 / 0.177 / 0.192 |
+| D6, unconstrained MLP against the linear probe | 0.033 against 0.050 |
+| D7, extended lambda grid | 1e-5 on every seed, inside the grid |
+
+*Protocol fix.* Candidates, all on the final-norm state before any name token: R4, run 2's flat logistic; R1, a flat
+logistic initialised at and penalised toward A2's head rows; R2, A2's argmax first token and then a logistic
+restricted to that token's group; R2-MLP, the same two stages with an MLP; R3, R2 with rare entities pooled.
+*Registered gate:* the first token a readout implies is right on >= 0.95 of the fit-val rows on every seed. **No
+candidate passed.** A2's own head, the first stage of R2, R2-MLP and R3, reads 1,296 of seed 1's 1,365 fit-val rows
+(0.9495); R1 reaches 0.943-0.945 on seed 1; R4 reads 0.00-0.08. The registered verdict was "not recoverable by a
+control-passing readout at this sample size; recommend closing E2", and it is preserved as a registered failure
+(`protocol_select.json`). *Amendment 1 (post hoc, 2026-12-03):* the gate was amended to A2's own head's accuracy on the same fit-val rows minus
+0.01, per seed (gates 0.9613 / 0.9395 / 0.9455). The amendment was made after the fit-val results of the selection
+step had been observed (identity 0.36-0.45 for R1, R2 and R2-MLP, and each candidate's first-token control) and before
+any held-out result of the protocol fix had been computed or inspected; nothing else changed, and no further threshold
+amendment was allowed. Under it R1, R2, R2-MLP and R3 are eligible (R3 at k = 3
+pools nothing and equals R2), and the primary readout, chosen on fit-val only, is R2-MLP (fit-val 0.433).
+
+| eligible readout (amended gate) | held-out identity, seeds 0 / 1 / 2 | first-token control |
+|---|---|---|
+| R1 | 0.406 / 0.388 / 0.387 | 0.953-0.958 |
+| R2 (= R3) | 0.398 / 0.381 / 0.375 | 0.977-0.980 |
+| R2-MLP (primary) | 0.430 / 0.416 / 0.429 | 0.977-0.980 |
+
+These identities are about eight times run 2's probe (0.045-0.052) and are not relation-controlled. *(iii) The relation confound.* The prompt's relation fixes the bridge's
+kind. On the rows whose true first-token group t holds at least two fit-train classes (598-602 per seed), the most
+frequent fit-train entity given t scores 0.166 / 0.144 / 0.167, and given (t, A-hop relation) 0.296 / 0.284 / 0.297.
+As registered in the diagnostics, over the t-only baseline, run 2's readouts gain +0.139 (logistic), +0.187 (MLP) and
++0.107 (native logits), every interval excluding zero. Over the relation baseline, which the protocol fix registered
+as primary, most of that is gone:
+
+| readout, entity within its true first-token group | over the (t, A-hop relation) baseline | over the (t, A-hop relation) shuffle |
+|---|---|---|
+| run 2 state logistic | +0.017 [-0.030, +0.062] / +0.005 [-0.038, +0.051] / -0.005 [-0.049, +0.040] | +0.013 / +0.023 / +0.007; none excludes 0 |
+| run 2 state MLP | +0.033 [-0.018, +0.083] / +0.072 [+0.018, +0.126] / +0.057 [+0.010, +0.102] | -0.013 / +0.042 [+0.000, +0.085] / +0.040; none excludes 0 |
+| run 2 native logistic | -0.025 / -0.037 / -0.018; none excludes 0 | -0.008 / -0.002 / +0.027; none excludes 0 |
+| **R2-MLP (primary)**, accuracy 0.365 / 0.338 / 0.345 | +0.070 [+0.026, +0.115] / +0.053 [+0.007, +0.103] / +0.048 [+0.003, +0.095] | +0.065 [+0.028, +0.106] / +0.033 [-0.010, +0.078] / +0.020 [-0.026, +0.064] |
+
+*(iv) Incremental entity-specific information.* The primary readout's point gains are positive on every seed against
+every control. Over the relation baseline every seed's interval excludes zero; over the relation shuffle only seed 0's
+does; over a (t, both relations) baseline (+0.075 [+0.033, +0.118] / +0.069 [+0.021, +0.118] / +0.053 [+0.012,
++0.099]) every seed's does. No interval's lower end clears the registered +0.05 on any seed against any control. The
+registered criteria for "a substantial, robust entity-specific signal" (the control passed; lower interval ends above
++0.05 over both the relation baseline and its shuffle on every seed; point gains of at least +0.05 over both
+relations) are not met, and the registered reading is "inconclusive", which recommends closing.
+
+*(v) Per-step recoverability (D4, teacher-forced on the true name).* Run 2's linear probe on the state after s = 0 / 1
+/ 2 / 3 fed name tokens, on rows whose name is not complete, reads 0.051 / 0.567 / 0.954 / 0.996; the most frequent
+fit-train entity with that prefix reads 0.000 / 0.241 / 0.877 / 0.996. Over a shuffle inside (prefix + next token)
+groups the probe gains +0.003 / +0.023 / +0.020 at step 0, +0.046 / +0.055 / +0.062 at step 1 (every interval excluding zero) and +0.002 / 0.000 / 0.000 at step 2. The primary readout at step 1 (146-152 rows per seed) scores 0.684 / 0.699 /
+0.687; over the (prefix + next token, A-hop relation) baseline it gains +0.053 [-0.075, +0.186] / -0.014 [-0.129,
++0.100] / +0.047 [-0.087, +0.178] and over its shuffle -0.066 / 0.000 / -0.007, none excluding zero; over the
+prefix-only baseline, +0.145 / +0.137 / +0.193, every interval excluding zero. The step-0 prefix baseline is the
+global majority entity (0.000), so clearing it at step 0 is trivial and is not read as the writer representing the
+entity before emitting it. Identity becomes readable step by step as name tokens are fed; beyond the fed tokens and
+the relation, the tested readouts show no excess at step 1, with wide intervals.
+
+*Exploratory (outside E2's registered state).* Logistic and MLP readouts on the residual entering layers 7, 14 and 21,
+before any name token. Inside the first-token group layer 7 scores 0.312 (+0.153 over the t-only baseline), as well as
+the final layer, while its identity read over frequent entities is 0.003-0.051; so the t-only excess can come from
+early-layer prompt information. Relation-aware point gains of the logistic readout (the mean over the three fit
+seeds of each seed's accuracy minus that seed's (t, A-hop relation) baseline) are +0.019 / +0.025 / +0.059 at layers 7
+/ 14 / 21 (per seed: +0.025 / +0.003 / +0.030, +0.025 / +0.020 / +0.030, +0.047 / +0.065 / +0.065), without intervals;
+they carry no inferential claim.
+
+*(vi) Conclusion.* The best control-passing readout identifies the entity on 0.42-0.43 of held-out rows against the
+precondition bar of 0.90, and its increment beyond the first token and the prompt's relation is +0.02 to +0.07 with no
+interval clearing +0.05. E2 did not establish a single-pass, entity-level readout that could stand in for sequential
+decoding of a multi-token name. This is a statement about the tested readouts at this sample size (about 7.8 rows
+per class). It is not a claim that complete entity information is absent from the initial state.
 
 **E3, cache reuse between same-base specialists (tier 4).** *Question:* can a reader reuse another model's KV cache
 of a shared context to skip its own prefill, at small accuracy cost? *Models:* the N = 8 retrained specialists, full
@@ -468,7 +566,7 @@ cut to L = 200, 800 or 2,000 tokens, chosen per row by a seeded hash and placed 
 one-hop (100 per domain; the writer for domain k is k + 1 mod 8) and 800 joint rows under oracle routing.
 *Arms:* the reader's context cache comes from its own prefill (own), the writer or the base at every layer (-all),
 or the writer's or base's layers 0-13 with the reader running its own layers 14-27 on the source's layer-14 state
-(-lower); a shuffled cache; two reported-only splice arms; and an owner-added gated arm. *Seeds:* 0, 1, 2, each
+(-lower); a shuffled cache; two reported-only splice arms; and a PI-added gated arm. *Seeds:* 0, 1, 2, each
 setting the passage and the shuffle. *Analysis:* paired, subject-clustered bootstrap (1,000 draws); timing on 64
 rows, median. *Precondition:* own keeps at least 0.80 of its no-context accuracy; where it does not, H-K1, H-K3 and
 H-K4 are void.

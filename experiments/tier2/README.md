@@ -950,6 +950,8 @@ draws. The paper is not edited from this result without the owner.
 
 ## Entity vector (E2): pre-registration (2026-12-02, before any number exists)
 
+**E2 is CLOSED (2026-12-03).** See "E2: consolidated findings and closure" at the end of this file.
+
 Plan: `specs/plan/plan-adw-channel-options.md`, E2 (owner decision 4, 2026-12-02: the hold is lifted, built now as a
 follow-up, not for the current draft). The specialists are not trained or edited. Only a small map from A2's state
 into B2's input embeddings is fitted: a closed-form ridge, or a two-layer MLP fitted by regression with no gradient
@@ -1199,7 +1201,7 @@ is re-read under such a change.
 
 ### E2 amendment 1 (2026-12-02): after run 1, before run 2
 
-Plan: `specs/plan/plan-adw-e2-fix.md` (owner decision 2026-12-02: bring E2 back to its original spec). Written and
+Plan: `specs/plan/completed/plan-adw-e2-fix.md` (owner decision 2026-12-02: bring E2 back to its original spec). Written and
 committed before run 2.
 - Run 1's numbers and the review's diagnosis stay on record above.
 - No `joint_val_key` probe output has been looked at for the choices below. Only fit-val rows inform the run, and
@@ -1285,3 +1287,612 @@ the main job is cancelled until this lands. No new fit and no new model.
   `SPLICE_RULE`), so no vec-arm preds written under another rule are kept. The fits do not depend on it and are not
   redone.
 - **Unchanged.** Everything else in the pre-registration and in amendment 1.
+
+## E2 diagnostics (descriptive): pre-registration (2026-12-02, before any diagnostic number exists)
+
+Plan: `specs/plan/completed/plan-adw-e2-diagnostics.md` (approved; owner decisions 1-4 at its foot). Every number below is
+**descriptive, not a gate**. The 0.90 bar is not re-applied. Information beyond the next token in D3 or D4 reopens
+E2's vec arms only under a new pre-registration (decision 3). Results go to this README and the research note
+`research/2026-12-02-channel-options-e2-e3.md`, not to the paper (decision 4).
+
+*Note on reporting scope (2026-12-03, added after E2 was closed).* The restriction above is kept as registered. The
+reporting scope was subsequently expanded by a decision of the PI on 2026-12-03: the closed E2 account, including
+these diagnostics, is reported in the paper (Section 2 and Appendix A.9), where each number keeps its status
+(registered, descriptive, post hoc or exploratory). This expansion changed where the results are reported. It did
+not change any hypothesis, criterion, threshold or verdict, and the diagnostics remain descriptive, not a gate.
+
+Code: `callosum/eval/e2_diag.py`, `scripts/analysis/tier2_e2_diag.py` (`cpu`: D1, D2, D3, D5, D6, D7; `steps`: D4 and
+the mid layers), `scripts/dl385/_tier2_e2_steps.py` with `experiments/gpuq/e2_steps.sh` (D4's states),
+`tests/test_e2_diag.py`. Output: `experiments/tier2/entity_vector/diagnostics.json`.
+
+**Inputs (read only, sha256 before and after every run; a change exits 8).** Run 2's states
+(`$CALLOSUM_SCRATCH/tier2/entity_vector/states/{joint_train,joint_val_key}.pt`, key `90bca0dcc54488d8`, checked
+against the writer rule and the step vocabulary), its fits `fits/s{0,1,2}.pt` (the split is recomputed with
+`person_split` and must match each fit's `fit_ids` and sizes) and `probe.json`. A2's tied embedding matrix
+(`model.embed_tokens.weight` in the freeze's `spec-a2-tier2-s0/final`) is its head.
+
+**Rules.**
+- *Choices* (lambda, weight decay, epoch) use fit-train and fit-val only, by run 2's seeds 0 1 2.
+  `joint_val_key` is the reporting set; nothing is revised after a `joint_val_key` number is seen.
+- *Population:* the `joint_val_key` rows whose label is a class of the readout; the others are counted.
+- *Per seed* accuracy, then mean and range over the three seeds; every readout's train, fit-val and report
+  accuracy side by side.
+- *Differences:* paired on the same rows, person-clustered bootstrap (`callosum.eval.bootstrap.diff_ci`, 1,000 draws,
+  95 %, draw seed 0).
+- *Selection ties* go to the larger grid value (more regularisation), as run 2.
+- *Shuffled control* (run for every readout, not only for those that beat a baseline, so that no run depends on a
+  report number): the fit-train states are replaced by a seeded derangement inside first-token groups (one cycle per
+  group, seed "<seed>:e2-diag-derange:first"; a one-row group keeps its own state). Selection and scoring use the
+  real fit-val and report states. A "beyond the next token" reading needs the real readout above this control.
+- *Linear readout* ("run 2's protocol"): multinomial logistic, fit-train standardisation, mean CE + lam ||W||^2,
+  zero init, full-batch L-BFGS (strong Wolfe, 500 iterations, tolerances 1e-6 / 1e-9, history 20), lam in
+  {1e-5 ... 1e-1}.
+- *MLP readout:* Linear(d, 512) -> GELU -> Dropout(0.1) -> Linear(512, C), fp32, AdamW lr 1e-3, batch 256, weight decay
+  in {0, 1e-4, 1e-2}, at most 200 epochs, early stop on fit-val accuracy (strict improvement), patience 10;
+  torch seed 1000 x seed + grid index.
+- *Host:* dl385 CPU, `CUDA_VISIBLE_DEVICES=""`, 4 threads, nice 15. D4's collection only goes through `gpuq`.
+
+**D1. First token alone.** The share of `joint_val_key` rows whose bridge's first token (after a space) belongs to no
+other entity, among the 2,000 B entities and among each seed's fit-train classes. The first-token ceiling: the most
+frequent fit-train entity with the row's true first token (ties: the smallest name); again with A2's native argmax
+first token (run 2's cached greedy first token; eos counts as a token). Run 2's probe is re-scored from its cached
+fit on the same rows, against the ceiling.
+
+**D2. Native logits.** Features: log-softmax of `state @ E[allowed]^T` over the step vocabulary (entity-name tokens +
+eos), frozen. (1) Zero-parameter: the native argmax token, then the D1 frequency guess. (2) The linear readout on
+these features (lam by fit-val identity accuracy), with its shuffled control. Positive control: the linear readout of
+the first token on the same features (fit-train first tokens as classes); expected near A2's 0.98.
+
+**D3. Suffix given the true first token t (the key test).** Population: rows whose bridge is a fit-train class and
+shares t with >= 1 other fit-train class. Targets, each read with its logits restricted to the values seen after t
+on fit-train rows: (a) the entity within G(t); (b) the second name token (a one-token name's target is "end");
+(c) the length. Baselines: the most frequent fit-train value after t (and 1/|G(t)| for (a)). Readouts per seed:
+the linear readout on the state, the MLP on the state (early stop on the restricted fit-val accuracy), the linear
+readout on D2's native features; each selected by restricted fit-val accuracy over the population's fit-val rows.
+Reported: the excess over the baseline and over the shuffled control, with intervals.
+
+**D4. Identity after each decode step (GPU collection, then CPU).** Teacher-forced on the true name (decision 2): the
+final-norm state after s = 0, 1, 2, 3 name tokens, and the residual entering layers 7, 14, 21 at step 0. Step 0 must
+match run 2's cache on every row: cosine >= 0.999 and relative L2 error <= 0.02 (else exit 7, no analysis). Per step
+s, on the rows whose name is not yet complete (s < L): the linear readout (run 2's protocol, refitted on the step-s
+fit-train states) against the most frequent fit-train entity whose name starts with the s fed tokens. Its shuffled
+control deranges inside groups of the fed prefix plus the next token (keeping the next-token signal). Recorded too:
+A2's teacher-forced next-token agreement per step and its greedy-name agreement (run 2's cached names).
+
+**D5. Frequent entities.** Classes restricted to entities with >= m fit-train rows, m in {5, 10, 15}; fit-val and
+report rows of those entities; the majority-in-subset baseline and the class count. Learning curve on m = 10: 2, 4, 6
+fit-train rows per class (per class sorted, shuffled by "<seed>:e2-diag-curve:<k>", first k) and all rows.
+
+**D6. MLP probe.** Identity (all fit-train classes; early stop on unrestricted fit-val accuracy) against the linear
+readout refitted with run 2's protocol and against the D1 ceiling; also inside D3 and on D5's m = 10 subset.
+
+**D7. Lower lambda.** lam in {0 (unregularised), 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1}, L-BFGS at most
+2,000 iterations, otherwise run 2's protocol. Iterations and convergence (fewer than 2,000) per lam are recorded. The
+shuffled control is fitted at the chosen lam only. If fit-val picks 0 or 1e-8 the edge is reported, not extended.
+
+**Mid layers (decision 1, outside E2's spec state).** D3 (linear and MLP) and D5 (linear) on the step-0 residual
+entering layers 7, 14 and 21, as above.
+
+**Wording.** The plan's table ("What each outcome means"), with its thresholds: "within +-0.02" of the conditional
+baseline and of the shuffled control (points, every seed) for "absent"; the MLP above the best linear readout by >= 0.05
+with its interval off zero for "present but not linearly readable"; a D4 probe above the prefix baseline at step 0
+(interval off zero, every seed) for "represents the entity before emitting it". Any mixed pattern is reported as it
+is.
+
+**Departures from the plan's text (engineering, no scientific rule).** The output file is `diagnostics.json` (the
+plan's step 3 says `diag.json`). The D4 analysis runs outside the queue as CPU work after the collection job.
+
+### E2 diagnostics: run log
+
+All numbers are descriptive, given as the mean [range] over fit seeds 0 1 2, on `joint_val_key` rows whose label is
+a class. Output: `experiments/tier2/entity_vector/diagnostics.json`. Run 2's files had the same sha256 before and
+after every run.
+
+**Runs (dl385 CPU, 4 threads, nice 15).**
+- `tier2_e2_diag.py cpu`, 11:58-15:56: D1, D2 (78 min), D3, D5, D6. It was stopped at D7's start so that D4 could
+  run first (coordinator), then restarted as `cpu --diag d7` at 17:23.
+- GPU job `20261202130031-4e8b` (`e2_steps.sh`). The step-0 check passed:
+  - joint_train: 12,792 rows, cosine >= 0.99995, relative error <= 0.016 (the tolerance is 0.02);
+  - joint_val_key: 908 rows, cosine >= 0.99997.
+- `steps --parts d4`, 15:57-17:23 (86 min). `posthoc`, 17:23.
+- **CPU overrun.** The plan budgeted 3-5 h. D1-D6 took 4.0 h and D4 1.4 h. D7 (up to about 6 h) and the
+  mid-layer D3 / D5 (about 4-5 h) are still to run, so the total is about 15 h. The cause is 1,400-class L-BFGS fits
+  on 4 threads.
+
+**D1. First token alone.**
+- 11.2 % of rows have a first token that no other B entity has. Among fit-train classes it is 13.5 % [13.2, 14.1].
+- The first-token ceiling is 0.264 [0.254, 0.273] with the true first token, and 0.259 [0.248, 0.267] with A2's
+  argmax first token.
+- Run 2's probe, re-scored on the same rows: 0.049 [0.045, 0.053]. This reproduces `probe.json`. It is
+  -0.22 below the ceiling (every interval off zero).
+
+**D2. Native logits as features.**
+- Zero-parameter readout: 0.259, which is the ceiling.
+- Linear readout: 0.079 [0.073, 0.082] (train 1.000), against 0.053 for its shuffled control. That is +0.020 to
+  +0.029 over the control; 2 of 3 intervals are off zero.
+- **Positive control fails:** the first token is read at 0.600 [0.594, 0.609] (train 1.000), against A2's head at
+  0.98. By the plan's rule, the probe protocol is the bottleneck, not the state. With about 7 rows per class the
+  readout memorises the training rows.
+
+**D3. Suffix given the true first token.** 598-602 rows per seed (87-88 % of scored rows). Readout minus baseline,
+with intervals:
+
+| target | baseline (t) | state logistic | state MLP | native logistic | shuffled controls |
+|---|---|---|---|---|---|
+| (a) entity in G(t) | 0.159 [0.144, 0.167]; 1/\|G\| 0.139 | 0.298, **+0.139** [+0.125, +0.146], all CIs off 0 | 0.346, **+0.187** [+0.163, +0.212], all off 0 | 0.266, +0.107, all off 0 | 0.146-0.151 |
+| (b) second token | 0.230 [0.217, 0.246] | 0.256, +0.026, CIs include 0 | 0.269, +0.039, 2 of 3 off 0 | 0.235, +0.005 | 0.168-0.178 |
+| (c) length | 0.563 [0.559, 0.571] | 0.480, -0.084 | 0.479, -0.084 | 0.506, -0.057 | 0.458-0.476 |
+
+Every (a) and (b) readout is above its shuffled control, with intervals off zero. The (c) readouts are below the
+baseline: train accuracy 0.70-1.00 against report accuracy 0.48-0.51.
+
+**D3, post hoc (requested 2026-12-02 after the table above was seen; descriptive; the registered result above is
+unchanged).**
+- *Why.* The state also encodes the prompt's relation ("P's employer" against "P's home city"), and the relation
+  fixes the bridge's kind. A first-token-only baseline ignores this.
+- *What.* The same frequency baseline keyed on (t, the A-hop relation), and on (t, both relations). An unseen key
+  falls back to t; that is 5-6 % and 10-11 % of rows.
+- *Limits.* Point differences only: the per-row predictions were not stored, so there are no intervals.
+
+| (a) entity in G(t), per seed 0 / 1 / 2 | baseline | state logistic | state MLP | native logistic |
+|---|---|---|---|---|
+| over t (registered) | 0.166 / 0.144 / 0.167 | +0.146 / +0.146 / +0.125 | +0.163 / +0.212 / +0.187 | +0.105 / +0.104 / +0.112 |
+| over (t, A-hop relation) | 0.296 / 0.284 / 0.297 | +0.017 / +0.005 / -0.005 | +0.033 / +0.072 / +0.057 | -0.025 / -0.037 / -0.018 |
+| over (t, both relations) | 0.291 / 0.269 / 0.292 | +0.022 / +0.020 / +0.000 | +0.038 / +0.087 / +0.062 | -0.020 / -0.022 / -0.013 |
+
+Over (t, A-hop relation), the second-token readouts are -0.03 to -0.12 and the length readouts -0.15 to -0.20.
+
+**D4. Identity after each teacher-forced step.** Rows whose name is not yet complete (s < L).
+
+| step | n | probe (train 1.000) | prefix baseline | shuffled (prefix + next token) | probe - baseline | probe - shuffled |
+|---|---|---|---|---|---|---|
+| 0 | 684-688 | 0.051 [0.047, 0.054] | 0.000 | 0.036 | +0.051, all off 0 | +0.003 / +0.023 / +0.020; CIs [-0.018, 0.026] / [0.000, 0.046] / [0.001, 0.040] |
+| 1 | 656-660 | 0.567 [0.558, 0.579] | 0.241 | 0.513 | +0.326, all off 0 | +0.046 / +0.055 / +0.062, all off 0 |
+| 2 | 522-530 | 0.954 [0.950, 0.959] | 0.877 | 0.954 | +0.077, all off 0 | +0.002 / 0 / 0 |
+| 3 | 302-306 | 0.996 | 0.996 | 0.996 | 0 | 0 |
+
+- A2's teacher-forced next-token agreement is 0.975 at step 0, 0.99 at step 1, and 1.00 after that. Its greedy name
+  is exactly right on 0.973 of rows.
+- *Post hoc, same caveat as D3.* Keyed on (fed prefix, A-hop relation), the baselines are 0.000-0.003 at step 0,
+  0.36-0.38 at step 1 and 0.90-0.92 at step 2. The probe's excess over them is +0.044 to +0.052, +0.19 to +0.21
+  and +0.03 to +0.05.
+
+**D5. Frequent entities.**
+- The majority-in-subset baseline is 0.000 for every m.
+- Accuracy against the shuffled control:
+  - m = 5: 1,038 classes [1,017, 1,055], 0.066 [0.061, 0.069] against 0.059;
+  - m = 10: 332 classes, 0.192 [0.167, 0.224] against 0.142 (only seed 1's interval is off zero);
+  - m = 15: 152 classes, 0.316 [0.295, 0.338] against 0.270 (every interval includes 0).
+- Train accuracy is 1.000 throughout.
+- Learning curve on m = 10: 0.126 at 2 rows per class, 0.155 at 4, 0.177 at 6, and 0.192 with all rows. It is still
+  rising.
+- MLP on m = 10: 0.160 [0.151, 0.173], -0.011 / -0.072 / -0.012 against the linear readout.
+
+**D6. MLP identity probe.**
+- 0.033 [0.029, 0.037] (train 0.9996), below the linear readout refitted with run 2's protocol: 0.050 [0.047, 0.053]
+  (difference -0.010 to -0.023).
+- 0.22-0.24 below the D1 ceiling.
+- Its shuffled control is 0.025.
+- The refitted linear readout matches run 2's probe to within +0.003.
+
+**Reading so far (descriptive; D7 and the mid layers pending).**
+- The identity readouts are limited by the protocol:
+  - every 1,400-class readout fits its training rows perfectly and falls below the trivial first-token ceiling;
+  - the first-token positive control fails (0.60 against 0.98);
+  - the D5 curve is still rising.
+  This matches the plan's "not recoverable by these readouts at this sample size" more than "absent". It does not
+  show that entity-specific information is absent: the tested readouts did not show it.
+- D3(a) as registered clears its baseline and its shuffled control on every seed.
+- *Post hoc, exploratory (point estimates, no intervals; no inferential claim).* Over the (t, A-hop relation)
+  baseline, the linear readouts' excess is about +0.005, and it is below zero on native logits. The MLP's is +0.03 to
+  +0.07. This is compatible with the relation explaining most of the linear excess. It is not tested here; the
+  protocol fix tests it with intervals.
+- D4 at step 0 clears the plan's prefix baseline, but that baseline is the global majority entity (0.000). The probe
+  is 0.21 below the next-token ceiling, and its excess over the shuffled control is +0.003 to +0.023. So that cell of
+  the wording table is not read as "the writer represents the entity before emitting it". At step 1 the probe is
+  +0.05 over its shuffled control on every seed.
+- Decision 3 (reopening the vec arms) is the owner's. Nothing here acts on it.
+
+**Owner decision 3, updated (2026-12-02, after the interim report above).** Fix the probe protocol first, then decide
+on reopening E2's vec arms. Follow-up plan: `specs/plan/completed/plan-adw-e2-protocol-fix.md` (draft). It specifies:
+- a readout that must pass the first-token control (>= 0.95 on fit-val) before any identity number is read;
+- stored per-row predictions, so the (t, relation) comparisons get intervals;
+- a reopen bar fixed in advance: the relation-controlled excess's interval above +0.05 on every seed.
+It runs after D7 and the mid layers.
+
+**D7. Extended lambda grid.** `cpu --diag d7`, 17:23-17:44 (21 min).
+- Fit-val picks **lam = 1e-5 on all three seeds**. That is inside the extended grid (0, 1e-8 ... 1e-1); the
+  unregularised fit and 1e-8 are not chosen. Run 2's "lowest lambda" caveat is resolved: lower regularisation does
+  not help.
+- Report accuracy: 0.050 [0.047, 0.053], train 1.000. Against run 2's probe: +0.0015 (it is the same fit). The probe
+  is -0.20 to -0.22 below the D1 ceiling.
+- The shuffled control at the chosen lam is 0.004 / 0.020 / 0.023. The readout is above it: +0.042 [0.022, 0.067],
+  +0.032 [0.010, 0.054], +0.029 [0.010, 0.049].
+- **The iteration cap never binds.** L-BFGS stops after 13-19 iterations at lam <= 1e-6, and after 31-76 at higher
+  lam. It stops on run 2's tolerances (gradient 1e-6, change 1e-9), with train accuracy already 1.000. The JSON's
+  `converged` flag means "stopped before the 2,000 cap", not that the optimum was reached. More iterations cannot
+  change a readout that already fits its training rows exactly; the protocol-fix plan addresses this.
+
+**Mid layers (owner decision 1; outside E2's spec state).** `steps --parts mid`, 17:45-02:51 (546 min). The input
+is the residual entering layers 7, 14 and 21 at step 0.
+
+D3, readout minus its baseline (t only, as registered); the mean is followed by the seed range:
+
+| layer | (a) entity in G(t): logistic / MLP | (b) second token: logistic / MLP | (c) length: logistic / MLP |
+|---|---|---|---|
+| 7 | 0.312 / 0.316: +0.153 / +0.157, all CIs off 0 | -0.025 / -0.018 | -0.026 / -0.031 |
+| 14 | 0.317 / 0.321: +0.158 / +0.162, all off 0 | -0.003 / -0.009 | -0.069 / -0.067 |
+| 21 | 0.351 / 0.353: +0.192 / +0.194, all off 0 | +0.040 / +0.046 | -0.099 / -0.092 |
+| final (D3 above) | 0.298 / 0.346: +0.139 / +0.187 | +0.026 / +0.039 | -0.084 / -0.084 |
+
+Every (a) cell is also +0.17 to +0.21 above its shuffled control.
+
+D5, identity over the frequent-entity classes, accuracy at m = 5 / 10 / 15:
+- layer 7: 0.003 / 0.016 / 0.051;
+- layer 14: 0.003 / 0.006 / 0.023;
+- layer 21: 0.014 / 0.041 / 0.067.
+
+Each is within about 0.03 of its shuffled control, with no interval clearly off zero; the curves are flat.
+
+*Reading (descriptive).* The tested readouts on layer 7 barely read the entity (D5 about 0.003-0.05). Yet within
+the first-token group they score 0.31, as well as the final layer does. So D3(a)'s excess over the t-only baseline
+can arise from early-layer prompt information. This is compatible with the post hoc relation reading above. It does
+not show that entity-specific information is absent from any layer: these readouts did not show it.
+
+*Exploratory (owner, 2026-12-03): relation-aware point estimates, no intervals, no inferential claim.* The (t, A-hop
+relation) baseline on the same rows is 0.296 / 0.284 / 0.297. The logistic's excess over it is about +0.019 at layer
+7, +0.025 at layer 14 and +0.059 at layer 21.
+
+*Arithmetic correction (2026-12-03).* This paragraph first gave +0.016 / +0.021 / +0.055. Those figures subtracted
+seed 0's baseline (0.296) from the three-seed mean accuracies (0.312 / 0.317 / 0.351). The corrected figures are the
+mean over fit seeds 0 / 1 / 2 of each seed's logistic accuracy minus that seed's own baseline, on the same 602 / 598
+/ 600 rows (`diagnostics.json` `mid.mid{7,14,21}_d3.per_seed.*.entity.mid*-logistic.acc`;
+`posthoc_relation_baselines.per_seed.*.entity.baseline_t_arel`). Per seed: layer 7 +0.025 / +0.003 / +0.030, layer 14
++0.025 / +0.020 / +0.030, layer 21 +0.047 / +0.065 / +0.065. They remain exploratory point estimates without
+intervals, and no reading changes.
+
+**CPU total.** About 15 h of dl385 CPU at 4 threads, against the plan's 3-5 h:
+- D1-D6: 4.0 h;
+- D4: 1.4 h;
+- D7: 0.35 h;
+- mid layers: 9.1 h.
+Run 2's files had the same sha256 before and after every run.
+
+## E2 protocol fix: pre-registration (2026-12-03, before any result of this plan exists)
+
+Plan: `specs/plan/completed/plan-adw-e2-protocol-fix.md` (approved 2026-12-02; owner decisions 2026-12-02 and 2026-12-03).
+**Descriptive.** Its reading goes to the owner; nothing reopens E2's vec arms by itself.
+
+**What is frozen at this commit.**
+- *Code (commit 1ffe029):* `callosum/eval/e2_diag.py` ("protocol fix" section), `scripts/analysis/tier2_e2_protocol.py` and
+  `tests/test_e2_diag.py`.
+- *Evaluation rules:* everything below.
+- No result of this plan exists yet. The only run allowed before this commit was the timing dry run (`dryrun`),
+  which computes no accuracy.
+
+**Inputs.** As the diagnostics, read only, with sha256 checked before and after (a change exits 8):
+- run 2's states, fits and splits (`person_split` seeds 0 1 2);
+- the D4 step states;
+- A2's tied head;
+- `data/tier2`.
+`joint_val_key` is the reporting set, and every choice uses fit-train and fit-val only.
+
+**Step 1: a control-passing readout** (`select`; it writes `experiments/tier2/entity_vector/protocol_select.json`,
+committed before `report` runs, which refuses to start otherwise).
+
+Candidates, all on the final-norm state at step 0. The grids are fixed:
+
+| id | readout | grid |
+|---|---|---|
+| R4 | run 2's flat logistic (standardised, zero init, L2 toward 0) | lam in {0.1, 1, 10, 100} |
+| R1 | flat logistic on the raw state; each class's weights start at, and are penalised toward, A2's head row of its first token (lam \|\|W - W0\|\|^2) | lam in {1e-4, 1e-3, 1e-2, 0.1, 1, 10, 100} |
+| R2 | first stage A2's argmax first token; second stage a group-restricted ("conditional") logistic, trained with each row's cross-entropy over the classes of its true first-token group | lam in {1e-4, 1e-3, 1e-2, 0.1, 1, 10} |
+| R2-MLP | the same two stages, the D6 MLP trained with the group-restricted cross-entropy, early stop on fit-val accuracy under the first stage | weight decay in {0, 1e-4, 1e-2} |
+| R3 | R2 with entities that have < k fit-train rows pooled into one "other" class per group | k in {3, 5, 8} x R2's lam grid |
+
+- *Optimiser:* full-batch L-BFGS with run 2's settings (strong Wolfe, at most 500 iterations, tolerances 1e-6 / 1e-9,
+  history 20); the MLP as in the diagnostics (D6 settings).
+- *First-token control:* the first token the readout implies (R4 / R1: its predicted entity's first token;
+  R2 / R2-MLP / R3: the first stage). It is measured on the fit-val rows whose entity is a fit-train class.
+- A setting is **eligible** when its control is >= 0.95. A candidate is eligible when it has an eligible setting on
+  every seed.
+- A candidate's per-seed setting is its eligible setting with the best fit-val identity accuracy, the first in grid
+  order on ties. Its score is the mean of those accuracies over the three seeds.
+- **Primary readout:** the eligible candidate with the best score (rounded to 4 decimals). Ties go to the simplest,
+  in the order **R4 < R1 < R2 < R2-MLP < R3**, decided on fit-val only. No candidate eligible: the reading is
+  "not recoverable by a control-passing readout at this sample size", and no identity number is read.
+- *R3:* a prediction of "other" counts as incorrect for exact entity identification, and its rows stay in the
+  population. Reported per seed: the share of rows R3 predicts "other", and the share whose true entity is pooled,
+  on fit-val (in `select`) and on `joint_val_key` (in `report`).
+
+**Step 2: the relation-controlled comparison** (`report`; per-row predictions are stored under
+`$CALLOSUM_SCRATCH/tier2/entity_vector_diag/preds/protocol-*.jsonl`).
+- *Identity:* each eligible candidate's identity accuracy and control on `joint_val_key`, at its selected setting.
+- *D3(a) population:* the entity within its **true** first-token group, on rows whose entity is a fit-train class
+  and whose group holds >= 2 fit-train classes (as the diagnostics). The readouts compared are:
+  - the primary readout, at its selected setting;
+  - run 2's three registered D3 readouts (state logistic, state MLP, native-logit logistic), refitted with D3's
+    protocol and restricted fit-val selection, as registered.
+- *Baselines:* the most frequent fit-train entity keyed on (t, A-hop relation) (**primary**), on t (as registered),
+  and on (t, both relations) (sensitivity). An unseen key falls back to t.
+- *Shuffled controls:* the readout refitted on fit-train states deranged inside (t, A-hop relation) groups
+  (**primary**; seed tag "proto:t_arel:s0") and inside t groups ("proto:t:s0"). The primary readout's shuffles use
+  its selected setting; run 2's readouts re-select, as registered.
+- *Differences:* paired, person-clustered bootstrap (`callosum.eval.bootstrap.diff_ci`), 1,000 draws, 95 %, draw seed
+  0, per fit seed.
+- *D4, primary readout:* step 0 is the D3(a) block above (the same state). At step 1 (the state after one fed name
+  token; rows with L >= 2), groups are the fed token plus the next token, and the baselines and shuffles are keyed on
+  that group and the A-hop relation, as at step 0. The setting is re-selected on that step's fit-val rows (within the
+  group), and the shuffles use the re-selected setting.
+
+**Step 3: the reading, and what "substantial and robust" means (fixed now; owner, 2026-12-03).**
+
+A **substantial, robust entity-specific signal** means all of:
+1. the primary readout passed the first-token control (Step 1);
+2. on **every** seed, the 95 % interval's lower end of its D3(a) excess is **> +0.05** both over the (t, A-hop
+   relation) baseline and over the (t, A-hop relation)-shuffled control;
+3. on every seed, its point excess over the (t, both relations) baseline is also >= +0.05 (robust to the second
+   relation).
+
+| pattern | reading for the owner |
+|---|---|
+| no candidate passes the control | "not recoverable by a control-passing readout at this sample size": **recommend closing E2** |
+| criteria 1-3 hold | "a substantial, robust entity-specific signal beyond the next token and the prompt's relation": recommend reopening E2's vec arms under a new pre-registration with this readout |
+| 1 holds, both upper interval ends of criterion 2's comparisons < +0.02 on every seed | "the tested readouts show no entity information beyond the next token and the relation, to this resolution" (not "absent"): **recommend closing E2** |
+| anything else | "inconclusive". The criteria for a substantial, robust signal are not met: **recommend closing E2**, with the pattern reported as it is |
+
+Owner decision 5 (2026-12-03): E2 is recommended closed unless such a signal survives. A recommendation is not a
+decision.
+
+**Budget and profiling.**
+- dl385 CPU, `CUDA_VISIBLE_DEVICES=""`, 4 threads, nice 15. No GPU.
+- Every stage logs its wall time, process CPU time and thread count.
+- The timed dry run projects the total. If the projection exceeds about 15 CPU-h, the run is not launched and the
+  owner is told. Hard stop: 16 h.
+- Draws, seeds, grids and populations are not changed to save time.
+- *Dry run (2026-12-03 03:06, seed 0, full data, 20 L-BFGS iterations / 5 MLP epochs per readout, timings only):*
+  - seconds per iteration: R4 0.74, R1 0.64, R2 0.62, R3 0.44, the native readout 0.80; per MLP epoch 0.78;
+  - CPU / wall 3.1-3.8 on 4 threads (no bottleneck found);
+  - projected wall time: about 1.7 h typical (150 iterations per new fit), 4.0 h in the worst case (every fit at
+    the 500 cap). The worst case is about 13 CPU-core-hours, under the 15 h stop.
+
+**After the run.** All E2 findings go into one consolidated section of this README: run 1, run 2, D1-D7, the mid
+layers and this protocol fix.
+
+### E2 protocol fix: run log
+
+**Select (fit-train / fit-val only), 2026-12-03 03:08-04:20 (72 min wall at 4 threads, CPU / wall about 3.2; run 2's
+files unchanged).** Output: `experiments/tier2/entity_vector/protocol_select.json`, committed.
+- **No candidate is eligible.** Every candidate fails the >= 0.95 first-token control on seed 1.
+- **Why.**
+  - R2, R2-MLP and R3 take their first token from A2's own head. On seed 1's 1,365 scored fit-val rows, that head is
+    right on 1,296: 0.9495, one row short of 0.95. On seeds 0 and 2 it is 0.9713 and 0.9555.
+  - R1 reaches 0.943-0.945 on seed 1 at every lam (0.963-0.973 on seed 0, 0.949-0.957 on seed 2).
+  - R4 never passes: 0.00-0.08 on every seed.
+- **Registered reading:** "not recoverable by a control-passing readout at this sample size; recommend closing E2"
+  (`protocol.json`). As the plan prescribes, the run stopped there: `report` computed no `joint_val_key` number.
+- **A flaw in the gate, raised and not acted on.** The 0.95 bar was set against A2's 0.98 on `joint_val_key`, but A2's
+  own head reads 0.9495-0.9713 on these fit-val rows. A readout whose first stage *is* A2's head could therefore fail
+  the gate on one seed by one row. Whether to amend the gate is the owner's decision.
+- *Fit-val identity, descriptive only (no `joint_val_key` number, no control-passing readout):*
+  - R1, R2 and R2-MLP read the entity on fit-val at 0.36-0.45 (best per seed: R2-MLP 0.409 / 0.447 / 0.420);
+  - R4 reads 0.00-0.015, and run 2's protocol on fit-val 0.039-0.075;
+  - none of these numbers is relation-controlled.
+- *R3 "other" rates on fit-val* (share predicted "other" / share whose entity is pooled):
+  - k = 3: 0 / 0 (no entity is pooled at k = 3);
+  - k = 5: 0.27-0.32 / 0.19-0.28;
+  - k = 8: 0.66-0.70 / 0.56-0.59.
+- *Engineering, after the freeze:* `report` first started refitting run 2's readouts although no candidate was
+  eligible. It was stopped before any output was written, and it now applies the plan's stop rule.
+
+### E2 protocol fix, amendment 1: the first-token gate (owner, 2026-12-03; FREEZE before `report`)
+
+The original verdict stays on record above and in `protocol_select.json` (unchanged): no candidate passed the
+>= 0.95 gate, so the registered reading recommended closing E2.
+
+**Disclosure.** This amendment was decided after the fit-val selection numbers had been seen: identity 0.36-0.45 for
+R1, R2 and R2-MLP, including 0.357 and 0.360 for R2 and R3 on single seeds. No `joint_val_key` (held-out) result of
+the protocol fix had been computed or seen.
+
+**The amended gate.**
+- Each readout's fit-val first-token control must be **at least A2's own head's first-token accuracy on the same
+  fit-val rows minus 0.01**, separately on every seed.
+- A2's head on those rows reads 0.9713 / 0.9495 / 0.9555, so the gates are 0.9613 / 0.9395 / 0.9455.
+- Nothing else about the gate changes.
+- The amended selection is computed from `protocol_select.json`'s per-setting fit-val numbers, with no refit
+  (`tier2_e2_protocol.py select-amended`), and written to a separate file,
+  `experiments/tier2/entity_vector/protocol_select_amended.json`.
+
+**The selection that follows** (fit-val only; ties go to the simplest, R4 < R1 < R2 < R2-MLP < R3, as fixed before
+execution):
+
+| candidate | eligible | per-seed setting | fit-val identity (seeds 0 / 1 / 2), mean |
+|---|---|---|---|
+| R4 | no (control 0.00-0.08) | - | - |
+| R1 | yes | lam 1e-4 | 0.368 / 0.440 / 0.389, 0.399 |
+| R2 | yes | lam 1e-4 | 0.357 / 0.396 / 0.360, 0.371 |
+| **R2-MLP (primary)** | yes | weight decay 1e-4 / 0 / 1e-4 | 0.409 / 0.470 / 0.420, **0.433** |
+| R3 | yes | k = 3, lam 1e-4 (nothing is pooled at k = 3, so it equals R2) | 0.357 / 0.396 / 0.360, 0.371 |
+
+**Frozen at this commit, unchanged from the pre-registration above:**
+- the relation-aware baselines and shuffles;
+- the D3(a) population;
+- the paired, person-clustered bootstrap (1,000 draws, 95 %, draw seed 0);
+- D4 at step 1;
+- the reading table and the "substantial and robust" criteria (owner, 2026-12-03). E2 is recommended closed unless
+  those criteria are met, and an inconclusive result also closes it.
+
+**No further threshold amendments** after any held-out result is inspected (owner, 2026-12-03).
+
+`report` command:
+
+    tier2_e2_protocol.py report --select-json experiments/tier2/entity_vector/protocol_select_amended.json
+
+Extra budget: 1-2 CPU-h (approved), with per-stage wall time, CPU time and thread logging as before.
+
+### E2 protocol fix: report (2026-12-03, amended gate, frozen at 873d046)
+
+`report --select-json .../protocol_select_amended.json`, 04:31-07:34 (183 min wall at 4 threads, CPU / wall about
+3.2; run 2's files unchanged). Output: `experiments/tier2/entity_vector/protocol.json`, with per-row predictions
+under `$CALLOSUM_SCRATCH/tier2/entity_vector_diag/preds/`.
+
+**Registered reading:** "inconclusive: the substantial, robust criteria are not met; recommend closing E2". The
+numbers are in the consolidated section below.
+
+## E2: consolidated findings and closure (2026-12-03)
+
+**Status: CLOSED** (owner, 2026-12-03). This section gathers run 1, run 2, the diagnostics D1-D7, the mid layers and
+the protocol fix (with its original failed gate and its amendment). Every number is on `joint_val_key` (held-out
+people, entities seen in fit-train) unless marked fit-val. Numbers are per seed 0 / 1 / 2, or the mean [seed range].
+
+Two properties of each comparison are kept apart:
+- **Statistical:** whether the 95 % paired, person-clustered interval excludes zero.
+- **Practical:** whether the interval's lower end clears the pre-registered +0.05 bar.
+
+Relation-aware point estimates without intervals are exploratory. Where the tested readouts did not show
+information, this section says so; it does not claim the information is absent.
+
+### 1. Native next-token accessibility
+
+- A2's own head reads the bridge name's first token from the one-pass state at 0.981 (all 908 rows). On the fit-val
+  rows it reads 0.971 / 0.950 / 0.956.
+- Teacher-forced next-token agreement:
+  - 0.975 at step 0;
+  - 0.99 after one fed token;
+  - 1.00 after that.
+- A2's greedy name is exactly right on 0.973 of rows.
+- First-token ceiling (D1), the most frequent fit-train entity with the row's first token: 0.264 [0.254, 0.273]. With
+  A2's argmax first token it is 0.259.
+- 11.2 % of rows have a first token no other B entity shares.
+
+### 2. Readout sensitivity and sample limitations
+
+- **Run 1** (ridge to slot embeddings, decoded at a predicted length): 0.010 / 0.013 / 0.014. **Run 2** (logistic,
+  1,394 classes, about 7 fit rows per class): 0.045 / 0.052 / 0.049. Both fail the 0.90 precondition, so E2's vec
+  arms never ran.
+- **D7:** fit-val picks lam 1e-5, which is inside the extended grid. Train accuracy is 1.000, and L-BFGS stops after
+  13-76 iterations on its tolerances. Lower regularisation does not help.
+- **D2 positive control fails:** a linear first-token readout trained on native logits reads 0.600 [0.594, 0.609],
+  against the head's 0.98, with train accuracy 1.000.
+- **D5:** accuracy rises with rows per class, 0.126 / 0.155 / 0.177 / 0.192 at 2 / 4 / 6 / all rows (m = 10 classes),
+  and is still rising.
+- **D6:** an unconstrained MLP reads 0.033, below the linear 0.050.
+- **Protocol fix, original gate (preserved).** No candidate reached the absolute >= 0.95 first-token control on every
+  seed. A2's own head reads 1,296 of seed 1's 1,365 fit-val rows (0.9495), and R2, R2-MLP and R3 use that head as
+  their first stage. The registered verdict was "not recoverable by a control-passing readout; recommend closing E2"
+  (`protocol_select.json`).
+- **Amendment 1** (owner): the gate becomes A2's own fit-val head accuracy minus 0.01, per seed. It was decided after
+  fit-val identity numbers had been seen and before any held-out number.
+  - Eligible: R1, R2, R2-MLP and R3 (R3 at k = 3 equals R2). Not eligible: R4 (control 0.00-0.08).
+  - Primary: R2-MLP (fit-val 0.433).
+- **Held-out identity of the eligible readouts.** These are not relation-controlled and are far above run 2's probe.
+
+  | readout | identity | first-token control |
+  |---|---|---|
+  | R1 | 0.407 / 0.388 / 0.387 | 0.953-0.958 |
+  | R2 (= R3) | 0.398 / 0.381 / 0.375 | 0.977-0.980 |
+  | R2-MLP | 0.430 / 0.416 / 0.429 | 0.977-0.980 |
+
+  R3 predicted "other" on 0 % of rows, and 0 % of rows belong to "other".
+
+- *Reading.* Run 1 and run 2's probes were limited by their protocol and by the sample: at about 7 rows per class,
+  unconstrained 1,400-class readouts memorise. Readouts anchored on A2's head read identity about 8x better.
+- *Precision note (2026-12-03).* "About 7 rows per class", here and elsewhere in the E2 sections, is the mean number
+  of fit-train rows per class rounded down. Counted from `joint_train` (12,792 rows; sha256 as in
+  `data/tier2/manifest.json`) with `person_split` at seeds 0 / 1 / 2: 10,830 / 10,851 / 10,902 fit-train rows over
+  1,394 / 1,400 / 1,391 classes, which is 7.77 / 7.75 / 7.84, about 7.8 (the median class has 6). No reading
+  changes.
+
+### 3. Prompt-relation confounding
+
+- **D3(a) as registered** (the entity within its true first-token group, over the t-only baseline 0.159): logistic
+  +0.139, MLP +0.187, native +0.107. Every interval excludes zero and clears +0.05.
+- **The prompt's relation** fixes the bridge's kind. A (t, A-hop relation) frequency baseline reaches 0.284-0.297 on
+  the same rows. The protocol fix refitted run 2's readouts and gave them intervals:
+
+  | run 2 readout | over (t, A-hop relation) baseline | over the relation shuffle | over t only |
+  |---|---|---|---|
+  | state logistic | +0.017 [-0.030, +0.062] / +0.005 [-0.038, +0.051] / -0.005 [-0.049, +0.040]; none excludes 0 | +0.013 / +0.023 / +0.007; none excludes 0 | +0.146 / +0.145 / +0.125; all exclude 0, all clear +0.05 |
+  | state MLP | +0.033 [-0.018, +0.083] / +0.072 [+0.018, +0.126] / +0.057 [+0.010, +0.102]; seeds 1 and 2 exclude 0; none clears +0.05 | -0.013 / +0.042 [+0.000, +0.085] / +0.040; none excludes 0 | +0.163 / +0.212 / +0.187; all clear |
+  | native logistic | -0.025 / -0.037 / -0.018; none excludes 0 | -0.008 / -0.002 / +0.027; none excludes 0 | +0.105 / +0.104 / +0.112; all clear |
+
+- **Mid layers (outside E2's spec state).** Within its first-token group, layer 7 scores 0.312 (+0.153 over t), as
+  well as the final layer does, while its D5 identity is only 0.003-0.051. So the t-only excess can come from
+  early-layer prompt information. The exploratory relation-aware point excesses are +0.019 / +0.025 / +0.059 for
+  layers 7 / 14 / 21, with no intervals. (Arithmetic correction, 2026-12-03: first given as +0.016 / +0.021 /
+  +0.055, which subtracted seed 0's baseline from three-seed means; see the note in the diagnostics run log. No
+  reading changes.)
+- *Reading.* Most of the registered D3(a) excess for run 2's linear readouts is accounted for by the prompt's
+  relation. Under that control, the linear readouts show no interval excluding zero.
+
+### 4. Incremental information beyond the observable token and relation baselines
+
+The primary readout (R2-MLP), D3(a), 598-602 rows per seed:
+
+| seed | accuracy | over (t, A-hop relation) baseline | over the (t, A-hop relation) shuffle | over (t, both relations) |
+|---|---|---|---|---|
+| 0 | 0.365 | +0.070 [+0.026, +0.115] | +0.065 [+0.028, +0.106] | +0.075 [+0.033, +0.118] |
+| 1 | 0.338 | +0.053 [+0.007, +0.103] | +0.033 [-0.010, +0.078] | +0.069 [+0.021, +0.118] |
+| 2 | 0.345 | +0.048 [+0.003, +0.095] | +0.020 [-0.026, +0.064] | +0.053 [+0.012, +0.099] |
+
+- **Point estimates** are positive on every seed against every control: +0.020 to +0.075.
+- **Statistical:**
+  - over the relation baseline, every seed's interval excludes zero;
+  - over the relation shuffle, only seed 0's does;
+  - over (t, both relations), every seed's does.
+- **Practical:** no interval's lower end clears +0.05 on any seed or against any control. Point estimates reach +0.05
+  on 2 / 3 seeds over the relation baseline, 1 / 3 over the shuffle and 3 / 3 over both relations.
+- **Pre-registered criteria** ("substantial and robust", owner 2026-12-03): not met. The registered reading is
+  "inconclusive", which recommends closing.
+- *Reading.* A small but consistently positive increment over the token and relation baselines is present. It is
+  statistically distinguishable from the relation baseline on every seed, but not from the relation shuffle on two of
+  three. It is below the practical bar, so it is not established as a substantial, robust entity-specific signal.
+
+### 5. Progressive entity recoverability during decoding (D4, teacher-forced true name)
+
+- **Run 2's protocol** on the state after s fed name tokens (rows whose name is not complete):
+
+  | s | probe | prefix baseline |
+  |---|---|---|
+  | 0 | 0.051 | 0.000 |
+  | 1 | 0.567 | 0.241 |
+  | 2 | 0.954 | 0.877 |
+  | 3 | 0.996 | 0.996 |
+
+  Over the shuffle inside (prefix + next token) groups:
+  - step 0: +0.003 / +0.023 / +0.020;
+  - step 1: +0.046 / +0.055 / +0.062, every interval excluding 0;
+  - step 2: 0.
+- **Protocol fix, primary readout at step 1** (within the fed token plus the next token; 146-152 rows per seed):
+  - accuracy 0.684 / 0.699 / 0.687;
+  - over the (prefix + next, A-hop relation) baseline: +0.053 [-0.075, +0.186] / -0.014 [-0.129, +0.100] / +0.047
+    [-0.087, +0.178];
+  - over its shuffle: -0.066 / 0.000 / -0.007;
+  - none of these excludes zero. Over the t-only prefix baseline: +0.145 / +0.137 / +0.193, every interval excluding
+    0.
+- The plan's step-0 prefix baseline was the global majority entity (0.000), so "clears the prefix baseline at step 0"
+  was trivially true. It is not read as "the writer represents the entity before emitting it".
+- *Reading.* Identity becomes readable step by step as name tokens are fed. Beyond the fed tokens and the relation,
+  the tested readouts did not show an excess at step 1, and the intervals there are wide (about 150 rows).
+
+### 6. Failure to establish a practically sufficient single-pass entity readout
+
+- The best control-passing readout identifies the entity on 0.42-0.43 of held-out rows. E2's precondition bar is
+  0.90.
+- Its increment beyond the first token and the prompt's relation is +0.02 to +0.07, and no interval clears +0.05.
+- **Conclusion.** E2 did not establish a single-pass, entity-level readout that could stand in for sequential
+  decoding of a multi-token name. This is a statement about the tested readouts at this sample size (about 7 rows per
+  class). It is not a claim that complete entity information is absent from the initial state.
+- E2 is **closed**. Its vec arms are not reopened.
+
+**CPU.**
+- Diagnostics: about 15 h wall at 4 threads, against 3-5 h planned. D1-D6 took 4.0 h, D4 1.4 h, D7 0.35 h and the
+  mid layers 9.1 h.
+- Protocol fix: about 4.3 h wall. That is select 72 min, the amended select 0.1 min, report 183 min and the dry runs
+  1.5 min. The projection was 1.7 h typical and 4.0 h worst case; the plan's budget was 10-12 CPU-h plus 1-2 h
+  approved for the amendment.
+- At CPU / wall about 3.2, the protocol fix used about 14 core-hours.
+- Total for the E2 follow-ups: about 19 h wall, about 60 core-hours.
+
+**Any future investigation of compact latent communication is to be separately registered, and should prioritise
+downstream functional usefulness over exact entity reconstruction.**

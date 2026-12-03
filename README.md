@@ -11,6 +11,10 @@ The question: can frozen specialist LLMs joined by a narrow channel replace one 
 union of their data? The pre-registered plan, with its hypotheses, conditions C1-C8 and gates G0-G4, is
 `Callosum Project Plan.md`. Each tier's results and decisions are in `experiments/<tier>/README.md`.
 
+**Status: frozen.** This repository is frozen at this state as of 2026-12-03 and will not receive further results.
+Later work on representation repair and on LoRA factual acquisition is being written up separately and is not part
+of this repository.
+
 ## Layout
 
 ```

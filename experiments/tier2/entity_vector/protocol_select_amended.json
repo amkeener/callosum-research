@@ -1,0 +1,1038 @@
+{
+ "amendment": "1 (owner, 2026-12-03): first-token control >= A2's own head on the same fit-val rows - 0.01, per seed; decided after fit-val identity numbers had been seen and before any joint_val_key number",
+ "original_select": "experiments/tier2/entity_vector/protocol_select.json",
+ "original_primary": null,
+ "head_first_token_fitval": {
+  "0": 0.9713,
+  "1": 0.9495,
+  "2": 0.9555
+ },
+ "gate_per_seed": {
+  "0": 0.9613,
+  "1": 0.9395,
+  "2": 0.9455
+ },
+ "tie_order": [
+  "R4",
+  "R1",
+  "R2",
+  "R2-MLP",
+  "R3"
+ ],
+ "per_seed": {
+  "0": {
+   "R4/0.1": {
+    "identity_fitval": 0.0098,
+    "control_fitval": 0.0777,
+    "eligible": false,
+    "n_fitval": 1326,
+    "eligible_amended": false
+   },
+   "R4/1": {
+    "identity_fitval": 0.0,
+    "control_fitval": 0.0196,
+    "eligible": false,
+    "n_fitval": 1326,
+    "eligible_amended": false
+   },
+   "R4/10": {
+    "identity_fitval": 0.0,
+    "control_fitval": 0.0,
+    "eligible": false,
+    "n_fitval": 1326,
+    "eligible_amended": false
+   },
+   "R4/100": {
+    "identity_fitval": 0.0,
+    "control_fitval": 0.0143,
+    "eligible": false,
+    "n_fitval": 1326,
+    "eligible_amended": false
+   },
+   "R1/0.0001": {
+    "identity_fitval": 0.368,
+    "control_fitval": 0.9729,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R1/0.001": {
+    "identity_fitval": 0.3612,
+    "control_fitval": 0.9661,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R1/0.01": {
+    "identity_fitval": 0.3635,
+    "control_fitval": 0.9683,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R1/0.1": {
+    "identity_fitval": 0.3582,
+    "control_fitval": 0.9691,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R1/1": {
+    "identity_fitval": 0.3152,
+    "control_fitval": 0.9676,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R1/10": {
+    "identity_fitval": 0.2624,
+    "control_fitval": 0.963,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R1/100": {
+    "identity_fitval": 0.2647,
+    "control_fitval": 0.9646,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R2/0.0001": {
+    "identity_fitval": 0.3567,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R2/0.001": {
+    "identity_fitval": 0.3424,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R2/0.01": {
+    "identity_fitval": 0.3439,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R2/0.1": {
+    "identity_fitval": 0.3137,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R2/1": {
+    "identity_fitval": 0.2519,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R2/10": {
+    "identity_fitval": 0.2519,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R2-MLP/0": {
+    "identity_fitval": 0.3937,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R2-MLP/0.0001": {
+    "identity_fitval": 0.4087,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R2-MLP/0.01": {
+    "identity_fitval": 0.3778,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "eligible_amended": true
+   },
+   "R3/k=3/0.0001": {
+    "identity_fitval": 0.3567,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/0.001": {
+    "identity_fitval": 0.3424,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/0.01": {
+    "identity_fitval": 0.3439,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/0.1": {
+    "identity_fitval": 0.3137,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/1": {
+    "identity_fitval": 0.2519,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/10": {
+    "identity_fitval": 0.2519,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=5/0.0001": {
+    "identity_fitval": 0.2594,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.3152,
+    "other_member_rate_fitval": 0.2828,
+    "eligible_amended": true
+   },
+   "R3/k=5/0.001": {
+    "identity_fitval": 0.2534,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.3273,
+    "other_member_rate_fitval": 0.2828,
+    "eligible_amended": true
+   },
+   "R3/k=5/0.01": {
+    "identity_fitval": 0.2564,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.3394,
+    "other_member_rate_fitval": 0.2828,
+    "eligible_amended": true
+   },
+   "R3/k=5/0.1": {
+    "identity_fitval": 0.2413,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.3499,
+    "other_member_rate_fitval": 0.2828,
+    "eligible_amended": true
+   },
+   "R3/k=5/1": {
+    "identity_fitval": 0.1855,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.3695,
+    "other_member_rate_fitval": 0.2828,
+    "eligible_amended": true
+   },
+   "R3/k=5/10": {
+    "identity_fitval": 0.1863,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.3635,
+    "other_member_rate_fitval": 0.2828,
+    "eligible_amended": true
+   },
+   "R3/k=8/0.0001": {
+    "identity_fitval": 0.1599,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.6637,
+    "other_member_rate_fitval": 0.5905,
+    "eligible_amended": true
+   },
+   "R3/k=8/0.001": {
+    "identity_fitval": 0.1569,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.6765,
+    "other_member_rate_fitval": 0.5905,
+    "eligible_amended": true
+   },
+   "R3/k=8/0.01": {
+    "identity_fitval": 0.1576,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.6968,
+    "other_member_rate_fitval": 0.5905,
+    "eligible_amended": true
+   },
+   "R3/k=8/0.1": {
+    "identity_fitval": 0.1395,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.7474,
+    "other_member_rate_fitval": 0.5905,
+    "eligible_amended": true
+   },
+   "R3/k=8/1": {
+    "identity_fitval": 0.1169,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.7587,
+    "other_member_rate_fitval": 0.5905,
+    "eligible_amended": true
+   },
+   "R3/k=8/10": {
+    "identity_fitval": 0.1169,
+    "control_fitval": 0.9713,
+    "eligible": true,
+    "n_fitval": 1326,
+    "other_pred_rate_fitval": 0.7534,
+    "other_member_rate_fitval": 0.5905,
+    "eligible_amended": true
+   }
+  },
+  "1": {
+   "R4/0.1": {
+    "identity_fitval": 0.0147,
+    "control_fitval": 0.0784,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": false
+   },
+   "R4/1": {
+    "identity_fitval": 0.0,
+    "control_fitval": 0.022,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": false
+   },
+   "R4/10": {
+    "identity_fitval": 0.0,
+    "control_fitval": 0.0,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": false
+   },
+   "R4/100": {
+    "identity_fitval": 0.0,
+    "control_fitval": 0.0,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": false
+   },
+   "R1/0.0001": {
+    "identity_fitval": 0.4403,
+    "control_fitval": 0.9429,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R1/0.001": {
+    "identity_fitval": 0.4278,
+    "control_fitval": 0.9451,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R1/0.01": {
+    "identity_fitval": 0.4198,
+    "control_fitval": 0.9451,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R1/0.1": {
+    "identity_fitval": 0.4081,
+    "control_fitval": 0.9451,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R1/1": {
+    "identity_fitval": 0.3626,
+    "control_fitval": 0.9451,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R1/10": {
+    "identity_fitval": 0.2791,
+    "control_fitval": 0.9443,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R1/100": {
+    "identity_fitval": 0.2725,
+    "control_fitval": 0.9399,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R2/0.0001": {
+    "identity_fitval": 0.3963,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R2/0.001": {
+    "identity_fitval": 0.3883,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R2/0.01": {
+    "identity_fitval": 0.3875,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R2/0.1": {
+    "identity_fitval": 0.3399,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R2/1": {
+    "identity_fitval": 0.2601,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R2/10": {
+    "identity_fitval": 0.2579,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R2-MLP/0": {
+    "identity_fitval": 0.4703,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R2-MLP/0.0001": {
+    "identity_fitval": 0.4469,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R2-MLP/0.01": {
+    "identity_fitval": 0.4484,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "eligible_amended": true
+   },
+   "R3/k=3/0.0001": {
+    "identity_fitval": 0.3963,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/0.001": {
+    "identity_fitval": 0.3883,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/0.01": {
+    "identity_fitval": 0.3875,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/0.1": {
+    "identity_fitval": 0.3399,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/1": {
+    "identity_fitval": 0.2601,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/10": {
+    "identity_fitval": 0.2579,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=5/0.0001": {
+    "identity_fitval": 0.3114,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.2894,
+    "other_member_rate_fitval": 0.1912,
+    "eligible_amended": true
+   },
+   "R3/k=5/0.001": {
+    "identity_fitval": 0.3077,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.2916,
+    "other_member_rate_fitval": 0.1912,
+    "eligible_amended": true
+   },
+   "R3/k=5/0.01": {
+    "identity_fitval": 0.3084,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.3114,
+    "other_member_rate_fitval": 0.1912,
+    "eligible_amended": true
+   },
+   "R3/k=5/0.1": {
+    "identity_fitval": 0.2813,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.3084,
+    "other_member_rate_fitval": 0.1912,
+    "eligible_amended": true
+   },
+   "R3/k=5/1": {
+    "identity_fitval": 0.2125,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.3311,
+    "other_member_rate_fitval": 0.1912,
+    "eligible_amended": true
+   },
+   "R3/k=5/10": {
+    "identity_fitval": 0.2103,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.3355,
+    "other_member_rate_fitval": 0.1912,
+    "eligible_amended": true
+   },
+   "R3/k=8/0.0001": {
+    "identity_fitval": 0.1568,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.6821,
+    "other_member_rate_fitval": 0.5582,
+    "eligible_amended": true
+   },
+   "R3/k=8/0.001": {
+    "identity_fitval": 0.1531,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.6938,
+    "other_member_rate_fitval": 0.5582,
+    "eligible_amended": true
+   },
+   "R3/k=8/0.01": {
+    "identity_fitval": 0.1465,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.7143,
+    "other_member_rate_fitval": 0.5582,
+    "eligible_amended": true
+   },
+   "R3/k=8/0.1": {
+    "identity_fitval": 0.1319,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.7714,
+    "other_member_rate_fitval": 0.5582,
+    "eligible_amended": true
+   },
+   "R3/k=8/1": {
+    "identity_fitval": 0.1201,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.7758,
+    "other_member_rate_fitval": 0.5582,
+    "eligible_amended": true
+   },
+   "R3/k=8/10": {
+    "identity_fitval": 0.1179,
+    "control_fitval": 0.9495,
+    "eligible": false,
+    "n_fitval": 1365,
+    "other_pred_rate_fitval": 0.7758,
+    "other_member_rate_fitval": 0.5582,
+    "eligible_amended": true
+   }
+  },
+  "2": {
+   "R4/0.1": {
+    "identity_fitval": 0.0133,
+    "control_fitval": 0.0781,
+    "eligible": false,
+    "n_fitval": 1281,
+    "eligible_amended": false
+   },
+   "R4/1": {
+    "identity_fitval": 0.0023,
+    "control_fitval": 0.007,
+    "eligible": false,
+    "n_fitval": 1281,
+    "eligible_amended": false
+   },
+   "R4/10": {
+    "identity_fitval": 0.0023,
+    "control_fitval": 0.0094,
+    "eligible": false,
+    "n_fitval": 1281,
+    "eligible_amended": false
+   },
+   "R4/100": {
+    "identity_fitval": 0.0047,
+    "control_fitval": 0.0156,
+    "eligible": false,
+    "n_fitval": 1281,
+    "eligible_amended": false
+   },
+   "R1/0.0001": {
+    "identity_fitval": 0.3888,
+    "control_fitval": 0.9508,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R1/0.001": {
+    "identity_fitval": 0.3825,
+    "control_fitval": 0.9485,
+    "eligible": false,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R1/0.01": {
+    "identity_fitval": 0.3856,
+    "control_fitval": 0.9524,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R1/0.1": {
+    "identity_fitval": 0.3685,
+    "control_fitval": 0.9539,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R1/1": {
+    "identity_fitval": 0.3263,
+    "control_fitval": 0.9524,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R1/10": {
+    "identity_fitval": 0.2857,
+    "control_fitval": 0.9524,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R1/100": {
+    "identity_fitval": 0.2802,
+    "control_fitval": 0.9571,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R2/0.0001": {
+    "identity_fitval": 0.3599,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R2/0.001": {
+    "identity_fitval": 0.3552,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R2/0.01": {
+    "identity_fitval": 0.3419,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R2/0.1": {
+    "identity_fitval": 0.3208,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R2/1": {
+    "identity_fitval": 0.2763,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R2/10": {
+    "identity_fitval": 0.2732,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R2-MLP/0": {
+    "identity_fitval": 0.4122,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R2-MLP/0.0001": {
+    "identity_fitval": 0.42,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R2-MLP/0.01": {
+    "identity_fitval": 0.4114,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "eligible_amended": true
+   },
+   "R3/k=3/0.0001": {
+    "identity_fitval": 0.3599,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/0.001": {
+    "identity_fitval": 0.3552,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/0.01": {
+    "identity_fitval": 0.3419,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/0.1": {
+    "identity_fitval": 0.3208,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/1": {
+    "identity_fitval": 0.2763,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=3/10": {
+    "identity_fitval": 0.2732,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.0,
+    "other_member_rate_fitval": 0.0,
+    "eligible_amended": true
+   },
+   "R3/k=5/0.0001": {
+    "identity_fitval": 0.2904,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.2717,
+    "other_member_rate_fitval": 0.2646,
+    "eligible_amended": true
+   },
+   "R3/k=5/0.001": {
+    "identity_fitval": 0.2904,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.2888,
+    "other_member_rate_fitval": 0.2646,
+    "eligible_amended": true
+   },
+   "R3/k=5/0.01": {
+    "identity_fitval": 0.2818,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.2943,
+    "other_member_rate_fitval": 0.2646,
+    "eligible_amended": true
+   },
+   "R3/k=5/0.1": {
+    "identity_fitval": 0.2724,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.3326,
+    "other_member_rate_fitval": 0.2646,
+    "eligible_amended": true
+   },
+   "R3/k=5/1": {
+    "identity_fitval": 0.2295,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.3614,
+    "other_member_rate_fitval": 0.2646,
+    "eligible_amended": true
+   },
+   "R3/k=5/10": {
+    "identity_fitval": 0.2295,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.3607,
+    "other_member_rate_fitval": 0.2646,
+    "eligible_amended": true
+   },
+   "R3/k=8/0.0001": {
+    "identity_fitval": 0.1553,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.6971,
+    "other_member_rate_fitval": 0.5831,
+    "eligible_amended": true
+   },
+   "R3/k=8/0.001": {
+    "identity_fitval": 0.1577,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.7026,
+    "other_member_rate_fitval": 0.5831,
+    "eligible_amended": true
+   },
+   "R3/k=8/0.01": {
+    "identity_fitval": 0.1514,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.7237,
+    "other_member_rate_fitval": 0.5831,
+    "eligible_amended": true
+   },
+   "R3/k=8/0.1": {
+    "identity_fitval": 0.1468,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.7455,
+    "other_member_rate_fitval": 0.5831,
+    "eligible_amended": true
+   },
+   "R3/k=8/1": {
+    "identity_fitval": 0.1304,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.7377,
+    "other_member_rate_fitval": 0.5831,
+    "eligible_amended": true
+   },
+   "R3/k=8/10": {
+    "identity_fitval": 0.1304,
+    "control_fitval": 0.9555,
+    "eligible": true,
+    "n_fitval": 1281,
+    "other_pred_rate_fitval": 0.7377,
+    "other_member_rate_fitval": 0.5831,
+    "eligible_amended": true
+   }
+  }
+ },
+ "eligible": {
+  "R4": false,
+  "R1": true,
+  "R2": true,
+  "R2-MLP": true,
+  "R3": true
+ },
+ "fitval_score": {
+  "R1": 0.399,
+  "R2": 0.371,
+  "R2-MLP": 0.433,
+  "R3": 0.371
+ },
+ "selected_setting": {
+  "R4": {
+   "0": null,
+   "1": null,
+   "2": null
+  },
+  "R1": {
+   "0": {
+    "identity_fitval": 0.368,
+    "param": 0.0001,
+    "k": null,
+    "setting": "R1/0.0001"
+   },
+   "1": {
+    "identity_fitval": 0.4403,
+    "param": 0.0001,
+    "k": null,
+    "setting": "R1/0.0001"
+   },
+   "2": {
+    "identity_fitval": 0.3888,
+    "param": 0.0001,
+    "k": null,
+    "setting": "R1/0.0001"
+   }
+  },
+  "R2": {
+   "0": {
+    "identity_fitval": 0.3567,
+    "param": 0.0001,
+    "k": null,
+    "setting": "R2/0.0001"
+   },
+   "1": {
+    "identity_fitval": 0.3963,
+    "param": 0.0001,
+    "k": null,
+    "setting": "R2/0.0001"
+   },
+   "2": {
+    "identity_fitval": 0.3599,
+    "param": 0.0001,
+    "k": null,
+    "setting": "R2/0.0001"
+   }
+  },
+  "R2-MLP": {
+   "0": {
+    "identity_fitval": 0.4087,
+    "param": 0.0001,
+    "k": null,
+    "setting": "R2-MLP/0.0001"
+   },
+   "1": {
+    "identity_fitval": 0.4703,
+    "param": 0.0,
+    "k": null,
+    "setting": "R2-MLP/0"
+   },
+   "2": {
+    "identity_fitval": 0.42,
+    "param": 0.0001,
+    "k": null,
+    "setting": "R2-MLP/0.0001"
+   }
+  },
+  "R3": {
+   "0": {
+    "identity_fitval": 0.3567,
+    "param": 0.0001,
+    "k": 3,
+    "setting": "R3/k=3/0.0001"
+   },
+   "1": {
+    "identity_fitval": 0.3963,
+    "param": 0.0001,
+    "k": 3,
+    "setting": "R3/k=3/0.0001"
+   },
+   "2": {
+    "identity_fitval": 0.3599,
+    "param": 0.0001,
+    "k": 3,
+    "setting": "R3/k=3/0.0001"
+   }
+  }
+ },
+ "primary": "R2-MLP",
+ "note": "fit-train / fit-val only; no joint_val_key number"
+}

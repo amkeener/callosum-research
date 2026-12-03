@@ -36,6 +36,7 @@ checkout: tooling reinstalls the client (`gpu_queue.py install-client`); Callosu
 | `reciprocal.sh` | one | 15 min | reciprocal handoff: the integrity unit against the frozen predictions, then every per-handoff arm and the shuffled controls (seeds 0 1 2) on `n2_joint_test3`, then the analysis -> `experiments/tier4/reciprocal.json` (exit 4 unless `reciprocal_pre.sh` passed, 5 the 90 min budget was reached: resubmit, 7 integrity) |
 | `entity_vector_pre.sh` | one | 30 min | one vector per entity (E2, tier 2, A2 / B2 / C3-soft from the freeze; only small maps are fitted, fp32): A2's single-pass states on joint_train / joint_val_key, the ridge maps and the identity probe per fit seed 0 1 2, the precondition -> `experiments/tier2/entity_vector/pre.json` (exit 4 the precondition fails: E2 void) |
 | `entity_vector.sh` | one | 120 min | E2: the MLP per seed, the landmarks (argmax 0.953, C3-soft 0.944 on joint_fresh_key; exit 6 on a miss), every arm and the shuffled-state controls on joint_fresh_key / confab_fresh / joint_val_key, the writer timing at batch 128, the analysis -> `experiments/tier2/entity_vector/summary.json` (exit 4 unless `entity_vector_pre.sh` passed, 5 the 180 min budget was reached: resubmit) |
+| `e2_steps.sh` | one | 15 min | E2 diagnostics D4 (tier 2, A2 from the freeze, eval only, fp16): teacher-forced on the true bridge name, the final-norm state after 0..3 name tokens and the residual entering layers 7 / 14 / 21 at step 0, on joint_train / joint_val_key -> `$CALLOSUM_SCRATCH/tier2/entity_vector_diag/states/` (exit 7 step 0 does not match run 2's cache; 124 the 30 min hard stop). The analysis (`tier2_e2_diag.py steps`) is CPU work, run after the job outside the queue |
 | `cache_reuse.sh` | one | 120 min | cache reuse between same-base specialists (E3, tier 4 N = 8, retrained specialists + base, eval only): every arm at L = 200 / 800 / 2000, passage seeds 0 1 2, prefill timing, then the analysis -> `experiments/tier4/cache_reuse.json` (exit 3 input missing, 5 the 220 min budget was reached: resubmit, 8 pre-registration not committed) |
 
 The four `scale7b_*` jobs run in that order, each `--after` the one before; each takes `--print` (no GPU). Run book
@@ -63,3 +64,8 @@ passage seeds 0 1 2 and the reader's prefill timing, then the analysis -> `exper
 (exit 3 an input is missing, e.g. WikiText-103 not in the HF datasets cache; 5 the 220 min budget was reached:
 resubmit to resume; 8 the pre-registration is not committed). Takes `--print` (no GPU). Pre-registration:
 `experiments/tier4/README.md` ("Cache reuse (E3)").
+
+`e2_steps.sh` (E2 diagnostics D4; `gpuq submit --lane 0 --project callosum --class normal --nice 10 --est-min 15
+--name e2steps ... -- bash experiments/gpuq/e2_steps.sh`; budget 0.15 GPU-h, hard stop 0.5): takes `--print` (no
+GPU), which also prints the CPU analysis command to run once the states exist. Pre-registration:
+`experiments/tier2/README.md` ("E2 diagnostics (descriptive)").

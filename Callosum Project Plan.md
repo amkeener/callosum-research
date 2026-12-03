@@ -19,8 +19,10 @@ co-adaptation are new projects.
    channel, not to the specialists' confidence.** Holds on both specialist sets, three generalist seeds, the 2x2
    filled, T = 2 confirmed as the grid optimum. It does not grow with N; the pre-registered bet was that it would.
    Tier 2's small edge for confidence-gated text re-scores as a tie at a calibration-chosen temperature.
-3. **Cost.** Cheaper to update (b = 0.49 GPU-h against a rebuild of >= 1.7) and cheaper per query are safe claims;
-   cheaper to build holds on two seeds of three (K = 1.7 on the seed that reached the bar).
+3. **Cost.** Cheaper to update (b = 0.49 GPU-h against a rebuild of >= 1.7) is a safe claim;
+   cheaper to build holds on two seeds of three (K = 1.7 on the seed that reached the bar). (Corrected 2026-11-30:
+   this item also called "cheaper per query" safe. That is withdrawn: per query the composed system is level with
+   the 1.7B generalist at N = 2 and about twice as slow at N = 8; erratum in `experiments/tier4/README.md`.)
 4. **Capacity.** No recall drop with N is resolvable; the robust finding is the seed variance of 0.71-0.95 on
    held-out phrasing at a fixed budget, which makes any single generalist recall number uninformative. A methods
    finding worth its own paragraph.

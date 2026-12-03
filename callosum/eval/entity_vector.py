@@ -370,25 +370,17 @@ def scored(labels: Sequence, classes: Sequence) -> list[int]:
     return [i for i, y in enumerate(labels) if y in cs]
 
 
-def fit_logistic(X: torch.Tensor, labels: Sequence, tr: Sequence[int], va: Sequence[int],
-                 lams: Sequence[float] = LOGIT_LAMS, device="cpu") -> LogisticProbe:
-    """Multinomial logistic regression (amendment 1: the spec's "linear probe"): standardised features (fit-train
-    mean and sd), classes = the labels on the `tr` rows, loss = mean cross-entropy + lam * ||W||^2 (bias free),
-    zero initialisation, full-batch L-BFGS (`LBFGS`, strong Wolfe) in fp32: deterministic. Lambda by accuracy on
-    the `va` rows whose label is a class (ties to the larger); the parameters are the `tr` fit."""
-    Xf = X.float().cpu()
-    tr_l, va_l = list(tr), list(va)
-    classes = sorted({labels[i] for i in tr_l}, key=str)
-    cix = {c: j for j, c in enumerate(classes)}
-    mx, sx = Xf[tr_l].mean(0), Xf[tr_l].std(0, unbiased=False) + 1e-6
-    Z = ((Xf - mx) / sx).to(device)
-    y = torch.tensor([cix.get(labels[i], -1) for i in range(len(labels))], device=device)
-    va_s = [i for i in va_l if labels[i] in cix]
-    fits, acc, iters = {}, {}, {}
+def logistic_path(Z: torch.Tensor, y: torch.Tensor, n_cls: int, tr: Sequence[int], lams: Sequence[float],
+                  lbfgs: dict | None = None) -> dict[float, tuple[torch.Tensor, torch.Tensor, int]]:
+    """One multinomial logistic fit per lambda on the `tr` rows of standardised features Z (labels y: class ids in 0..n_cls-1):
+    loss = mean cross-entropy + lam * ||W||^2 (bias free), zero initialisation, full-batch L-BFGS (`LBFGS`, or
+    `lbfgs` in its place, strong Wolfe) in fp32: deterministic. -> lam -> (W cpu, b cpu, L-BFGS iterations)."""
+    tr_l = list(tr)
+    out = {}
     for lam in lams:
-        W = torch.zeros(Z.shape[1], len(classes), device=device, requires_grad=True)
-        b = torch.zeros(len(classes), device=device, requires_grad=True)
-        opt = torch.optim.LBFGS([W, b], lr=1.0, line_search_fn="strong_wolfe", **LBFGS)
+        W = torch.zeros(Z.shape[1], n_cls, device=Z.device, requires_grad=True)
+        b = torch.zeros(n_cls, device=Z.device, requires_grad=True)
+        opt = torch.optim.LBFGS([W, b], lr=1.0, line_search_fn="strong_wolfe", **(LBFGS if lbfgs is None else lbfgs))
         zt, yt = Z[tr_l], y[tr_l]
 
         def closure(W=W, b=b, opt=opt, zt=zt, yt=yt, lam=lam):
@@ -397,11 +389,32 @@ def fit_logistic(X: torch.Tensor, labels: Sequence, tr: Sequence[int], va: Seque
             loss.backward()
             return loss
         opt.step(closure)
-        iters[lam] = int(opt.state[opt._params[0]].get("n_iter", 0))
+        out[lam] = (W.detach().cpu(), b.detach().cpu(), int(opt.state[opt._params[0]].get("n_iter", 0)))
+    return out
+
+
+def fit_logistic(X: torch.Tensor, labels: Sequence, tr: Sequence[int], va: Sequence[int],
+                 lams: Sequence[float] = LOGIT_LAMS, device="cpu", lbfgs: dict | None = None) -> LogisticProbe:
+    """Multinomial logistic regression (amendment 1: the spec's "linear probe"): standardised features (fit-train
+    mean and sd), classes = the labels on the `tr` rows, `logistic_path` per lambda (`lbfgs`: the L-BFGS settings,
+    default `LBFGS`). Lambda by accuracy on the `va` rows whose label is a class (ties to the larger); the
+    parameters are the `tr` fit."""
+    Xf = X.float().cpu()
+    tr_l, va_l = list(tr), list(va)
+    classes = sorted({labels[i] for i in tr_l}, key=str)
+    cix = {c: j for j, c in enumerate(classes)}
+    mx, sx = Xf[tr_l].mean(0), Xf[tr_l].std(0, unbiased=False) + 1e-6
+    Z = ((Xf - mx) / sx).to(device)
+    y = torch.tensor([cix.get(labels[i], -1) for i in range(len(labels))], device=device)
+    va_s = [i for i in va_l if labels[i] in cix]
+    path = logistic_path(Z, y, len(classes), tr_l, lams, lbfgs)
+    fits, acc, iters = {}, {}, {}
+    for lam, (W, b, it) in path.items():
+        iters[lam] = it
         with torch.no_grad():
-            pred = (Z[va_s] @ W + b).argmax(-1)
-            acc[lam] = (pred == y[va_s]).float().mean().item() if va_s else 0.0
-        fits[lam] = (W.detach().cpu(), b.detach().cpu())
+            pred = (Z[va_s].cpu() @ W + b).argmax(-1)
+            acc[lam] = (pred == y[va_s].cpu()).float().mean().item() if va_s else 0.0
+        fits[lam] = (W, b)
     lam = _best(acc, higher=True)
     return LogisticProbe(mx, sx, fits[lam][0], fits[lam][1], classes, float(lam),
                          {"acc": acc, "iters": iters, "n_val_scored": len(va_s), "n_val": len(va_l)})

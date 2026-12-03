@@ -5,7 +5,7 @@
 - *Beyond Latent Communication: Information Transfer, Uncertainty, and the Economics of Frozen Specialists*
 - *The Limits of Frozen Specialist Composition: Mechanisms, Calibration, and Cost*
 
-**[Author block and affiliation: owner]**
+**[Author block and affiliation: PI]**
 
 First draft, 2026-11-09. Drafted from the *Paper outline* tab of the findings doc (rev 23),
 `writeup/02-writer-brief.md`,
@@ -13,7 +13,7 @@ First draft, 2026-11-09. Drafted from the *Paper outline* tab of the findings do
 naming its source (`t1` / `t2` / `t3` / `t4` = `experiments/tierN/README.md`; `t4r` = `experiments/tier4/results.md`;
 `c2c` = `experiments/c2c/README.md`; `note` = `writeup/01-c2c-note.md`; `gpu` = `experiments/gpu_hours.md`;
 `outline` = the *Paper outline* tab). "derived" marks arithmetic done here on cited values. Tables and figures are
-placeholders that name their generating script; none is hand-typed. Items for the owner are collected in "Flags for
+placeholders that name their generating script; none is hand-typed. Items for the PI are collected in "Flags for
 the owner" at the end.
 
 ## Abstract
@@ -295,25 +295,36 @@ on every checked arm.
 takes four steps. A's per-step token accuracy on held-out people is 0.983 / 0.976 / 0.974 / 0.983, and it recalls the
 whole name at 0.973. The channel built on those steps composes at 0.944 [0.931, 0.957] on a fresh split (Section 3).
 
-**One pass for a whole name is not demonstrated (pre-registered; void at its precondition).** Whole-name identity
-reads at 0.045-0.052 over three fit seeds from A2's final-layer state at the last prompt position, against a
-pre-registered bar of 0.90, so the test of one writer pass in place of the four name steps was not opened and no
-handoff number exists. From the same state A2's own output head reads the name's first token at 0.981. A trained
-logistic probe reads that token at 0.536 and the name's length at 0.420, against a majority rate of 0.438 (seed 0).
-A single final-layer prompt state exposes the writer's next token with high accuracy, but our tested readouts fail to
-reliably recover the complete multi-token entity or its length. This limits the demonstrated ability to replace
-sequential decoding with a single entity-level message. It does not show that later-token identity is absent from
-the state. Probe capacity is a confound: the identity probe has about 6 fit rows per class over 1,394 classes, its
-lambda sits at the lower edge of its grid, and the trained first-token probe reaches 0.536 where
-the native head, which is linear too, reaches 0.981. The precondition failed twice; the first run (0.010-0.014) was
-a build defect and is kept on record (Appendix A.9). This qualifies "one decision per pass": the unit we have
-demonstrated is the next token, not the entity. The bound above and the step-based channel do not change.
+**One pass for a whole name: no practically sufficient readout was found (E2; closed 2026-12-03).** *Registered:*
+whole-name identity reads at 0.045 / 0.052 / 0.049 (fit seeds 0 / 1 / 2) from A2's final-layer state at the last
+prompt position, against a pre-registered bar of 0.90. The precondition failed, so the test of one writer pass in
+place of the four name steps was not opened and no handoff number exists. *Descriptive:* from the same state A2's own
+output head reads the name's first token at 0.981. *Registered failure:* a follow-up protocol for readouts anchored on
+that head required each readout's implied first token to be right on at least 0.95 of the validation rows on every
+seed. No candidate passed (the head itself reads 0.9495 on seed 1's validation rows), and the registered verdict, "not
+recoverable by a control-passing readout at this sample size", stands. *Post hoc:* the gate was then amended
+(2026-12-03) to the native head's accuracy on the same validation rows minus 0.01, per seed; the amendment was made
+after validation identity results had been observed and before any held-out result of the follow-up had been computed
+or inspected. *Descriptive, under the amended gate:* the best control-passing readout identifies the entity on 0.430 /
+0.416 / 0.429 of held-out rows. The prompt's relation predicts part of that. Over a baseline that knows the first
+token and the relation, the readout gains +0.070 / +0.053 / +0.048 inside the first-token group: every 95% interval
+excludes zero, and none clears the registered +0.05. Over a control whose states are shuffled inside (first token,
+relation) groups, only seed 0's interval excludes zero. The registered reading is "inconclusive", which closed the
+experiment. *Limitations:* the readouts have about 7.8 training rows per class over about 1,400 classes, and the probe
+protocol fails its own positive control (a linear first-token readout trained on the native logits reads 0.600 where
+the head reads 0.98), so they are limited by sample size and by protocol. No practically sufficient single-pass
+readout of the whole name was found under the tested probes. This is not a claim that complete entity information is
+absent from the initial state. The intervals, the probe limits, the relation confound, the per-step trajectory
+(descriptive) and the mid-layer reads (exploratory) are in Appendix A.9. This qualifies "one decision per pass": what
+one pass has been shown to expose at a usable accuracy is the name's next token. The bound above and the step-based
+channel do not change.
 
 **A training-free cache handoff does not transfer.** Passing A's KV cache to B, the LatentMAS mechanism, scores
 0.005 across our two fine-tunes: the floor, as pre-registered. That mechanism assumes one set of weights reading its
 own cache. A later test of cache reuse as a way to skip re-reading shared context, not as a way to pass knowledge,
 was void on accuracy at its precondition, because the tier 4 specialists collapse when neutral text precedes the
-question (Limitations; Appendix A.9).
+question (Limitations; Appendix A.9). The follow-up investigation of that result (contextual interference and
+representation repair) is treated separately and is not part of this paper or its repository.
 
 **Link to Section 1.** C2C fuses one prefill pass, so this bound applies to it. The bound does not explain the C2C
 null, however. One pass still carries the next-token decision, and on multiple choice that token is the whole answer.
@@ -429,7 +440,7 @@ people (both folds chose 1.5), soft gated by the reader's margin has AURC 0.162 
 **Across N (tier 4).** Tier 4 has eight domains with one schema and 700 entities each; a question chains two or three
 hops across domains, and a trained router picks the specialist for each hop. T is chosen per N on a validation set
 by AURC, never on accuracy. The confabulation set has 3,000 chains, half with an unknown entity at some hop. The
-primary specialist set was retrained with three times the "unknown" rows, an owner-approved addition after the
+primary specialist set was retrained with three times the "unknown" rows, a PI-approved addition after the
 pre-registration; the original set, which is the pre-registered one, is shown in full beside it. AURC under oracle
 routing with person-clustered bootstrap 95% intervals, soft gated by the final reader's margin against C6-tau:
 
@@ -838,8 +849,9 @@ questions), so the encoder and data were sound. The tier was cut under its pre-s
 - N-best whole candidates (Section 4): recovers 45% of the rows where the right name is the writer's second or third
   candidate, without improving calibration over the soft mixture; the writer sometimes knows the right alternative,
   but sending alternatives does not by itself make the reader use them.
-- One vector per entity (Section 2): void at its precondition; whole-name identity reads at 0.045-0.052 from one
-  writer pass against a bar of 0.90, with sample-starved probes.
+- One vector per entity (Section 2; closed): void at its precondition; whole-name identity reads at 0.045-0.052 from
+  one writer pass against a bar of 0.90. The best control-passing readout found afterwards reads 0.416-0.430 (its
+  gate amended post hoc), so no practically sufficient single-pass readout was found under the tested probes.
 - Cache reuse for shared context (Appendix A.9): accuracy hypotheses void, since the specialists collapse behind
   neutral text (Limitations); lower-half reuse saves 0.10 of the reader's prefill at 800 tokens against a
   registered 0.30.
@@ -873,10 +885,15 @@ questions), so the encoder and data were sound. The tier was cut under its pre-s
   without the fine-tunes' interference, or a foreign cache makes the reader attend less to the prefix. The seeds vary
   the passage and the shuffle, not model weights. Timing is the reader's prefill only, without the source's prefill,
   cache transfer or end-to-end latency: full reuse saves 42-93% at 800-2,000 tokens, and lower-half reuse fails its
-  registered bar (0.10 at 800 tokens against 0.30). No claim of this paper rests on either.
-- **One pass per entity.** The readouts we tested do not recover a multi-token name from one writer pass (Section
-  2); with sample-starved probes, that is a limit on what is demonstrated and not evidence that the information is
-  absent.
+  registered bar (0.10 at 800 tokens against 0.30). No claim of this paper rests on either. The follow-up investigation of
+  this result (contextual interference and representation repair) is treated separately and is not part of this
+  paper or its repository.
+- **One pass per entity.** No practically sufficient single-pass readout of a multi-token name was found under the
+  tested probes (Section 2). The best control-passing readout reads 0.430 / 0.416 / 0.429 against a bar of 0.90, at
+  about 7.8 fit rows per class; its gain over the relation baseline is +0.070 / +0.053 / +0.048, with every interval
+  excluding zero and none clearing +0.05, and over the shuffle control only seed 0 excludes zero. Its first-token
+  gate was amended post hoc after the registered 0.95 gate failed. This limits what is demonstrated. It is not a
+  claim that complete entity information is absent from the initial state.
 - **Seeds.** The full-data LoRA in Section 1 has one seed; every other C2C arm has three.
 - **GPU-hours.** Tier 1 step arms carry a bound; about 17 GPU-h of tier 4 evaluation is uninstrumented.
 
@@ -888,8 +905,9 @@ checked against capacity: for our 0.6B / 0.5B pair most of the gain of a
 projector retrained at a 10% budget survives removing the sharer, and on one full-data seed 82-96% of the released
 gain does (Section 1). One
 writer pass linearly exposes one decision, so a handoff of several decisions needs writer steps; a later attempt to
-read a whole multi-token name from one pass failed its precondition with the readouts we tested (0.045-0.052 against
-0.90), which limits what is demonstrated without showing the information is absent (Section 2). Between
+read a whole multi-token name from one pass failed its precondition (0.045-0.052 against 0.90), and the best readout
+found afterwards reads 0.42-0.43, so no practically sufficient single-pass readout was found under the tested probes;
+that limits what is demonstrated and is not a claim that the information is absent (Section 2). Between
 same-vocabulary models the handoff that works is the writer's output distribution written in the reader's embedding
 space, with nothing trained (Section 3), and in the one setting where we tested it the reader takes the top token and one scalar from that
 distribution, the top token's mass, and sending whole candidate names with their weights does not improve calibration, though it
