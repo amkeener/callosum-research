@@ -41,8 +41,8 @@ harness, tier 3), and tier 4's composition evals, which decode through `callosum
 
 What the adjustment is worth, and what is missing (`writeup/00-outline.md:152-170`): the only measured speed-ups are
 on `write_all` (2.29x at T = 1, 2.94x at T = 4); **no end-to-end training epoch was re-timed on the cached path**,
-so the uncached tier 1 step arms carry a bound, not an adjusted number (c3steptf 0.82 GPU-h uncached; >= 0.36 if the
-writer pass were the whole step, `00-outline.md:160`). No row below is converted; the path column says which side of
+so the uncached tier 1 step arms carry a bound, not an adjusted number (c3steptf 0.82 GPU-h uncached; >= 0.35 if the
+writer pass were the whole step (Corrected 2026-12-04 (crosswalk, chunk B): first printed >= 0.36; 0.8208 / 2.29 = 0.358, and a lower bound is rounded down), `00-outline.md:160`). No row below is converted; the path column says which side of
 the line a number sits on, and the cost claims in the write-up use no step-path arm (the break-even numbers are
 single-pass bridges, specialists and generalists, `00-outline.md:166-168`).
 
@@ -70,7 +70,7 @@ Path: **U** = uncached step path, **C** = cached step path, **n/a** = no writer 
 | 0 | L768: evals (merged, receiver mode) | 6 evals | | 1.725 | n/a | m | `results.jsonl` `L control r768` |
 | 0 | L32: rank-32 LoRA | 1 x 2 | 7.67 / 6.92 | 14.59 | n/a | p | `README.md:306` |
 | 0 | L32: evals | 6 evals | | 1.716 | n/a | m | `results.jsonl` `L control r32` |
-| 0 | L32-full: r32 at 500k samples, preemptible, **not finished** (stopped by the 2026-10-30 reboot, not restarted) | 1 x 1 | est. ~72 at completion | **unknown spent** | n/a | e | `README.md:366-367`; `writeup/01-c2c-note.md:423` |
+| 0 | L32-full: r32 at 500k samples, preemptible, **not finished** (stopped by the 2026-10-30 reboot, not restarted); Corrected 2026-12-04 (crosswalk, chunk H): stale, the run was resumed and finished on 2026-11-05 (`c2c/README.md` "L32-full result"); its spend is still unrecorded | 1 x 1 | est. ~72 at completion | **unknown spent** | n/a | e | `README.md:366-367`; `writeup/01-c2c-note.md:423` |
 | 0 | L32-full step-178 curve evals (3 sets) | 3 evals | | not recorded | n/a | - | `experiments/c2c/raw/L-receiver-*-r32full-step178/*_summary.json` (no `gpu_hours` field) |
 | 0 | incident: S s42 + s43 died at the step-100 save (NameError, perf patch v2) | 2 | 6.5 | 13.0 lost | n/a | p | `README.md:489-491` |
 | 0 | incident: N `--source-shuffle batch` identity run, stopped after 25 min | 1 | 0.4 | 0.4 lost | n/a | d (25 min) | `README.md:376-384` |
@@ -187,6 +187,8 @@ Path: **U** = uncached step path, **C** = cached step path, **n/a** = no writer 
 
 **Addendum (2026-11-09), after the freeze, not in the total:** tier 4 rerun 8.1 GPU-h; free-form E split 3.5 h wall-clock; L32-full finished 2026-11-05, spend unrecorded; S s44 and L32 s44 trained 2026-11-06 / 07, hours unrecorded.
 
+*Corrected 2026-12-05 (independent audit 2, Thread 1 item 1 and the plan-sum discrepancy): the grand-total row above is unchanged. Its "plan sum ~195" does not equal the components it prints: 25 + 43 + 35 + 10 + 9.7 + 7.2 + 60 + 15 + 45 = 249.9. Budgets were revised during the work and some lines may overlap, so neither 195 nor 249.9 is established as a unique plan total; no comparison of actual spend with a plan sum should be quoted until a non-overlapping phase-by-phase budget is reconciled. The actual components add to 317.9 as stated, of which about 106 is measured. The ~318 is an estimate through 2026-11-03; the two later entries in this file (the 8.1 GPU-h tier 4 rerun and the 69.32 of queued jobs from 2026-11-28 to 11-30) make a scoped subtotal of 77.42, and work outside both totals exists (the unqueued attempt below, the free-form E split's wall-clock, unmetered L32-full and early evaluation time, and jobs after 2026-11-30).*
+
 ## Post-freeze ledger, 2026-11-28 onward (not in the 318 GPU-h total)
 
 Every job here ran through the host GPU queue on one card. **Measured** = wall-clock the job held its card, from
@@ -225,6 +227,27 @@ N-best 2.78 (against a plan of about 3, hard stop 6); reciprocal handoff 0.15 (p
 The paper's "1.7 GPU-h to the recall bar" for the seed-44 generalist (1.7251) is **derived**, not a job in this
 table: it is that run's training time up to step 7,000, read from the original training log; the 0.85 h job above
 only re-evaluated the saved checkpoint.
+
+*Corrected 2026-12-04 (crosswalk, chunk D): the paragraph above is wrong on both counts. 1.7251 is `gpu_hours` in the **rerun's** own `summary.json` (`tier4/runs/c1cot17e-n8-tier4-s44-cross7000`). `cross7000.sh` trains (`--resume-from auto --stop-step 7000`): the rerun trained steps 0-4,000 in an earlier attempt (run directory created 2026-11-28 04:08 UTC) that is not in this ledger, and the 0.85 h job resumed from its checkpoint-4000, trained to step 7,000 and then evaluated; the trainer's clock accumulates across the resume. The paper's G(8) = 1.716 is derived pro rata from the original run (7,000 / 11,500 x 2.819 GPU-h, `experiments/tier4/collect.py`); 1.73 is the rerun's measured time. That attempt ran outside the GPU queue (the queue's first `cross7000` record is 05:19 UTC, skipped), so its card time is not in this ledger.*
+
+*Estimated 2026-12-04 (PI request): the unqueued attempt held its card about **1.03 h** (wall-clock from the creation of `$CALLOSUM_SCRATCH/logs/tier4-cross7000-train.out`, 2026-11-28 04:08:49 UTC, to its last write, 05:10:26 UTC; it reached step 4,320 and was stopped). Training time from the logged `s_per_step` is 0.82 h for steps 0-4,000; steps 4,000-4,320 were redone by the queued job. With it, post-freeze spend through 2026-11-30 is 69.32 + 1.03 = 70.35 GPU-h in this period, plus the 8.1 GPU-h tier 4 rerun of the addendum: about 78 GPU-h. The same method (queue `started` to `ended`) reproduces this ledger's 69.32. Jobs submitted after 2026-11-30 belong to later work and are not in this file.*
+
+*Corrected 2026-12-05 (independent audit 2, Thread 1 items 1, 2 and 18, and A31-112):*
+- *Card time, not elapsed time.* Each job above held one card, but the host has two and some jobs overlapped: on
+  2026-11-28 the C2C control N seed 43 and the 7B P1 held-out test ran at the same time on different cards (the 7B
+  job loaded both of its models on its one card). The 69.32 is a sum of card-hours. The 7B check's planned
+  two-card schedule is not evidence of two-card spend.
+- *Scoped subtotal.* 69.32 here plus the 8.1 GPU-h tier 4 rerun of the addendum is 77.42 GPU-h. With the unqueued
+  attempt estimated above it is about 78. Neither figure covers work after 2026-11-30.
+- *Seed 44 at the crossing step.* The first table row's "evaluated at the crossing step" describes a job that
+  resumed training from step 4,000 to 7,000 and then evaluated (see the 2026-12-04 correction above). Two figures
+  for the same milestone coexist and mean different things: 1.725 GPU-h is the reconstructed trajectory's own
+  trainer clock; 1.716 is prorated from the original run (2.819 x 7,000 / 11,500) and is the value the break-even
+  table uses. Both round to about 1.7.
+- *Cache reuse (E3), after this file's cutoff.* The registered estimate was about 2 GPU-h with a hard stop of 4. The
+  queue records give 185.87 minutes for the completed job and 4.35 minutes for an earlier attempt that was
+  terminated: 190.22 minutes, about 3.17 card-hours, above the estimate and under the hard stop. An estimate and a
+  measured use are different quantities. This time is outside the 2026-11-30 subtotal and is not added to it here.*
 
 Reconciliation checks: the tier 1 rows through `c3_v7b` sum to 18.3 against the README's running "~18.6" at that
 point (`experiments/tier1/README.md:798`); the tier 3 rows sum to 4.34 against "about 4.5" (`tier3/README.md:111`);

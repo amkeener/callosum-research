@@ -17,10 +17,24 @@ CHAIN = ROOT / "experiments/tier1/chain.sh"
 
 
 def _manifest(d: str) -> dict:
-    """The committed manifest (git), so the test also runs on dl385, where /data/ is not synced."""
-    text = subprocess.run(["git", "show", f"HEAD:{d}/manifest.json"], cwd=ROOT, capture_output=True,
-                          text=True, check=True).stdout
+    """The committed manifest (git), so the test also runs on dl385, where /data/ is not synced. Without git
+    metadata (an archive export of the public tree) it falls back to the shipped `<d>/manifest.json`."""
+    try:
+        text = subprocess.run(["git", "show", f"HEAD:{d}/manifest.json"], cwd=ROOT, capture_output=True,
+                              text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        text = (ROOT / d / "manifest.json").read_text()
     return json.loads(text)["files"]
+
+
+def test_manifest_falls_back_to_shipped_file_without_git(monkeypatch):
+    """An export without .git (or without a git binary) still reads the manifest that ships with the data."""
+    def no_git(*args, **kwargs):
+        raise subprocess.CalledProcessError(128, args[0] if args else "git")
+
+    monkeypatch.setattr(subprocess, "run", no_git)
+    shipped = json.loads((ROOT / "data/tier1_v4/manifest.json").read_text())["files"]
+    assert _manifest("data/tier1_v4") == shipped
 
 
 def test_v4_config_differs_from_v7_only_in_values_and_dir():

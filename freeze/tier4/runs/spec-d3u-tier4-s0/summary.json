@@ -1,0 +1,22 @@
+{
+  "run": "spec-d3u-tier4-s0",
+  "condition": "specialist-d3u",
+  "target": "full",
+  "seed": 0,
+  "config_path": "configs/tier4/specialist_d3u.yaml",
+  "rows": 18200,
+  "steps_total": 2840,
+  "batch": 128,
+  "trainable_params": 596049920,
+  "steps_done": 900,
+  "stop_reason": "early_stop",
+  "nonfinite": 0,
+  "skipped_steps": 0,
+  "min_scale": null,
+  "gpu_hours": 0.2628,
+  "selected_step": null,
+  "selected_acc": null,
+  "selected_gate_ok": null,
+  "peak_mem_gb": 17.72,
+  "shuffle_counter": null
+}

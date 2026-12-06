@@ -1,0 +1,16 @@
+N=2 c1calib_n2_s42 vs original: n=3000 generalist AURC 0.166877 (acc 0.5843)  C6-tau 0.150808 (acc 0.6957)  gap +0.016069
+N=2 c1calib_n2_s42 vs retrained: n=3000 generalist AURC 0.166877 (acc 0.5843)  C6-tau 0.090590 (acc 0.8107)  gap +0.076287
+N=2 original: mean gap over 1 generalist seed(s) +0.016069  range [+0.016069, +0.016069]
+N=2 retrained: mean gap over 1 generalist seed(s) +0.076287  range [+0.076287, +0.076287]
+N=4 c1calib_n4_s42 vs original: n=3000 generalist AURC 0.216779 (acc 0.4513)  C6-tau 0.195418 (acc 0.6417)  gap +0.021362
+N=4 c1calib_n4_s42 vs retrained: n=3000 generalist AURC 0.216779 (acc 0.4513)  C6-tau 0.085609 (acc 0.8263)  gap +0.131171
+N=4 original: mean gap over 1 generalist seed(s) +0.021362  range [+0.021362, +0.021362]
+N=4 retrained: mean gap over 1 generalist seed(s) +0.131171  range [+0.131171, +0.131171]
+N=8 c1calib_n8_s42 vs original: n=3000 generalist AURC 0.199999 (acc 0.4777)  C6-tau 0.197277 (acc 0.6360)  gap +0.002722
+N=8 c1calib_n8_s42 vs retrained: n=3000 generalist AURC 0.199999 (acc 0.4777)  C6-tau 0.100075 (acc 0.8027)  gap +0.099923
+N=8 c1calib_n8_s43 vs original: n=3000 generalist AURC 0.235464 (acc 0.4473)  C6-tau 0.197277 (acc 0.6360)  gap +0.038188
+N=8 c1calib_n8_s43 vs retrained: n=3000 generalist AURC 0.235464 (acc 0.4473)  C6-tau 0.100075 (acc 0.8027)  gap +0.135389
+N=8 c1calib_n8_s44 vs original: n=3000 generalist AURC 0.220871 (acc 0.4497)  C6-tau 0.197277 (acc 0.6360)  gap +0.023595
+N=8 c1calib_n8_s44 vs retrained: n=3000 generalist AURC 0.220871 (acc 0.4497)  C6-tau 0.100075 (acc 0.8027)  gap +0.120796
+N=8 original: mean gap over 3 generalist seed(s) +0.021501  range [+0.002722, +0.038188]
+N=8 retrained: mean gap over 3 generalist seed(s) +0.118703  range [+0.099923, +0.135389]

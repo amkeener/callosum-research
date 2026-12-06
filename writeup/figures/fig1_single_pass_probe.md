@@ -1,4 +1,4 @@
-**Figure 1 data.** Ridge probes on writer A's states, held-out keys of joint_ood_key (n = 2307 key occurrences; chance 0.10 per digit).
+**Figure B1 data.** Ridge probes on writer A's states, held-out keys of joint_ood_key (n = 2307 key occurrences; chance 0.10 per digit).
 
 | block | state | tens | units | value |
 |---|---|---|---|---|

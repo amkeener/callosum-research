@@ -1,0 +1,8 @@
+paper seed 0 n 3000 {'soft/final_margin - textwu/logp_sum': -0.015474, 'soft/final_margin - text/final_margin': -0.010298, 'soft/logp_sum - text/logp_sum': 0.003286, 'text/final_margin - text/logp_sum': -0.109278, 'soft/final_margin - soft/logp_sum': -0.122863}
+paper seed 1 n 3000 {'soft/final_margin - textwu/logp_sum': -0.009919, 'soft/final_margin - text/final_margin': -0.001414, 'soft/logp_sum - text/logp_sum': -0.002194, 'text/final_margin - text/logp_sum': -0.120436, 'soft/final_margin - soft/logp_sum': -0.119656}
+paper seed 2 n 3000 {'soft/final_margin - textwu/logp_sum': 0.005192, 'soft/final_margin - text/final_margin': -0.004071, 'soft/logp_sum - text/logp_sum': -0.004168, 'text/final_margin - text/logp_sum': -0.103044, 'soft/final_margin - soft/logp_sum': -0.102947}
+paper mean D -0.006734
+gold seed 0 n 3000 {'soft/final_margin - textwu/logp_sum': -0.09146, 'soft/final_margin - text/final_margin': 0.003101, 'soft/logp_sum - text/logp_sum': 0.013372, 'text/final_margin - text/logp_sum': -0.038409, 'soft/final_margin - soft/logp_sum': -0.04868}
+gold seed 1 n 3000 {'soft/final_margin - textwu/logp_sum': -0.103056, 'soft/final_margin - text/final_margin': 0.001386, 'soft/logp_sum - text/logp_sum': 0.002206, 'text/final_margin - text/logp_sum': -0.044922, 'soft/final_margin - soft/logp_sum': -0.045742}
+gold seed 2 n 3000 {'soft/final_margin - textwu/logp_sum': -0.092519, 'soft/final_margin - text/final_margin': 0.000396, 'soft/logp_sum - text/logp_sum': 0.000837, 'text/final_margin - text/logp_sum': -0.039622, 'soft/final_margin - soft/logp_sum': -0.040063}
+gold mean D -0.095678

@@ -6,6 +6,16 @@ trailing parenthesis: `plan` = `Callosum Project Plan.md`; `t1` / `t2` / `t3` / 
 `note` = `writeup/01-c2c-note.md`; `cfg:` = a file under `configs/`; `code:` = a file under `callosum/`. Where sources
 disagree the later or settled one is taken and the disagreement is named. Nothing here is a number I did not read.
 
+*Private provenance.* Some pointers name files of the private working repository that the public export does not
+carry: `outline` (`writeup/00-outline.md`, a drafting outline), `plan-adw-*` and other files under `specs/plan/`
+(build plans), notes under `research/`, the independent audit reports (`audit/REPORT*.md`) and `CLAUDE.md`
+(host notes). They record where a fact was first written
+down and are private provenance. The public statement of each fact is the run record (`t1` to `t4`, `c2c`, `gpu`),
+the project plan or the config cited beside it; a fact cited only to a private file has no public source beyond this
+document. (Added 2026-12-05, independent audit 3, B-2.)
+
+*Commit identifiers.* Seven-character commit identifiers in this document (for example `f1aabab`) name commits of the private working repository. They are cited as provenance for when a rule or result was recorded; they are not part of the public repository's history, whose release commits are tagged separately. (Added 2026-12-05, independent audit 2.)
+
 ## 1. Models
 
 | tier | checkpoint | role | notes |
@@ -107,7 +117,7 @@ and blank ran (t3 "Landmarks", "Tier 3 narrowed"; gpu §2 tier 3 rows).
 | C6 / oracle, C6 / router | argmax text handoff into the next specialist (t4 "Composition") |
 | C6-tau | C6 abstaining on the writer's summed log-prob (`logp_sum`) (t4 "AURC on confab") |
 | C6 `wu` arm | post hoc: the writer may emit "unknown" (t4 "Post-hoc writer-unknown arm") |
-| C3-argmax | = C6 (row agreement 0.998-1.0) (t4 "Composition") |
+| C3-argmax | = C6 (row agreement 0.998-1.0 on joint_test2; 0.92-0.97 on joint_test3) (t4 "Composition") |
 | C3-soft (T) | soft mixture handoff; eos mass dropped and the mixture renormalised over name tokens; T per N from {0.5, 0.7, 1, 1.5, 2} by conf_val AURC (T = 2 at every N on the original set; 1.5 / 1.5 / 2.0 on the retrained set) (t4 "How T was chosen", "retrained specialists") |
 | shuffled writer | writer deranged at each handoff (t4 "Landmarks") |
 | c6o | true intermediates as text (landmark) (t4 "Landmarks") |
@@ -121,11 +131,11 @@ and blank ran (t3 "Landmarks", "Tier 3 narrowed"; gpu §2 tier 3 rows).
 | letter | what | removes |
 |---|---|---|
 | A | released fuser, own eval; receiver / sharer / two_stage / rosetta modes | reference |
-| C | 10 % fp16 projector retrain, seeds 42, 43 (478M trainable) | the comparator for S / N / L |
+| C | 10 % fp16 projector retrain, seeds 42-44 (478M trainable) | the comparator for S / N / L |
 | E | eval-time shuffled sharer (sharer sees the previous item), on the released fuser | item content at test |
 | S | self-fusion: sharer = a second frozen Qwen3-0.6B, 529M square projector; seeds 42-44 | the second model |
-| N | train-time shuffled sharer (`--source-shuffle prev`), 1 seed | item-matched caches in training |
-| L768 / L32 | LoRA rank 768 (484.4M) / rank 32 (20.19M = 1.9 % of 2N) on all seven linears of the frozen receiver, same data and 192 updates; L32 seeds 42-44 | sharer and projector |
+| N | train-time shuffled sharer (`--source-shuffle prev`), seeds 42-44 | item-matched caches in training |
+| L768 / L32 | LoRA rank 768 (484.4M) / rank 32 (20.19M = 1.9 % of 2N) on all seven linears of the frozen receiver, same data and 192 updates; seeds 42-44 each | sharer and projector |
 | L32-full | L32 at 500k samples, 1929 updates, one seed | the 10 % budget objection |
 | T | self two-stage: Qwen3-0.6B writes its own context | the sharer in the text channel |
 
@@ -176,8 +186,15 @@ softmax across writers; bidirectional. Implementation plan: HF forward hooks, th
   additive attention bias log(1 - g) in every reader layer with rotary positions closed up by the cumulative hidden
   mass (`HideBias`; t2 "Design run 1 ... hide gate bug"); write and hide gates held at 1 for the training-free arms
   (`force_gate: 1.0, force_hide: 1.0`) (cfg c3softt05-tier2.yaml; composed.py `HideBias` docstring).
-- Tier 4 handoff: the same site; the writer's eos mass is dropped and the mixture renormalised over the name tokens,
-  which is why T = 2 keeps accuracy there where tier 2's leading-class codebook vector lost it (t4 "How T was chosen").
+- Tier 4 handoff: the same site; the writer's eos mass is dropped and the mixture renormalised over the name tokens
+  (code: eval/chain.py `_write`, the softmax's last column dropped). That T = 2 keeps known-chain accuracy at tier 4
+  where tier 2's leading-class codebook vector lost it is observed (t4 "How T was chosen"); that the eos drop is the
+  reason is a hypothesis, since data, reader training, vocabulary construction and interface change together between
+  the tiers and no within-pair intervention isolates it (restated 2026-12-05, independent audit 3, A-5).
+  The handoff is not a purely latent channel: writer and reader share one tokenizer, so the vocabulary supplies token
+  identity, and under trained routing the router at every later hop reads the writer's top name as text, for every
+  arm, the soft one included (code: eval/chain.py module docstring, "Router input at hop h > 1"; added 2026-12-05,
+  independent audit 2, A339-434).
 - H3 gates (tier 2): write gate m = tanh(Linear(gin)) at each aligned name position, hide gate g = clamp(tanh(.), 0, 1),
   gin = [z = B2's embedding-layer state, c = the soft write, ctx = A2's decision state] (`gate_ctx: true`) (t2 "H3:
   can the write gate see the distractor?"). Tier 3 vision gates: m_k = tanh(.) in [-1, 1], g_k = clamp(tanh(.), 0, 1),
@@ -185,7 +202,7 @@ softmax across writers; bidirectional. Implementation plan: HF forward hooks, th
 - **Gate rule adopted after two failures (Ender 2026-10-31)**: every new gate is a sigmoid on a bounded pre-activation
   with its start set from the base rate; existing gates stay as built so earlier numbers remain comparable (t2 "Gate
   rule and H3 balanced arm"). Failures: the phase 1b dead gate (clamp below 0 passes no gradient; c3step s43 at 0.013)
-  and the H3 saturated gate (s ~ 9.8-11, tanh' ~ 1e-8) (t1 "gate-opening bimodality"; t2 "H3 balanced result").
+  and the H3 saturated gate (s ~ 9-11, tanh' ~ 1e-8) (t1 "gate-opening bimodality"; t2 "H3 balanced result").
 - **What changed from the plan**: mid-layer topographic taps, the Perceiver bottleneck and k latent tokens per layer
   are "not the default any more"; the N-way bus stays as the config shape (plan "The channel as it now stands").
   The gate range [-1, 1] was replaced at tier 1 by an interpolating gate in [0, 1] that cannot express suppression
@@ -201,7 +218,7 @@ softmax across writers; bidirectional. Implementation plan: HF forward hooks, th
 |---|---|---|---|
 | MMLU-Redux | 5632 | 0.64-0.66 | decision |
 | ARC-Challenge (ai2-arc) | 1150 | 1.44-1.47 | decision |
-| OpenBookQA | 500 | 2.19-2.24 | reported |
+| OpenBookQA | 500 | 2.17-2.24 | reported |
 | C-Eval | 12342 | 0.41-0.44 | reported where run; dropped from trained arms for cost |
 E split (multiple choice): 19,624 items pooled over the four sets, buckets by whether the gold option text is one
 sharer token (555 single) (c2c "E split by answer length"). Free-form E split: TriviaQA `rc.nocontext` validation
@@ -232,8 +249,10 @@ bucket = character-shortest normalised alias is one sharer token (2,541 single) 
   **margin AUC** = AUC of correct vs wrong answered items (0.5 = the margin cannot tell); **confabulation rate** =
   share of items answered wrongly with margin >= the median margin of the model's correct answers on its own task
   (`--ref-file b_id_test`; 9.11 for B2) (t2 confirmation F3). **AURC** = area under risk (1 - selective accuracy) over
-  coverage, lower is better; C6-tau's score is the best of five A2 scores by AURC (all within 0.006), a choice
-  conservative for soft (scripts/dl385/_tier2_risk_coverage.py docstring; t2 "C6-tau and risk-coverage").
+  coverage, lower is better; it measures selective prediction (accuracy and error ranking), not probability
+  calibration, and the reliability of a predicted probability was not measured. C6-tau's score is the best of five
+  A2 scores by AURC on that same set (all within 0.006), a choice that favours text and is conservative for soft
+  (scripts/dl385/_tier2_risk_coverage.py docstring; t2 "C6-tau and risk-coverage").
   Interference (H3) = (hide + write) - hide only; hiding benefit = hide only - B2 alone (t2 "H3 with two gates").
 
 ### Tier 3: hub + vision (cut) (cfg: data/tier3.yaml; t3)
@@ -247,7 +266,8 @@ for the C8 bar (t3 "Tightened"). Blind (question-only) copies as the C2 / C7 con
   orphans; the N-world is the prefix D0..D(N-1), so each specialist trains once (plan "Domains"; t4 header).
 - Per domain: train (3 phrasings + 2 inline contexts per fact), unknown-train 10 % extra ("unknown"), id_test 1000,
   inline_test 1000, unknown_test (50 entities). Per N: joint_train = 770 chains per ordered pair (1,540 / 9,240 /
-  43,120 at N = 2 / 4 / 8), 25 % 3-hop; joint_val 1000; joint_test2 2000; joint_test3 1000; confab 3000 (1500 known +
+  43,120 at N = 2 / 4 / 8), 25 % 3-hop; joint_val 1000; joint_test2 2000; joint_test3 1000 (1,656 / 624 at N = 2,
+  capped by supply); confab 3000 (1500 known +
   500 each unknown at hop 1 / 2 / 3); conf_val 1000 (half unknown; T selection by AURC); router_train / test (plan
   table; cfg sizes). Retrained set: +20 % extra unknown rows on their own stream (cfg data/tier4_u.yaml). Update event:
   10 % of D0's 2800 facts re-drawn (280), n8v2 changed / unchanged test files 500 each (cfg data/tier4_v2.yaml).
@@ -255,14 +275,35 @@ for the C8 bar (t3 "Tightened"). Blind (question-only) copies as the C2 / C7 con
   error = acc(oracle) - acc(router), handoff error = 1 - acc(oracle); AURC on confab with paired subject-clustered
   bootstrap; specialist confidence AUC known vs unknown (best score neg_ent, bar 0.85) (t4 "Measured before
   pre-registration", "Specialists' confidence"; plan "Routing").
+- Monitored recall selection: id_test and inline_test are the files the specialists early-stop on, the files the
+  constant-epoch generalists evaluate in full (1,000 rows each) at every scheduled check and select on, and the
+  files the recall-first rerun reads at 500 rows per check; the reported recall and the crossing step behind G are
+  read from the same files (cfg: tier4/specialist_d0u.yaml `early_stop`; c1cot17e-n8.yaml `eval_rows: 1000`,
+  `select_gate`; c1cot17r-n8.yaml `eval_rows: 500`; `experiments/tier4/collect.py` `recall`). Their phrasings are
+  held out from fitting, but there is no independent confirmation set for recall; "reaches the bar" means the first
+  observed crossing on the monitored recall files at a scheduled evaluation.
+- The generalist's confidence score in the tier 4 AURC comparisons is the best of twelve candidates by AURC on the
+  scored rows themselves, chosen before the bootstrap (`scripts/dl385/_tier4_c1_calib.py`, `best1`); this favours
+  the generalist and its interval conditions on the selected score.
 
 ## 5. Training recipes
 
-Hardware: one RTX 6000 (Turing, 24 GB, no bf16) on dl385 (EPYC 7443, 188 GB) (CLAUDE.md hosts table; plan "Hardware
-fit"). Precision: frozen fp16 specialists with an fp32 bridge or fp32 LoRA, or fp32 master weights under fp16 autocast
-for full fine-tunes; GradScaler throughout (code: train/loop.py header); specialists at tiers 1, 2 and 4 are pure fp32
-(`fp16: false` in every specialist config; t4 "Specialists" header "pure fp32"). GPU-h = wall-clock x 1 GPU as the
-trainer records it (gpu header).
+Hardware: RTX 6000 cards (Turing, 24 GB, no bf16) on dl385 (EPYC 7443, 188 GB) (CLAUDE.md hosts table; plan "Hardware
+fit"). GPU-h = wall-clock hours on RTX 6000 hardware, one card per recorded job, as the trainer or the queue records
+it (gpu header); some jobs overlapped across the two cards, and the 7B check's planned two-card schedule is not
+evidence of two-card spend. Precision, by kind of run, as the trainer executes it (code: train/loop.py
+`use_scaler = cuda and t.fp16`, `autocast = cfg.target == "full" and use_scaler`; train/trainees.py; corrected
+2026-12-05, independent audit 3 A-2):
+- pure fp32, no autocast, no loss scaling: the specialists at tiers 1, 2 and 4 (`fp16: false` in every specialist
+  config; t4 "Specialists" header "pure fp32") and the N = 8 router (cfg tier4/router_n8.yaml `fp16: false`);
+- fp32 master weights under fp16 autocast + GradScaler: the N = 2 / 4 routers (full fine-tunes, `fp16: true`), the
+  only reported recipe that enters autocast;
+- frozen fp16 model + fp32 trained parameters, GradScaler, no autocast: bridges and gates (bus built in fp32; states
+  upcast, write cast back to the reader's dtype in bridge/bus.py), C7 and the LoRA generalists (adapters cast to
+  float in `LoraTrainee`), C8 (BTX routers cast to float);
+- external C2C trainer (tier 0; c2c `fp16.patch`, `train.sh`): frozen LLMs fp16, projector fp32 cast at the fuse
+  point, receiver LoRAs with fp32 adapters, GradScaler, no autocast (the upstream recipe is bf16);
+- frozen fp16 inference for the training-free arms and evaluation-only runs.
 
 | arm | recipe | source |
 |---|---|---|
@@ -274,46 +315,63 @@ trainer records it (gpu header).
 | tier 1 C1 | Qwen3-1.7B LoRA r256 (alpha ratio 2), batch 64, lr 1e-4 (rerun; 2e-4 failed), a + b + joint; budget (i) 0.43 GPU-h, (ii) 1.60; stopped on budget | cfg c1blr-tier1-lora.yaml; t1 "`c1_rerun` landed" |
 | tier 1 C7 (c7v3) | LoRA on B, rank matched by `match_bus`, lr 3e-4 (1e-3 overflowed fp16), 10 epochs, 0.54 GPU-h | cfg c7v3-tier1-lora.yaml; plan-adw-phase1 deviation 6 |
 | tier 2 A / A2 | full FT fp32, batch 128, lr 1e-5, early stop a_id_test >= 0.95 (A at step 1000); A 0.34, A2 0.340 GPU-h | cfg specialist_a.yaml, a2.yaml; t2 "Specialists", "G2 record" |
-| tier 2 B / B2 | full FT fp32, lr 1e-5, early stop b_id_test >= 0.90 never reached (B 20 epochs, plateau 0.70; B2 full 40 epochs); B 1.37, B2 1.516 GPU-h | cfg specialist_b.yaml, b2.yaml; t2 "Specialists", "B3 retrain" |
+| tier 2 B / B2 | full FT fp32, lr 1e-5, early stop b_id_test >= 0.90 never reached (B 40 epochs, plateau 0.70; B2 40 epochs); B 1.37, B2 1.516 GPU-h | cfg specialist_b.yaml, b2.yaml; t2 "Specialists", "B3 retrain" |
 | tier 2 B3 / B3r | B3 lr 1e-5, 2.47 GPU-h, failed gate; B3r lr 5e-5, early stop when mascot >= 0.95 AND chair >= 0.95 AND b_id_test >= 0.672, stopped step 1500 of 7960, 0.466 GPU-h | cfg specialist_b3r.yaml; t2 "B3 retrain" |
-| tier 2 c3step | lr 1e-3, 20 epochs, teacher forcing 4 epochs, select on joint_val_key, 0.355-0.362 GPU-h, 5 seeds | cfg c3step-tier2-k1.yaml; t2 "C3 seeds" |
+| tier 2 c3step | lr 1e-3, 20 epochs, teacher forcing 4 epochs, last checkpoint (selection on joint_val_key added after these seeds, 46fa624), 0.355-0.362 GPU-h, 5 seeds | cfg c3step-tier2-k1.yaml; t2 "C3 seeds" |
 | tier 2 C3-soft / argmax | training-free (`epochs: 0`), 0 GPU-h; T from {0.5, 0.7, 1, 1.5, 2, 3} by joint_val_key accuracy, ties to 1 -> T = 0.5 | cfg c3softt05-tier2.yaml; t2 "Arms", "Design run 2" |
-| tier 2 h3c3 / h3c5 | gates only, joint_train + dis_train, 3 epochs, lr 1e-3, select on joint_val_key, 0.083 GPU-h per seed; h3c3bal 0.125-0.127 | cfg h3c3-tier2.yaml; t2 "Gate rule and H3 balanced arm" |
+| tier 2 h3c3 / h3c5 | gates only, joint_train + dis_train, 3 epochs, lr 1e-3, select on joint_val_key, 0.083-0.084 GPU-h per seed (h3c5 0.081-0.083); h3c3bal 0.125-0.127 | cfg h3c3-tier2.yaml; t2 "Gate rule and H3 balanced arm" |
 | tier 2 C1 / C1-CoT | 1.7B LoRA r256, lr 1e-4, batch 64, budget (ii) = A2 0.340 + B2 1.516 = 1.86 GPU-h, select on joint_val_key; C1-CoT seeds 42-44 | cfg c1cot-tier2-lora.yaml; t2 "G2 record" |
-| tier 3 C8-LLaVA / C7 | lr 1e-3, batch 32, 4 epochs (from 2), 2.5 GPU-h cap, select on vqa_val; C8 1.998 GPU-h, C7 0.93 | cfg c8llava-tier3.yaml; t3 "Learned blank placeholder", gpu tier 3 rows |
+| tier 3 C8-LLaVA / C7 | C8: lr 1e-3, select on vqa_val; C7: lr 3e-4, weight decay 0.01, select on blind_val; both batch 32, 4 epochs (from 2), 2.5 GPU-h cap; C8 1.998 GPU-h, C7 0.93 | cfg c8llava-tier3.yaml; t3 "Learned blank placeholder", gpu tier 3 rows |
 | tier 4 specialists | B3r recipe: full FT fp32, batch 128, lr 5e-5, early stop inline >= 0.95 AND id >= 0.85, cap 0.6 GPU-h; 0.117-0.264 GPU-h each (sum 1.404); retrained set 0.116-0.437 (sum 1.859) | cfg specialist_d0.yaml; t4 "Specialists"; gpu tier 4 rows |
-| tier 4 routers | full FT, lr 5e-5, 5 epochs, fp16 at N = 2 / 4 (0.059 / 0.203 GPU-h); N = 8 fp32 with `budget_gpu_hours 0.7031`, seeds 42-44 | cfg router_n8.yaml; t4 "Routers" |
+| tier 4 routers | full FT, lr 5e-5, 5 epochs, fp16 at N = 2 / 4 (0.059 / 0.203 GPU-h); N = 8 fp32, stopped by `budget_gpu_hours 0.7031` at about 2 of 5 epochs (2,000-2,003 of 4,880 steps), seeds 42-44 | cfg router_n8.yaml; t4 "Routers" |
 | tier 4 1.7B matched budget | LoRA r256, lr 1e-4, batch 64, fp16, budget = S(N) = 0.5548 / 1.0796 / 2.1074 GPU-h, select on joint_val, `keep: best+final`; N = 8 three seeds | cfg c1cot17-n2.yaml; t4 "Routers (step 10) and S(N)", "Generalist recall check" |
-| tier 4 constant-epoch | N = 2 trained to the bar (cap 3 GPU-h) sets E = 5.9 epochs; N = 4 / 8 at E with joint chains capped at 1,540 rows, recall-first checkpoint selection (`select_gate`, joint_val tiebreak); 3 seeds at N = 4 and 8 | cfg c1cot17e-n4.yaml; t4 "Owner revision", "Constant-epoch 1.7B series" |
+| tier 4 constant-epoch | N = 2 trained to the bar (cap 3 GPU-h) sets E = 5.9 epochs; N = 4 / 8 at E with joint chains capped at 1,540 rows, recall-first checkpoint selection on the monitored recall files (`select_gate`, all 1,000 rows of each domain's id_test and inline_test at each scheduled check; joint_val tiebreak); 3 seeds at N = 4 and 8 | cfg c1cot17e-n4.yaml; t4 "Owner revision", "Constant-epoch 1.7B series" |
 | tier 4 4B | LoRA r256, grad checkpointing, fp16, 9 GPU-h cap, early stop at the recall bar (never fired), matched-budget save at S(8); 11,797 steps = 4.5 epochs, 19.4 GB peak | cfg c1cot4b-n8.yaml; t4 "4B" |
 
-Selection rules: tier 1 final step, no selection split existed; tier 2 c3step last checkpoint, val-selected after the fact gave 0.111 vs 0.112 (t2 "C3 seeds");
+Selection rules: tier 1 final step, no selection split existed; tier 2 c3step last checkpoint, val-selected after the fact gave 0.113 vs 0.112 (t2 "C3 seeds");
 tier 2 `joint_val_key` is the only split any arm may select or early-stop on (t2 "Data"); tier 4 generalists on
 `joint_val` (pre-registered) with the recall-first rerun beside it (t4 "Pre-G4 check"); T for C3-soft on val accuracy
-at tier 2 (a methods lesson: it landed near the worst calibration) and on conf_val AURC at tier 4 (t4 "How T was
-chosen").
+at tier 2 (a methods lesson: it landed at T = 0.5, the highest soft / reader AURC of the registered grid values later
+scored) and on conf_val AURC at tier 4 (t4 "How T was chosen"). The tier 2 T* re-score (two-fold cross-fit over
+people, T* = 1.5) keeps a person's rows out of that fold's T selection, but the decision to select T by AURC came
+after the confirmation results had been examined, so it is exploratory: registered T = 0.5 gives soft minus text
+AURC +0.125 [0.105, 0.146] (text better); cross-fitted T* gives -0.015 [-0.033, +0.001] (unrounded -0.0154), which
+does not resolve a difference (`experiments/tier2/rescore_2x2.json`; per-item rows).
 
 ## 6. Statistics conventions
 
 - Three seeds minimum, mean and range [min, max]; five for bimodal gate arms, reported per seed with the fraction that
-  opens (plan "Controls"; t1 "gate-opening bimodality" reporting rule). Phase 0 ran 2 seeds (C, L768), 3 (S, L32 since
-  2026-11-07), 1 (N, L32-full): below the house minimum, said so (outline §1; c2c "Third seeds").
+  opens (plan "Controls"; t1 "gate-opening bimodality" reporting rule). Phase 0 ran 3 seeds for every 10 % arm
+  (C, S, N, L768, L32; the last third seeds 2026-11-28 to 11-30) and 1 for L32-full: below the house minimum, said so
+  (outline §1; c2c "Third seeds").
 - Binomial SE per benchmark, `se_pp = 100 sqrt(p(1-p)/n)`; unpaired `se_delta = sqrt(se1^2 + se2^2)`; "resolvable" =
-  |delta| > 2 SE (c2c collect_results.py docstring). Paired SE from discordant pairs for A - E (c2c e_split.py).
+  |delta| > 2 SE (c2c collect_results.py docstring). Paired SE from discordant pairs for A - E (c2c e_split.py): the
+  pooled +0.18 (0.12) is one paired SE, not a 95 % interval.
 - Tier 1 intervals: key-clustered 95 % bootstrap (items sharing a key fail together; keys resampled) and paired
   differences on identical items (code: eval/bootstrap.py; t1 collect.py docstring).
 - Tier 2 / 4: person- (subject-) clustered bootstrap, 95 %, for training-free arms (no seed variance); seed mean and
   range for learned arms; paired bootstrap for AURC differences (t2 "Arms"; t4 "AURC on confab").
 - The **2-point rule** (phase 0): a control "matches" if its seed mean is within 2 points of C on MMLU-Redux and ARC;
   OpenBookQA and C-Eval reported, not used; every delta against our own baselines, never Table 4 (c2c "Pre-registered
-  expectation" rules 1-2, "Phase 0 capacity controls" decision rule).
+  expectation" rules 1-2, "Phase 0 capacity controls" decision rule). The registered rule is a point criterion on
+  seed means with no interval clause; the interval-based non-inferiority analysis at the same margin is post hoc
+  (2026-11-28; `experiments/c2c/equivalence.json`).
+- A paired interval that includes zero is reported as not resolving a difference, never as a tie or equivalence; no
+  equivalence margin was registered for any AURC comparison.
 - **Matched compute** = GPU-hours, not steps (plan "Controls"). Budget (i) = the bridge's own training hours; budget
   (ii) = bridge + both specialists ("the honest total cost") (t1 "chain 1", "`c1_rerun` landed"). Tier 4: S(N) =
   specialists + router(N) (plan-adw-phase4 "Arms"). C7 is matched in parameters and data, GPU-h recorded not
   matched; L768 / L32 matched data and steps at ~60 % of the projector's GPU-h (plan "Controls"; c2c "L768: which
   comparison is primary"). Tier 1 and tier 2 GPU-h do not compare unadjusted (uncached vs cached step path) (gpu §1).
-- Break-even: K = S / (G - b), K' = (S - G) / (G - b); G = generalist GPU-h to the recall bar, not the matched budget
-  (plan-adw-phase4 "Break-even"; outline §5).
+- Break-even: K = S / (G - b) when the generalist's first build is sunk; K' = (S - G) / (G - b) when both are built
+  from scratch, K' counting later changes; G = generalist GPU-h to the first observed crossing of the monitored
+  recall bar, not the matched budget (plan-adw-phase4 "Break-even"; outline §5). At N = 8 (original set, S 2.1074,
+  b 0.485, G 1.716): K = 1.71, K' = 0.32. The one measured update is the N = 8 modular one (0.485 GPU-h =
+  0.4646 specialist + 0.0204 router refit, `freeze/tier4/b_of_n8.json`); the generalist side is conditional
+  modelling of a full rebuild from an unchanged-domain run, and incremental generalist adaptation was not measured in this record.
+  Withdrawn 2026-12-05: the tier 1 / tier 2 "K = 1" update break-evens (outline §5). There b was the bridge's
+  retraining only (0.43 / 0) and G was set to S + b, so K = 1 was an identity; the 0.56 / 1.47 and 0.340 / 1.516
+  update figures are sums of component training times, not measured updates.
 - Cost claims use the parameter-fraction framing (% of 2N) (c2c "Parameter-fraction framing").
 
 ## 7. Pre-registrations and gates
@@ -321,12 +379,12 @@ chosen").
 | item | where recorded (and date / commit) | outcome |
 |---|---|---|
 | G0 (harness: gate-at-zero identity, fp16 run, judge >95 %) | plan "Gate criteria"; t1 "G0" (2026-10-24) | passed on identity (`torch.equal` logits, 48 prompts) and fp16 (0 non-finite); judge clause never exercised (no judge used, §1) |
-| Phase 0 harness bar (C2C within a point or two of its 3-5 pt gain; A reproduces Table 4) | plan "What to reuse"; plan-01 Progress | released fuser within 0.32 of Table 4 on all four sets; C2C-minus-T2T 7.47 vs the paper's 5.18 on the same three sets (5.35 over four) (c2c "Approach A result") |
-| Phase 0 headroom-order prediction and rules 1-3 | c2c "Pre-registered expectation" (2026-10-18 03:00 UTC) | gain order ai2-arc > obqa > ceval > mmlu, not the headroom order; `largest_gain_matches_largest_headroom` false |
-| Capacity controls S / N / E / L / T and the 2-point rule | c2c "Phase 0 capacity controls" (2026-10-18); plan-adw-phase0-capacity-controls.md | all within 2 pts of C on the decision sets (c2c "N, one seed", "Third seeds") |
-| L768 primary comparison = matched data and steps | c2c (2026-10-22 08:00 UTC) | -0.51 / +0.61; GPU-hour extension not triggered |
+| Phase 0 harness bar (C2C within a point or two of its 3-5 pt gain; A reproduces Table 4) | plan "What to reuse"; plan-01 Progress | the released fuser reproduced (within 0.32 of Table 4 on all four sets); the text-baseline target was missed: C2C-minus-T2T is 7.47 over the three available sets against the prespecified [3.3, 7.4] (paper 5.18 on the same three sets, 5.35 over four), because two-stage OpenBookQA is 38.80 here against 44.00 published and C-Eval two-stage was stopped; recorded as baseline drift with the decision to proceed (c2c "Approach A result") |
+| Phase 0 headroom-order prediction and rules 1-3 | c2c "Pre-registered expectation" (2026-10-18 03:00 UTC) | gain order ai2-arc > obqa > ceval > mmlu against headroom order ceval > obqa > mmlu > ai2-arc: a different ordering, not the reverse (obqa is second in both); `largest_gain_matches_largest_headroom` false |
+| Capacity controls S / N / E / L / T and the 2-point rule | c2c "Phase 0 capacity controls" (2026-10-18); plan-adw-phase0-capacity-controls.md | all seed means within 2 pts of C on the decision sets, the registered point criterion (c2c "N, one seed", "Third seeds"); the interval analysis is post hoc and mixed (L768 not shown non-inferior on MMLU-Redux; on ARC only L32 under pooled seed variance) |
+| L768 primary comparison = matched data and steps | c2c (2026-10-22 08:00 UTC) | -0.51 / +0.61 at two seeds; -1.32 / +0.96 at three seeds (`equivalence.json`); still within 2 points; GPU-hour extension not triggered |
 | L32-full within 2 pts of A on MMLU-Redux and ARC | c2c (2026-10-23 16:10 UTC) | passes MMLU-Redux (-0.35), misses ARC by 0.61 (c2c "L32-full result", 2026-11-05) |
-| Free-form E split, four readings, prediction reading 2 | `specs/plan/completed/plan-adw-c2c-freeform-esplit.md`, commit `f1aabab` (2026-11-04) | reading 2 (null) holds; one unregistered cell resolves with the wrong sign (-1.61, SE 0.36) (c2c "Free-form E split") |
+| Free-form E split, four readings, prediction reading 2 | `specs/plan/completed/plan-adw-c2c-freeform-esplit.md`, commit `f1aabab` (2026-11-04) | reading 2 (null) holds; one unregistered cell (pooled, multi-token answer that only the sharer knows, n 1,550) resolves with the wrong sign: A - E -1.61 (paired SE 0.36) (c2c "Free-form E split") |
 | Tier 1 decisive-arm ordering (C7 ~ shuffled ~ C2; C3 above both on joint_ood_key) | t1 "Pre-registered ordering" (2026-10-25) | first arms: nothing trained (G1 fail by the step-18 rule, bugs diagnosed); recipes v2-v4, v7 each pre-registered (t1) |
 | G1 | plan "Gate criteria"; t1 "G1 decision" (2026-10-26, verdict Andrew 2026-10-27) | passed on the pre-registered criterion (C3 0.731 > C7 0.070, > C1 0.079 at budget (i), lr 2e-4; the lr 1e-4 rerun is 0.082 [0.0775, 0.0865]); unsupported at matched total compute (C1 budget (ii) 0.752 [0.665, 0.7965] vs 0.731 [0.6975, 0.784]); text C6 0.952 beats both |
 | Phase 1b step probe go / no-go (units >= 0.5, pipeline >= 0.25) | t1 "Phase 1b: writer steps, training-free" (2026-10-26) | go: 0.917 / 0.656 |
@@ -339,10 +397,10 @@ chosen").
 | Two-gate H3 H1-H5 | t2 "H3 with two gates: pre-registration" (2026-10-29) | H1, H4, H5 hold; H2 misses (-0.233 / -0.194); H3 fails with the signal present (first reading commit `2f7a02c` was wrong, corrected 2026-10-30) |
 | Half-open and balanced H3 arms | t2 "H3: can the write gate see the distractor?", "Gate rule and H3 balanced arm" | both re-saturate; "signal present but unused, not an imbalance effect" |
 | G2 restated (4 criteria) | plan "G2, restated"; t2 "G2 record" (signed 2026-10-30) | 1-2 met with the revised claim, 3 superseded, 4 not met |
-| C1-CoT branches and the calibration check | t2 "G2 record" (before each ran) | second branch (0.936 within 0.15 of 0.944); C6-tau beats C1-CoT AURC [+0.0025, +0.0223], all three seeds off zero -> tier 4 scoped as quality |
+| C1-CoT branches and the AURC check (the record calls it the calibration check; AURC is selective prediction, not probability calibration) | t2 "G2 record" (before each ran) | second branch (0.936 within 0.15 of 0.944); C6-tau beats C1-CoT on confab_fresh AURC (C1-CoT - C6-tau [+0.0025, +0.0223], s42; s43, s44 also off zero); on joint_fresh_key the s42 interval [-0.0004, +0.0085] includes zero -> tier 4 scoped as quality |
 | Round-trip and mutual-inhibition pre-registrations (5 + 1 predictions) | plan "Round-trip arm", "Mutual inhibition" (2026-10-29) | not run (no round-trip number in t2; stage 3 precondition not met) |
 | Tier 3 P1-P7, landmarks, C8 bar, blank bar, c2hid bar | t3 (2026-10-30 / 31, each before its number) | C8 attribute bar met (+21.1 [+17.6, +24.8]); blank fails (0.380 / 0.374); c2hid fails (0.708 / 0.699 vs 0.817 / 0.814 +- 0.03) -> tier 3 cut; G3 not taken |
-| Tier 4 P0, Q1-Q8, C1-C7, null rule | t4 pre-registration, commit `39253cb` (2026-11-01 04:45 -0500), before any composition number; plan-adw-phase4 "Pre-registration" | P0 holds; Q6 parity holds (composed side); Q7 holds on known subjects, routing share 0.12-0.35 by router seed astride 1/3; Q8 fails at every N in the other direction (soft better); Q1 / Q2 reverse or tie; Q5 unscorable; C2, C3, C4, C5 hold as bounds; C6 false |
+| Tier 4 P0, Q1-Q8, C1-C7, null rule | t4 pre-registration, commit `39253cb` (2026-11-01 04:45 -0500), before any composition number; plan-adw-phase4 "Pre-registration" | P0 holds; Q6 parity (within 0.03 wherever the matched-budget 1.7B passes recall) had no N to apply to and is reported descriptively, the composed side's accuracies holding (historical wording "Q6 parity holds (composed side)"); Q7 holds on known subjects, routing share 0.12-0.35 by router seed astride 1/3; Q8 fails at every N in the other direction (soft / reader has the lower AURC); Q1 / Q2 fail as stated (intervals include zero, or reverse; historical wording "reverse or tie"); Q2's comparator is C6-tau against the generalist and its reading rule asks for an accuracy-matched readout, which was not reported originally; recovered from stored rows on 2026-12-05 the registered pairing's crossing coverage is 0.620 at N = 2 and 0.486-0.536 at N = 8, but no unique matched-accuracy gap is defined, so no registered verdict attaches to it (appendix A.7); Q5 unscorable; C2, C3, C5 hold as bounds; C4 (cost branch, not the recorded branch) predicted 0.25-0.45 and measured 0.485, outside the written range, scored historically as holding on "about 0.4"; C6 false |
 | Tier 4 selection-rule check reading rule | t4 "Pre-G4 check" (fixed before rows landed) | no rerun passes; claim stands; 8.1 GPU-h |
 | G4 | t4 "G4 reading (final, 2026-11-03 13:20 UTC)"; signed by Andrew 2026-11-08 (plan "Phased plan"; commit `b9a269f`) | five readings in order of support (plan "Plan as of 2026-11-03") |
 
@@ -364,11 +422,12 @@ chosen").
 7. Tier 2 trained mid-layer C3 missed its landmark; the reported channel is the training-free soft-token write at the
    reader's input embeddings, confirmed on a fresh split with new specialists A2 / B2 (t2 "C3 fix arm").
 8. Hide-gate bug in design run 1 (rotary positions left a gap); fixed before any confirmation row (t2 "Design run 1").
-9. H1 restated as calibration; H2 superseded ("width is not a meaningful axis once the channel is the vocabulary");
+9. H1 restated as calibration (the plan's word; what was measured is AURC, selective prediction); H2 superseded ("width is not a meaningful axis once the channel is the vocabulary");
    H3 split into hide and write gates and then recorded as failing with the signal present (plan "Hypotheses,
    restated"; t2 "G2 record").
 10. Tier 3 replaced Arabic -> code (deviation 1, 2026-10-27), was redesigned twice on 2026-10-29, narrowed to 15 GPU-h
-    (2026-10-31), then **cut** when the step-0 placeholder precondition failed; the write-up uses tiers 0-2 and 4 (plan
+    (2026-10-31), then **cut** when the step-0 placeholder precondition failed (the plan's "Phased plan" list records
+    "G3 decision: not taken (tier 3 cut)"); the programme is tier 0 plus attempted tiers 1-4, and the write-up uses tiers 0-2 and 4 (plan
     "Task suite" deviation 1, "Tier 3, redesigned"; t3 "Tier 3 narrowed", precondition (b)). Tier 3's step 0 was itself a
     declared exception to the zero-init invariant (t3 "Step 0").
 11. Tier 4 added after the plan's three tiers (plan "Tier map" row 4); PI revisions after pre-registration:
@@ -376,12 +435,18 @@ chosen").
     labelled post hoc (t4 "Owner revision", "Limitations stated"). Tier 4 spend ~60 vs 45 planned (t4 "G4 reading").
 12. Free-form E split: the prompt (answer-only instruction with three fixed few-shot chat turns) was changed after the
     20-item smoke test and was not pre-registered (c2c "Free-form E split").
-13. Phase 0: approach B (full 500k retrain) dropped 2026-10-19; C-Eval two_stage stopped; N ran one seed; recipes at
+13. Phase 0: approach B (full 500k retrain) dropped 2026-10-19; C-Eval two_stage stopped; N ran one seed at first
+    (seeds 43 and 44 were added 2026-11-28 to 11-30, so C, S, N, L768 and L32 each have three); recipes at
     batch 1 x accum 256 after the memory probe (~12 GPU-h per 10 % seed vs 1-2 planned) (c2c "Decision 2026-10-19",
     "Phase C status").
 14. Round trip, mutual inhibition, tier 2x cross-vocabulary, MTP writers, research nodes: designed, not run (plan
     "Tier map", "Phased plan" unchecked items; gpu §2 "no record of a run").
-15. Total GPU-h ~318 through 2026-11-03 against a plan sum of ~195, phase 0 being 52 % (gpu §3); later runs are in the gpu_hours addendum, L32-full and the third seeds unrecorded.
+15. Total GPU-h ~318 estimated through 2026-11-03 (about 106 of it measured), phase 0 being 52 % (gpu §3). Two later
+    ledger entries add 77.42: the tier 4 rerun (8.1) and the queued jobs from 2026-11-28 to 11-30 (69.32). Work
+    outside those totals exists: an unqueued attempt of about 1.03 h, the E2 / E3 jobs after 2026-11-30, the
+    free-form E split (3.5 h wall-clock) and unmetered L32-full and early evaluation time. The earlier comparison
+    with "a plan sum of ~195" is withdrawn: the components printed in the ledger's grand-total row add to 249.9, and
+    no non-overlapping phase-by-phase budget has been reconciled.
 
 ## 9. Figure and table generators
 
@@ -398,3 +463,79 @@ chosen").
 | `scripts/dl385/_tier4_risk_coverage.py select-t / curves`, `_tier4_compose.py`, `_tier4_c1_calib.py`, `_tier4_spec_conf.py` | tier 4 preds | `compose/T_n{N}.json`, `compose/*.json`, `c1calib_*.json`, `spec_conf/report.json` (t4) |
 | `scripts/dl385/_tf_pipeline.py`, `_a_value_probe.py`, `_a_step_probe.py`, `_tf_step_pipeline.py`, `_patch_probe.py`, `_classmean_patch.py`, `_codebook_write_check.py`, `_bridged_probe.py` | tier 1 models | landmark and probe numbers (t1 sections named after them) |
 | `experiments/gpu_hours.md` (hand-compiled, frozen 2026-11-03) | all of the above | the single GPU-hours table with m / p / d / e provenance |
+
+## Corrections (maintenance release, 2026-12-04)
+
+- Section 2, C2C arm letters, row C: "seeds 42, 43" -> "seeds 42-44"; the third seed ran 2026-11-28 to 11-30 (crosswalk 2026-12-04, chunk I).
+- Section 2, C2C arm letters, row N: "1 seed" -> "seeds 42-44"; same third-seed run (crosswalk 2026-12-04, chunk I).
+- Section 2, tier 4 arm codes, C3-argmax row: "row agreement 0.998-1.0" -> "0.998-1.0 on joint_test2; 0.92-0.97 on joint_test3"; the range held on one test set only (crosswalk 2026-12-04, chunk I).
+- Section 3, bridge architecture, gate saturation: "s ~ 9.8-11" -> "s ~ 9-11"; the balanced arm's s44 sits at 8.9 / 9.0 (crosswalk 2026-12-04, chunk I).
+- Section 4, tier 0 benchmarks, OpenBookQA SE: "2.19-2.24" -> "2.17-2.24"; the two-stage rows sit at 2.17-2.18 (crosswalk 2026-12-04, chunk I).
+- Section 4, tier 4 data: "joint_test2 2000; joint_test3 1000" -> adds "(1,656 / 624 at N = 2, capped by supply)"; those are config targets, met only at N = 4 and 8 (crosswalk 2026-12-04, chunks F and I).
+- Section 5, recipes, tier 2 B: "B 20 epochs" -> "B 40 epochs"; the run did 5,040 steps = 40 epochs (crosswalk 2026-12-04, chunk I).
+- Section 5, recipes, tier 2 c3step: "select on joint_val_key" -> "last checkpoint (selection on joint_val_key added after these seeds, 46fa624)"; the five seeds ran on the old recipe (crosswalk 2026-12-04, chunk I).
+- Section 5, recipes, tier 2 h3c3 / h3c5: "0.083 GPU-h per seed" -> "0.083-0.084 GPU-h per seed (h3c5 0.081-0.083)"; per-seed values 0.0834-0.0844 and 0.0814-0.0832 (crosswalk 2026-12-04, chunk I).
+- Section 5, recipes, tier 3 C8-LLaVA / C7: one shared recipe -> separate recipes (C7: lr 3e-4, weight decay 0.01, select on blind_val); C7's config and run differ from C8's (crosswalk 2026-12-04, chunk I).
+- Section 5, recipes, tier 4 routers: N = 8 fp32 now says it was stopped by the 0.7031 GPU-h budget at about 2 of 5 epochs; all three seeds stopped at 2,000-2,003 of 4,880 steps (crosswalk 2026-12-04, chunk I).
+- Section 5, selection rules: c3step val-selected "0.111 vs 0.112" -> "0.113 vs 0.112"; the stated rule picks checkpoint 1500 for s43 and s45 (crosswalk 2026-12-04, chunk I).
+- Section 6, statistics conventions: "Phase 0 ran 2 seeds (C, L768), 3 (S, L32 ...), 1 (N, L32-full)" -> "3 seeds for every 10 % arm ... and 1 for L32-full"; stale after the third seeds (crosswalk 2026-12-04, chunk I).
+- Section 7, pre-registrations, L768 primary comparison: "-0.51 / +0.61" -> adds "at two seeds; -1.32 / +0.96 at three seeds; still within 2 points"; the verdict is unchanged (crosswalk 2026-12-04, chunk I).
+- Section 7, pre-registrations, free-form E split: names the unregistered cell (pooled, multi-token answer only the sharer knows, n 1,550; A - E -1.61, paired SE 0.36); the cell and pair were unnamed (crosswalk 2026-12-04, chunk I).
+- Section 7, pre-registrations, C1-CoT calibration: "[+0.0025, +0.0223], all three seeds off zero" -> names the set (confab_fresh), the seed (s42) and the contrast (C1-CoT - C6-tau), and adds that the s42 joint_fresh_key interval includes zero; the population was unstated (crosswalk 2026-12-04, chunk I).
+
+## Revision 2026-12-05 (after independent audit 2)
+
+Source: `audit/REPORT2.md` and the PI decisions of 2026-12-05. Each number was re-checked on its artifact before the
+change. No registered text, threshold or verdict is altered. Scope note: this reference was compiled on 2026-11-08
+and does not cover the experiments run after that date (the 7B check, two-way inhibition, N-best, the reciprocal
+handoff, E2, E3); rows that say "not run" describe the state on that date, and the appendix (A.7, A.9) is current.
+
+- Section 2, C2C arm letters, L768 / L32: "L32 seeds 42-44" -> "seeds 42-44 each" (`experiments/c2c/equivalence.json`).
+- Section 4, tier 2 metrics: AURC is described as selective prediction (accuracy and error ranking), not probability
+  calibration; reliability of a probability was not measured; C6-tau's score is the best of five on that same set.
+- Section 4, tier 4: new bullets on monitored recall selection (specialists stop on id_test / inline_test; the
+  constant-epoch generalists evaluate all 1,000 rows and select on them; the recall-first rerun reads 500 rows; the
+  reported recall and the crossing use the same files) and on the generalist's confidence score (best of twelve on
+  the scored rows, chosen before the bootstrap).
+- Section 5, hardware and precision: "one RTX 6000 ... GradScaler throughout" -> GPU-hours on RTX 6000 hardware, one
+  card per recorded job, some jobs overlapping across two cards; fp32 specialist and N = 8 router training,
+  mixed-precision bridge / generalist training, frozen fp16 inference.
+- Section 5, tier 4 constant-epoch recipe and selection rules: selection is on the monitored recall files; the tier 2
+  T = 0.5 choice is described by its AURC, and the registered (+0.125 [0.105, 0.146]) and exploratory cross-fitted
+  (-0.015 [-0.033, +0.001]) tier 2 differences are stated separately.
+- Section 6: the pooled +0.18 (0.12) is one paired SE; the 2-point rule is a point criterion on seed means and the
+  interval analysis is post hoc; zero-spanning intervals are not read as equivalence; the break-even is given for
+  both scenarios (generalist build sunk; both from scratch) with the N = 8 values; the tier 1 / tier 2 K = 1 update
+  break-evens are withdrawn; generalist rebuild economics are conditional modelling.
+- Section 7: the Phase 0 harness row states that the released fuser reproduced and the text-baseline target was
+  missed (7.47 against [3.3, 7.4]), with the recorded decision to proceed; the headroom row says "a different
+  ordering, not the reverse"; the capacity-controls row separates the point criterion from the post hoc interval
+  analysis; the tier 4 row names Q2's comparator and reading rule and C4's branch and range (0.485 outside
+  0.25-0.45); "calibration check" is glossed as an AURC check.
+- Section 3, tier 4 handoff: the handoff is not a purely latent channel (shared tokenizer; the trained router reads
+  the writer's top name as text at later hops, for every arm) (`callosum/eval/chain.py` docstring).
+- Section 7, tier 4 row: "Q6 parity holds (composed side)" is kept as the historical wording beside the reading that
+  Q6 had no N to apply to (the matched-budget 1.7B never passed recall); Q2's accuracy-matched readout, not reported
+  originally, is recovered for the registered pairing as a crossing coverage (0.620 at N = 2; 0.486-0.536 at N = 8)
+  with no uniquely defined gap and no registered verdict attached.
+- Section 8: item 9 glosses "calibration"; item 10 names the G3 record and the tier count; item 13 updates N's seed
+  count; item 15 replaces the "plan sum of ~195" comparison (the ledger's printed components add to 249.9) and gives
+  the later subtotal 77.42 with the work outside it.
+
+## Revision 2026-12-05 (after independent audit 3)
+
+Source: `audit/REPORT3.md` and the PI decisions of 2026-12-05. No registered text, threshold or verdict is altered.
+The record above (after independent audit 2) is kept as written; where it says "mixed-precision bridge / generalist
+training", the entry below supersedes it.
+
+- Source key: a *Private provenance* paragraph states that `outline`, `plan-adw-*` and other files under
+  `specs/plan/`, notes under `research/` and `CLAUDE.md` are not exported; the public source of each fact is the run
+  record, plan or config beside it (audit 3 B-2).
+- Section 3, tier 2 / 4 fix arm: dropping the writer's end-of-sequence mass and renormalising over name tokens is
+  stated as what `callosum/eval/chain.py` (`_write`) does; that it explains why T = 2 keeps accuracy at tier 4 is a
+  hypothesis, not a demonstrated cause (audit 3 A-5).
+- Section 5, hardware and precision: precision is listed per recipe as the trainer executes it (audit 3 A-2): pure
+  fp32 for the specialists and the N = 8 router; fp32 master weights under fp16 autocast with a GradScaler for the
+  N = 2 and 4 routers only; fp32 trained parameters on a frozen fp16 model, with a GradScaler and no autocast, for
+  bridges, gates, LoRA generalists and C7; the external C2C trainer separately (fp16 patch, no autocast).
+- The main paper was restructured on 2026-12-05; this reference's section numbers are its own and are unchanged.

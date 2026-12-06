@@ -225,7 +225,9 @@ place T = 2 does cost accuracy is 3-hop chains at N = 8 (0.881 against C6's 0.93
 |---|---|---|---|---|
 | 2 | 0.151 [0.128, 0.176] | 0.090 | 0.039 [0.032, 0.047] | [-0.133, -0.092] |
 | 4 | 0.195 [0.172, 0.220] | 0.121 | 0.060 [0.050, 0.071] | [-0.158, -0.114] |
-| 8 | 0.197 [0.177, 0.219] | 0.128 | 0.070 [0.059, 0.080] | [-0.146, -0.110] |
+| 8 | 0.197 [0.177, 0.219] | 0.128 | 0.069 [0.059, 0.079] | [-0.146, -0.110] |
+
+*Corrected 2026-12-04 (crosswalk follow-up, chunk C): the N = 8 C3-soft AURC was printed 0.070 [0.059, 0.080] here and as 0.070 throughout this README; per-item 0.069478 [0.058898, 0.079488], rounded once is 0.069 [0.059, 0.079]. Routing share at N = 2 / 4 (chunk D): the text handoff is 0.017-0.054, the soft reaches 0.067 (N = 2, original set); first printed 0.02-0.05 for both.*
 
 **Readings so far:**
 - (Q6) C6 / oracle holds 0.968-0.979 on 2-hop chains at every N, a 0.011 decline from N = 2 to 8; 3-hop 0.913-0.960.
@@ -241,13 +243,13 @@ place T = 2 does cost accuracy is 3-hop chains at N = 8 (0.881 against C6's 0.93
   |---|---|---|---|---|---|---|
   | 2 | 0.151 | 0.103 | 0.083 | 0.133 | **0.039** | 0.062 |
   | 4 | 0.195 | 0.136 | 0.102 | 0.176 | **0.060** | 0.076 |
-  | 8 | 0.197 | 0.141 | 0.105 | 0.180 | **0.070** | 0.081 |
+  | 8 | 0.197 | 0.141 | 0.105 | 0.180 | **0.069** | 0.081 |
 
   Every paired difference against C6-tau is off zero (`results.md`). Reading: (i) the gating signal matters more
   than the channel for text, and the channel matters more than the signal for soft: the reader's margin beats the
   writer's confidence in both channels (by 0.05-0.06 for text, by 0.09-0.12 for soft), and soft beats text under
   either gate (by 0.02 under the writer's confidence, by 0.06-0.08 under the reader's margin); (ii) the combined
-  gate helps text (0.083 / 0.102 / 0.105, its best gate) and hurts soft (0.062-0.081 against 0.039-0.070), because
+  gate helps text (0.083 / 0.102 / 0.105, its best gate) and hurts soft (0.062-0.081 against 0.039-0.069), because
   the writer's confidence, which cannot express doubt (no "unknown" in its vocabulary), only dilutes a reader margin
   that already carries the doubt the soft handoff delivered; (iii) the ordering is the same at every N. The
   pre-registered cell, text / writer, is the worst of the four at every N.
@@ -267,7 +269,7 @@ place T = 2 does cost accuracy is 3-hop chains at N = 8 (0.881 against C6's 0.93
   signal in the text channel, and a calibration-chosen T made the soft channel's reader margin as good as it
   (0.162 against 0.178), where the accuracy-chosen T = 0.5 had left it at 0.303. At tier 4 the same 2x2 reads
   differently in one cell: the reader's margin is informative even in the text channel (0.103-0.141) and best of all
-  in the soft channel (0.039-0.070). The two tiers agree that the soft channel at a calibration-chosen T matches or
+  in the soft channel (0.039-0.069). The two tiers agree that the soft channel at a calibration-chosen T matches or
   beats confidence-gated text; they differ on whether the final reader's own margin is a signal at all, which is a
   property of the reader (tier 4's specialists were trained with "unknown" rows at 10 % and are read through name
   tokens; tier 2's B2 answered "unknown" on 0.19 of unknown people and its margin was at chance).
@@ -279,7 +281,7 @@ place T = 2 does cost accuracy is 3-hop chains at N = 8 (0.881 against C6's 0.93
   |---|---|---|---|---|---|---|---|---|
   | 2 | 0.811 (0.696) | 0.880 (0.807) | 0.091 (0.151) | 0.028 (0.039) | [-0.080, -0.048] | 0.050 | 0.066 | [+0.027, +0.075] |
   | 4 | 0.826 (0.642) | 0.888 (0.763) | 0.086 (0.195) | 0.032 (0.060) | [-0.069, -0.037] | 0.041 | 0.060 | [+0.011, +0.049] |
-  | 8 | 0.803 (0.636) | 0.886 (0.742) | 0.100 (0.197) | 0.043 (0.070) | [-0.071, -0.043] | 0.048 | 0.080 | [+0.037, +0.075] |
+  | 8 | 0.803 (0.636) | 0.886 (0.742) | 0.100 (0.197) | 0.043 (0.069) | [-0.071, -0.043] | 0.048 | 0.080 | [+0.037, +0.075] |
 
   Readings: (i) with specialists that can say "unknown", confidence-gated text halves its AURC (0.09-0.10) and now
   **beats the constant-epoch generalist's confidence at every N** (the earlier reversal at N >= 4 was a property of
@@ -316,11 +318,23 @@ place T = 2 does cost accuracy is 3-hop chains at N = 8 (0.881 against C6's 0.93
   decoding (c1calib timing; the smoke run's 2.1 s/query was CPU): the composed system is the cheaper one per query
   here because it decodes 1-4 name tokens per hop against the generalist's 15-25 CoT tokens; stated with its
   batch, and the 4B's number follows.
+
+  *Clarified 2026-12-05 (independent audit 2, A302-338 and section D "Update and break-even economics"; the
+  readings above are historical and unchanged):* (C4) belongs to the cost-scaling branch, which was not the recorded
+  branch, and its written range is 0.25-0.45 GPU-h; the measured 0.485 lies outside that range. "Holds" above
+  scored it against "about 0.4" and stands as the historical reading. "Cheaper to update (b = 0.49 against a
+  rebuild of >= 1.7)" compares the one measured modular update with a modelled full rebuild of the generalist
+  taken from its original training on unchanged facts; no generalist was updated, so incremental generalist
+  adaptation was not measured. "Reached the bar" means the first observed crossing on the monitored recall files at
+  a scheduled evaluation: the constant-epoch runs evaluate all 1,000 rows of every domain's id_test and inline_test
+  at each check and select on them, so the crossing has no independent confirmation set. K = S / (G - b) treats the
+  generalist's first build as sunk; with both built from scratch the count is K' = (S - G) / (G - b), 0.32 at N = 8
+  on the original set.
 - **4B (`c1cot4b-n8`, landed 17:28 UTC; 9.0 GPU-h, 11,797 steps = 4.5 epochs, r256 LoRA, 19.4 GB peak):** the
   matched-budget checkpoint at S(8) = 2.107 GPU-h (step 2,866, 1.1 epochs) reads held-out recall 0.58-0.65, inline
   0.85, joint_val 0.70: **fails recall at matched compute, as predicted**. **Trained to its cap it never reaches the
   bar either:** held-out recall peaked at 0.75-0.83 at step 4,000 (1.5 epochs, about 3 GPU-h) and settled at
-  0.54-0.60 from step 5,000 on while inline recall went to 0.99 and joint_val to 1.0 (500-row subset; 0.992 on the
+  0.52-0.65 from step 5,000 on (Corrected 2026-12-04 (crosswalk, chunk D): first printed 0.54-0.60; the per-step range in `metrics.jsonl` from step 5,000 to 11,000 is 0.522-0.648) while inline recall went to 0.99 and joint_val to 1.0 (500-row subset; 0.992 on the
   full file). Its pre-registered selection (joint_val; the config predates the recall-first gate) picked step
   11,000: held-out **0.553-0.584**, inline 0.994-0.999, joint_val 0.992. The early stop at the bar never fired, so G
   for the 4B is a lower bound, > 9 GPU-h, and (Q5) has no recall-passing 4B to score; its calibration is run
@@ -352,13 +366,13 @@ place T = 2 does cost accuracy is 3-hop chains at N = 8 (0.881 against C6's 0.93
   score) cannot express doubt the way tier 2's A could, and the post-hoc writer-unknown arm (calib4) measures how
   much that costs; (b) a flat soft mixture at T = 2 is itself a signal of doubt that the reader, trained with
   "unknown" rows, reads. Even C6's best post-hoc score (the reader's own final log-prob, 0.090-0.128) stays behind
-  C3-soft. Calibration worsens with N for both arms (C3-soft 0.039 -> 0.070; C6-tau 0.151 -> 0.197).
+  C3-soft. Calibration worsens with N for both arms (C3-soft 0.039 -> 0.069; C6-tau 0.151 -> 0.197).
 - (Q1-Q5, matched-budget 1.7B, descriptive only; landed 16:48 UTC) The generalist's confab accuracy is 0.584 /
   0.451 / 0.458 (N = 8 mean of three seeds, range 0.447-0.478) against C6-tau's answers at 0.696 / 0.642 / 0.636, and
   its best confidence score (log-prob summed over its whole generation) gives AURC 0.167 / 0.217 / 0.219
   [0.200, 0.235]. Paired against C6-tau (writer logp_sum): N = 2 [-0.023, +0.068], N = 4 [-0.000, +0.045], N = 8
   [-0.018, +0.021], [+0.018, +0.059], [+0.005, +0.043]: two of three N = 8 seeds off zero, so (Q2)'s "all three"
-  fails and the null rule does not fire either. Against C3-soft (0.039-0.070) the generalist is 0.13-0.15 AURC
+  fails and the null rule does not fire either. Against C3-soft (0.039-0.069) the generalist is 0.13-0.15 AURC
   worse at every N. All of it descriptive: this generalist failed recall, and the gap is mostly its accuracy.
   The constant-epoch series replaces this comparison.
 - **s44 (N = 8, landed 16:27 UTC)** id_test 0.581-0.625, joint_val 0.878: fails. Three seeds: 0.55-0.58 /
@@ -366,7 +380,7 @@ place T = 2 does cost accuracy is 3-hop chains at N = 8 (0.881 against C6's 0.93
 - **Post-hoc writer-unknown arm (calib4, 16:36 UTC):** letting the writer emit "unknown" lifts C6's confab accuracy
   to 0.763 / 0.706 / 0.690 (from 0.696 / 0.642 / 0.636; known chains unchanged) and C6-tau's AURC to 0.120 / 0.169 /
   0.173 (from 0.151 / 0.195 / 0.197). So the missing "unknown" explains about a quarter of the gap to C3-soft
-  (0.039 / 0.060 / 0.070); the rest is the soft channel's own doubt signal.
+  (0.039 / 0.060 / 0.069); the rest is the soft channel's own doubt signal.
 - **Constant-epoch 1.7B series (owner revision; landed from 19:50 UTC):**
   - N = 2 to the bar (`c1cot17e-n2`, 24-epoch schedule, cap 3 GPU-h): **the bar was not reached.** Held-out recall
     rose to 0.797 / 0.823 at step 3,000 (5.9 epochs, 0.8 GPU-h; bars 0.849 / 0.837) and then collapsed to 0.50 / 0.52
@@ -401,7 +415,7 @@ place T = 2 does cost accuracy is 3-hop chains at N = 8 (0.881 against C6's 0.93
     0.536 / 0.589 / 0.537; best confidence score (log-prob over the whole generation) AURC **0.140 / 0.116 / 0.155**.
     Paired against the pre-registered C6-tau (0.151 / 0.195 / 0.197): N = 2 [-0.030, +0.012] (tie), N = 4
     [-0.099, -0.059], N = 8 [-0.062, -0.023]: **this generalist is better calibrated than C6-tau at N = 4 and 8**, so
-    (Q1)/(Q2) fail in their pre-registered form and reverse at the larger N. Against C3-soft (0.039 / 0.060 / 0.070)
+    (Q1)/(Q2) fail in their pre-registered form and reverse at the larger N. Against C3-soft (0.039 / 0.060 / 0.069)
     the generalist is 0.06-0.10 AURC worse at every N with its accuracy 0.17-0.27 lower. The reading, both ways: the
     writer-side confidence that C6-tau gates on (a writer whose vocabulary has no "unknown") is the weak link of the
     composed system; the final reader's own margin under a soft handoff is the strong one.
@@ -448,7 +462,7 @@ selection. **Outcome so far (`c1cot17r`):**
   joint_val selection bought given back. Stated in the paper beside the joint_val row.
 - N = 8 seed 42 (2.139 GPU-h): the gate picks step 5,000 (of 7,216): held-out **0.721-0.782** against bars
   0.831-0.889 (every domain misses, by 0.06-0.13), inline 0.921-0.947 (misses by 0.01-0.03), joint_val 0.807 against
-  the joint_val pick's 0.872 and 0.553-0.579 held-out. The symmetric protocol recovers 0.17 of held-out recall and
+  the joint_val pick's 0.872 and 0.553-0.579 held-out. The symmetric protocol recovers 0.17-0.22 of held-out recall per domain (domain mean +0.20; Corrected 2026-12-04 (crosswalk, chunk D): first printed 0.17, the low end) and
   the run still fails the bar at matched compute.
 - N = 8 seed 43 (2.140 GPU-h): the gate and joint_val pick the same step (7,000 of 7,116; the reruns reproduce the
   original trajectories exactly, so the two rules only differ when the best-margin step is not the best-joint_val
@@ -458,9 +472,9 @@ selection. **Outcome so far (`c1cot17r`):**
   joint_val 0.792 against the joint_val pick's 0.581-0.625 / 0.878. Fails.
 
 **Verdict (13:20 UTC Nov 3): the claim stands with the symmetric protocol.** None of the five matched-budget runs
-reaches the recall bar under recall-first selection. What the symmetric protocol changes: held-out recall rises by
-0.00 (N = 2), 0.10 (N = 4: 0.71-0.75 -> 0.83-0.87, a narrow miss of 0.01-0.02 in two domains), and 0.17 / 0.00 / 0.04
-(N = 8 seeds 42 / 43 / 44: 0.61-0.78 against bars 0.83-0.89), always at a chain-accuracy cost (joint_val 0.57 /
+reaches the recall bar under recall-first selection. What the symmetric protocol changes: held-out recall changes by
+-0.01 (N = 2), +0.12 (N = 4: 0.71-0.75 -> 0.83-0.87, a narrow miss of 0.01-0.02 in two domains), and +0.20 / 0.00 / +0.03
+(N = 8 seeds 42 / 43 / 44: 0.61-0.78 against bars 0.83-0.89) (domain means; Corrected 2026-12-04 (crosswalk, chunk D): first printed "rises by 0.00 / 0.10 / 0.17 / 0.00 / 0.04"; in the freeze `tier4/results.jsonl` `d*_id_test` rows, c1cot17r against c1cot17, N = 2 falls 0.717 / 0.754 -> 0.704 / 0.744 and N = 8 seed 42 rises by 0.17-0.22 per domain), always at a chain-accuracy cost (joint_val 0.57 /
 0.83 / 0.79-0.90 against 0.89 / 0.92 / 0.87-0.90). The paper states "no generalist reached the bar at matched compute"
 with both selection rules in the table, N = 4 labelled a narrow miss, and the joint_val-selected rows kept as the
 pre-registered selection. The reruns reproduce the original trajectories to the digit (same seed, same data order),
@@ -479,16 +493,40 @@ the originals the robustness row:**
    under trained routers; the 4B's selected checkpoint reaches 0.989. Solid; both tiers agree.
 2. **The soft mixture handoff is the best-calibrated arm at every N, by a wide margin, and the edge belongs to the
    channel.** Retrained set: 0.028 / 0.032 / 0.043 against confidence-gated text's 0.091 / 0.086 / 0.100; original set
-   0.039 / 0.060 / 0.070 against 0.151 / 0.195 / 0.197; every interval off zero; the 2x2 filled; T = 2 the grid
+   0.039 / 0.060 / 0.069 against 0.151 / 0.195 / 0.197; every interval off zero; the 2x2 filled; T = 2 the grid
    optimum. **It does not grow with N: the pre-registered bet was that it would, and it fails.**
 3. **Cost.** Cheaper to update (b = 0.49 GPU-h against a rebuild of >= 1.7) and cheaper per query are safe; cheaper
    to build holds on two seeds of three; K = 1.7 on the passing seed.
 4. **Capacity.** No recall drop with N is resolvable; the robust finding is the seed variance of 0.71-0.95 on
    held-out phrasing at a fixed budget and epoch count, which makes any single generalist recall number
    uninformative. A methods finding in its own right. At matched compute no generalist reaches the bar under either
-   selection rule (five runs rerun with recall-first selection: +0.00 to +0.17 held-out recall, N = 4 a narrow miss).
-5. **Routing.** About a third of composed errors at N = 8 (0.24-0.35), 0.02-0.05 at N = 2 / 4; no abstention from
+   selection rule (five runs rerun with recall-first selection: -0.01 to +0.20 held-out recall in domain means, N = 4 a narrow miss; Corrected 2026-12-04 (crosswalk, chunk D): first printed +0.00 to +0.17).
+5. **Routing.** About a third of composed errors at N = 8 (0.24-0.35), 0.02-0.05 at N = 2 / 4 for the text handoff and 0.02-0.07 for the soft; no abstention from
    the router (the "none" class is not learned).
+
+*Clarified 2026-12-05 (independent audit 2, section D first and second Major findings and A302-338; the five
+readings above are historical and unchanged):*
+- *(Q2)'s reading rule was not reported.* The registration asks that the gap also be reported "at matched accuracy
+  (selective accuracy at the coverage where the two arms' accuracies cross)"; no such readout was computed with
+  these results, a deviation from the registration. Computed from the stored per-item rows on 2026-12-05, after
+  every other outcome was known, for the registered pairing (matched-budget generalist, original specialists): the
+  curves cross at coverage 0.620 [0.544, 0.708] at N = 2 and 0.536 / 0.486 / 0.518 at N = 8. At the crossing the two
+  selective accuracies are equal by construction and the crossing is not unique at N = 2, so no matched-accuracy gap
+  is uniquely defined and none is a registered verdict. "(Q2) fails as stated" rests on the growth rule (registered
+  pairing: N = 8 mean 0.022 against a threshold of 0.061) and stands.
+- *"The gap does not grow with N in either set"* holds for the pairings scored here. A post hoc pairing scored then
+  on seed 42 only, the constant-epoch generalist against the retrained specialists, meets the growth rule's
+  arithmetic with all three N = 8 seeds (N = 8 mean 0.101 against a threshold of 0.074), carried by seed 43, whose
+  confabulation accuracy is 0.417 (without it the mean is 0.068); it is neither the registered generalist nor the
+  registered specialist set.
+- *Reading 1 ("ties the generalist") and reading 2 ("best-calibrated", "the edge belongs to the channel").* No
+  equivalence test was registered or run, and the accuracies compared come from different selection rules,
+  checkpoints and costs (the 4B's 0.989 is its selected checkpoint of a 9 GPU-h run; at its S(8) save it scored
+  0.681). AURC measures selective prediction, not probability calibration. Soft / reader has lower AURC than C6-tau
+  at every N, but a two-factor difference has no unique split between channel and score; a post hoc contrast with
+  both channels gated on the reader's margin is in the revised appendix.
+- *Reading 3.* The update comparison is with a modelled rebuild, not a measured generalist update (note under the
+  cost scoring above).
 
 Spend: about 60 GPU-h against the plan's 45; the difference is the owner's two additions (the constant-epoch series
 with three seeds, about 14; the retrained specialists and their re-evaluation, about 4), the T sweep and the 4B's
@@ -500,10 +538,10 @@ calibration (0.5), and three incidents (about 1.5 GPU-h idle: two stale-detector
 - (P0) holds at every N on both specialist sets. (Q6) composed accuracy parity: C6 / oracle 0.968-0.979 on 2-hop
   at every N (retrained set 0.965-0.978); the generalist side has no matched-budget number (recall failed at every
   N) and the constant-epoch generalist holds the facts only at N = 4. (Q7) holds on known subjects (router top-1
-  >= 0.989 at hop 1 over the three N = 8 router seeds; corrected 2026-11-28 from the seed-42 figure 0.993); routing errors are 0.02-0.05 of composed errors at N = 2 / 4 and 0.24-0.35 at N = 8, astride
+  >= 0.989 at hop 1 over the three N = 8 router seeds; corrected 2026-11-28 from the seed-42 figure 0.993); routing errors are 0.02-0.05 (text) and 0.02-0.07 (soft) of composed errors at N = 2 / 4 and 0.24-0.35 at N = 8, astride
   the 1/3 bar; the router never learns "none", so routing adds no abstention.
 - (Q8) **fails at every N on both specialist sets**: C3-soft gated on the final reader's margin is better
-  calibrated than C6-tau (0.039 / 0.060 / 0.070 against 0.151 / 0.195 / 0.197; retrained 0.028 / 0.032 / 0.043
+  calibrated than C6-tau (0.039 / 0.060 / 0.069 against 0.151 / 0.195 / 0.197; retrained 0.028 / 0.032 / 0.043
   against 0.091 / 0.086 / 0.100), every interval off zero. Tier 2's ordering does not survive N > 2, and tier 2
   itself re-scored at a calibration-chosen T reads as a tie.
 - (Q1, Q2, Q5) the pre-registered comparison (C6-tau against the generalist's confidence) has no matched-budget
@@ -566,6 +604,15 @@ at 2.819 GPU-h.
   ends training early without shortening the LR schedule.
 - AURC at step 7,000 (generalist, best score `all_logp_sum`): 0.224 confabulation, 0.035 2-hop, 0.113 3-hop.
 - Run: `experiments/gpuq/cross7000.sh`. Result: `experiments/tier4/cross7000/c1calib_e_n8_s44_step7000.json`.
+
+*Clarified 2026-12-05 (independent audit 2, A213-254 and Thread 1 item 2):* the rerun resumed training from a
+step-4,000 checkpoint and trained to step 7,000 before evaluating; it was not a re-evaluation only. The "1.73 GPU-h"
+above is the reconstructed trajectory's trainer clock (1.7251); the break-even table uses 1.716, prorated from the
+original run (2.819 x 7,000 / 11,500); both are about 1.7. "Recall bar passed" and "the crossing step" refer to the
+first observed crossing on the monitored recall files at a scheduled evaluation: the constant-epoch series evaluates
+all 1,000 rows of each domain's id_test and inline_test at every check and uses them in checkpoint selection, so the
+crossing is a monitored selection criterion with no independent confirmation set. The one-hop phrasings in those
+files are held out from fitting.
 
 ## N-best whole candidates: pre-registration (2026-11-29, before any number exists)
 
@@ -950,6 +997,16 @@ drops accuracy to 0.04-0.05, and the soft round trip is 0.014 below gold names a
 
 **Limits.** Same-base fine-tunes, one tokenizer; one specialist set per condition; oracle routing; a sequential
 exchange, not simultaneous mutual conditioning; no confidence gating; N = 2; 624 chains.
+
+*Clarified 2026-12-05 (independent audit 2, A302-338; verdicts unchanged):* H-R1, H-R4 and H-R5 are point-estimate
+criteria; the intervals in the table are reported beside them and decide nothing. The pooled soft, argmax and text
+accuracies were known when they were registered (the registration says so); the new evidence is in the one-way
+and shuffled controls and the split by owner order. On the original set H-R1's difference is -0.0625 (-39 / 624)
+[-0.1183, -0.0185] (`reciprocal.json`; printed above rounded to -0.063 [-0.118, -0.019]): an accuracy loss whose
+interval straddles the -0.05 margin, so the original pair does not demonstrate noninferiority to gold. "The soft
+channel adds nothing over tokens" (note above) means that superiority of the soft message over sending tokens was
+not demonstrated (H-R5, soft minus argmax, -0.0080 [-0.0255, 0.0000] on the primary set); it is not an equivalence
+result.
 
 ## Cache reuse (E3): pre-registration (2026-12-02, before any number exists)
 

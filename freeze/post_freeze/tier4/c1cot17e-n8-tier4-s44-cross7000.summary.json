@@ -1,0 +1,32 @@
+{
+  "run": "c1cot17e-n8-tier4-s44",
+  "condition": "c1cot17e-n8",
+  "target": "lora",
+  "seed": 44,
+  "config_path": "configs/tier4/c1cot17e-n8.yaml",
+  "rows": 124740,
+  "steps_total": 11500,
+  "batch": 64,
+  "trainable_params": 278921216,
+  "lora_rank": 256,
+  "matched_to_bridge_params": null,
+  "rows_limited": {
+    "n8_joint_train": 1540
+  },
+  "steps_done": 7000,
+  "stop_reason": "stop_step",
+  "nonfinite": 0,
+  "skipped_steps": 0,
+  "min_scale": 65536.0,
+  "gpu_hours": 1.7251,
+  "selected_step": 7000,
+  "selected_acc": 0.839,
+  "selected_gate_ok": true,
+  "peak_mem_gb": 21.02,
+  "shuffle_counter": null,
+  "keep": "best+final",
+  "kept": [
+    "final",
+    "last"
+  ]
+}

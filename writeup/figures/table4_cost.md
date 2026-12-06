@@ -1,13 +1,14 @@
-**Table 4.** Break-even K = S / (G - b): builds after which the modular route is cheaper. S = specialists + router, G = generalist GPU-h to the recall bar, b = one specialist retrain + router refit. GPU-h on one RTX 6000. K (whole run) charges that generalist run in full, the cost of its reported chain accuracy.
+**Table B2.** Conditional cost model, not a measured comparison of updates. S = specialists + router (measured). b = one specialist retrain + router refit (measured once, at N = 8). G = GPU-h of the generalist's original training run on the unchanged domains, to the recall bar or in full; **no generalist adaptation to changed facts was measured in this record** (a later, separate follow-up is noted under Limitations), so the generalist side assumes a full rebuild at cost G per change. K = S / (G - b): changes after which the modular route is cheaper when the generalist's first build is sunk. K' = (S - G) / (G - b): the same when both systems are built from scratch (zero or negative: the modular build is already no dearer before any change). GPU-h on RTX 6000 hardware (one card per run).
 
-| N | specialist set | S | G | b | K | K (whole run) |
-|---|---|---|---|---|---|---|
-| 2 | original | 0.555 | not reached (lower bound) | 0.485 | upper bound only | - |
-| 2 | retrained | 0.608 | not reached (lower bound) | 0.485 | upper bound only | - |
-| 4 | original | 1.080 | not reached (lower bound) | 0.485 | upper bound only | - |
-| 4 | retrained | 1.247 | not reached (lower bound) | 0.485 | upper bound only | - |
-| 8 | original | 2.107 | 1.716 to the bar; 2.819 whole run (constant epoch s44) | 0.485 | 1.71 | 0.90 |
-| 8 | retrained | 2.562 | 1.716 to the bar; 2.819 whole run (constant epoch s44) | 0.485 | 2.08 | 1.10 |
+| N | specialist set | S | G | b | K, G to the bar | K, G whole run | K', G to the bar | K', G whole run |
+|---|---|---|---|---|---|---|---|---|
+| 2 | original | 0.555 | not reached (lower bound) | 0.485 (assumed, from N = 8) | upper bound only | - | upper bound only | - |
+| 2 | retrained | 0.608 | not reached (lower bound) | 0.485 (assumed, from N = 8) | upper bound only | - | upper bound only | - |
+| 4 | original | 1.080 | not reached (lower bound) | 0.485 (assumed, from N = 8) | upper bound only | - | upper bound only | - |
+| 4 | retrained | 1.247 | not reached (lower bound) | 0.485 (assumed, from N = 8) | upper bound only | - | upper bound only | - |
+| 8 | original | 2.107 | 1.716 to the bar (prorated); 2.819 whole run (constant epoch s44) | 0.485 | 1.71 | 0.90 | 0.32 | -0.30 |
+| 8 | retrained | 2.562 | 1.716 to the bar (prorated); 2.819 whole run (constant epoch s44) | 0.485 | 2.08 | 1.10 | 0.69 | -0.11 |
 
 Retrained specialists: 0.203, 0.347, 0.232, 0.263, 0.437, 0.144, 0.116, 0.117 GPU-h (sum 1.859); the router is shared by both sets. G at N = 8 is the one generalist run that reached the bar (`c1cot17e-n8-tier4-s44`, 2.819 GPU-h total, 11500 steps); the other seeds and N give G as a lower bound (`experiments/tier4/results.md` break-even table).
-Sources: `freeze/tier4/s_of_n.json`, `freeze/tier4/b_of_n8.json`, `freeze/tier4/runs/spec-d{0..7}u-tier4-s0/summary.json`, `experiments/tier4/results.md` (G).
+G to the bar = 1.716 is prorated, 2.819 x 7,000 / 11,500 (the step of the first observed crossing on the monitored recall files); the reconstructed trajectory (rerun to step 7,000) measured 1.7251 GPU-h; with that G, K to the bar is 1.70 (original) / 2.07 (retrained) and K' 0.31 / 0.68. b was measured at N = 8 only (one changed domain: specialist retrain 0.4646 + router refit 0.0204 GPU-h); the N = 2 and N = 4 rows use that value as an assumed common b. The measured update is the modular one; the generalist figures model a rebuild from the original unchanged-domain run and are not an observed update cost.
+Sources: `freeze/tier4/s_of_n.json`, `freeze/tier4/b_of_n8.json`, `freeze/tier4/runs/spec-d{0..7}u-tier4-s0/summary.json`, `freeze/tier4/runs/c1cot17e-n8-tier4-s44/summary.json`, `freeze/post_freeze/tier4/c1cot17e-n8-tier4-s44-cross7000.summary.json`, `experiments/tier4/results.md` (G).

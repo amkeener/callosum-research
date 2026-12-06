@@ -1029,6 +1029,8 @@ A-only (a_id_test 0.99 → 0.104) and −0.12 on B-only (0.8985 → 0.779).** Pr
 `c7v3-tier1-lora.yaml`, `c1-tier1-lora.yaml`, `c1b-tier1-lora.yaml`, `c8-tier1-btx.yaml`; rows in `results.jsonl`,
 aggregates with key-clustered 95 % CIs in `summary.jsonl` (`collect.py --pull`).
 
+*Note 2026-12-04 (crosswalk, chunks D, F, I): the committed `summary.jsonl` `specialist-b` rows (b_id_test 0.7865, `gpu_hours_train_mean` 0.4992) come from the discarded v7 first-cut B (literals 0-19, kept as `spec-b-tier1-s0-v7lit19`), not from the B every tier 1 bridge used (`spec-b-tier1-s0`, b_id_test 0.8985, 1.0446 GPU-h; archive `tier1/results.jsonl` and `runs/*/summary.json`). The file also has no `c1lr`, `c1blr` or phase 1b (`c3step*`, `c3ctf*`) rows; those numbers are in the archive's raw `results.jsonl` and this README. The data file is left as it is.*
+
 ### The table (mean over seeds [seed min, max], (key-clustered 95 % CI); n = 2000 rows per split)
 
 | condition | seeds | joint_ood_key | joint_id_test | b_id_test | a_id_test | train GPU-h | trainable (% of 2N) |
@@ -1328,7 +1330,7 @@ when the reruns land; until then the s42 rows in `results.jsonl` are the raw-fee
 All five seeds open, finite (0 non-finite steps) and far above the floor (c3shufctf 0.008 with the normed feed);
 b_id 0.8985 on every seed (no cost to B). Three seeds inside the scaffolded range (s42, s45, s46), two below it (s43,
 s44), so by the pre-registered wording this is (iii), not (i): the continuous thought carries the multi-token content
-without text, at ~0.027 lower mean and a lower floor of the range, for 1.47x the GPU-hours (1.39 vs 0.59 s/step). My
+without text, at ~0.027 lower mean and a lower floor of the range, for 1.48x the GPU-hours (1.39 vs 0.59 s/step). (Corrected 2026-12-04 (crosswalk, chunk B, H): first printed 1.47x; the five reported seeds' mean train GPU-h are c3ctf 1.2109 and c3steptf 0.8208, ratio 1.4753. The s/step pair in the parenthesis gives 2.36 and does not reproduce that ratio; it is left as recorded.) My
 expectation ((ii) or low (iii)) was wrong: the latent step is not the bottleneck the single-pass limit suggested. The
 recovery after teacher forcing switches off (s43 evals 0.13 → 0.03 → 0.12 → 0.26 at steps 500-2000) says the adapter
 re-learns its feed once the true digit is gone, and training stops while it is still climbing. Consequence for tier 2: the scaffolded step stays the channel (equal or better, cheaper); continuous steps are a research arm

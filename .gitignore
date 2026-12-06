@@ -86,3 +86,5 @@ experiments/tier4/pulled/
 !/data/scale7b/
 !/data/scale7b/manifest.json
 !/data/scale7b/split_ids.json
+# the freeze subset keeps its run summaries: writeup/make_figures.py reads them (Table 4, Figure 3)
+!/freeze/tier4/runs/

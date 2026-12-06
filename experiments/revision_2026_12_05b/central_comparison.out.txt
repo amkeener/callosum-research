@@ -1,0 +1,286 @@
+Central comparison (descriptive, post hoc, checkpoint-conditional; no new intervals).
+err@80% = errors among accepted answers at 80% coverage; mixed = one deployable cutoff, known/unknown = population-specific diagnostic cutoffs.
+
+tier 4 retrained N=2 confabulation, oracle routing (T_soft 1.5)
+  soft/reader    mixed    acc 0.8803  AURC 0.0279  AUROC 0.8856  err@80% 82/2400 (3.42%)  TIE AT CUTOFF
+  soft/reader    known    acc 0.9660  AURC 0.0312  AUROC 0.6688  err@80% 27/1200 (2.25%)
+  soft/reader    unknown  acc 0.7947  AURC 0.0442  AUROC 0.9052  err@80% 103/1200 (8.58%)
+  text/reader    mixed    acc 0.8107  AURC 0.0631  AUROC 0.8486  err@80% 197/2400 (8.21%)
+  text/reader    known    acc 0.9727  AURC 0.0166  AUROC 0.7629  err@80% 18/1200 (1.50%)  TIE AT CUTOFF
+  text/reader    unknown  acc 0.6487  AURC 0.1478  AUROC 0.8183  err@80% 300/1200 (25.00%)  TIE AT CUTOFF
+  soft/writer    mixed    acc 0.8803  AURC 0.0801  AUROC 0.6014  err@80% 281/2400 (11.71%)
+  soft/writer    known    acc 0.9660  AURC 0.0195  AUROC 0.6934  err@80% 22/1200 (1.83%)
+  soft/writer    unknown  acc 0.7947  AURC 0.2459  AUROC 0.3848  err@80% 277/1200 (23.08%)
+  text/writer    mixed    acc 0.8107  AURC 0.0906  AUROC 0.7357  err@80% 332/2400 (13.83%)
+  text/writer    known    acc 0.9727  AURC 0.0193  AUROC 0.6182  err@80% 22/1200 (1.83%)
+  text/writer    unknown  acc 0.6487  AURC 0.2973  AUROC 0.5632  err@80% 410/1200 (34.17%)
+  soft/reader    mixed cutoff, accepted by stratum: known 1395/1500 (36 errors), unknown 1005/1500 (46 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 1464/1500 (26 errors), unknown 936/1500 (171 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 1495/1500 (47 errors), unknown 905/1500 (234 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 1497/1500 (38 errors), unknown 903/1500 (294 errors)
+tier 4 retrained N=4 confabulation, oracle routing (T_soft 1.5)
+  soft/reader    mixed    acc 0.8883  AURC 0.0323  AUROC 0.8701  err@80% 77/2400 (3.21%)
+  soft/reader    known    acc 0.9700  AURC 0.0532  AUROC 0.4829  err@80% 26/1200 (2.17%)  TIE AT CUTOFF
+  soft/reader    unknown  acc 0.8067  AURC 0.0396  AUROC 0.9084  err@80% 91/1200 (7.58%)
+  text/reader    mixed    acc 0.8263  AURC 0.0569  AUROC 0.8481  err@80% 160/2400 (6.67%)
+  text/reader    known    acc 0.9740  AURC 0.0294  AUROC 0.6546  err@80% 15/1200 (1.25%)  TIE AT CUTOFF
+  text/reader    unknown  acc 0.6787  AURC 0.1205  AUROC 0.8344  err@80% 255/1200 (21.25%)
+  soft/writer    mixed    acc 0.8883  AURC 0.0762  AUROC 0.6043  err@80% 263/2400 (10.96%)
+  soft/writer    known    acc 0.9700  AURC 0.0153  AUROC 0.7578  err@80% 17/1200 (1.42%)
+  soft/writer    unknown  acc 0.8067  AURC 0.2443  AUROC 0.3673  err@80% 267/1200 (22.25%)
+  text/writer    mixed    acc 0.8263  AURC 0.0856  AUROC 0.7307  err@80% 301/2400 (12.54%)
+  text/writer    known    acc 0.9740  AURC 0.0152  AUROC 0.7212  err@80% 17/1200 (1.42%)
+  text/writer    unknown  acc 0.6787  AURC 0.2877  AUROC 0.5449  err@80% 383/1200 (31.92%)
+  soft/reader    mixed cutoff, accepted by stratum: known 1385/1500 (32 errors), unknown 1015/1500 (45 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 1442/1500 (21 errors), unknown 958/1500 (139 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 1484/1500 (30 errors), unknown 916/1500 (233 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 1485/1500 (25 errors), unknown 915/1500 (276 errors)
+tier 4 retrained N=8 confabulation, oracle routing (T_soft 2.0)
+  soft/reader    mixed    acc 0.8863  AURC 0.0433  AUROC 0.8186  err@80% 104/2400 (4.33%)
+  soft/reader    known    acc 0.9140  AURC 0.1104  AUROC 0.5657  err@80% 74/1200 (6.17%)
+  soft/reader    unknown  acc 0.8587  AURC 0.0214  AUROC 0.9320  err@80% 41/1200 (3.42%)
+  text/reader    mixed    acc 0.8027  AURC 0.0644  AUROC 0.8638  err@80% 183/2400 (7.63%)
+  text/reader    known    acc 0.9593  AURC 0.0216  AUROC 0.7680  err@80% 22/1200 (1.83%)
+  text/reader    unknown  acc 0.6460  AURC 0.1422  AUROC 0.8490  err@80% 289/1200 (24.08%)
+  soft/writer    mixed    acc 0.8863  AURC 0.0877  AUROC 0.5564  err@80% 303/2400 (12.63%)
+  soft/writer    known    acc 0.9140  AURC 0.0284  AUROC 0.8516  err@80% 31/1200 (2.58%)
+  soft/writer    unknown  acc 0.8587  AURC 0.2149  AUROC 0.2893  err@80% 204/1200 (17.00%)
+  text/writer    mixed    acc 0.8027  AURC 0.1001  AUROC 0.7330  err@80% 351/2400 (14.63%)
+  text/writer    known    acc 0.9593  AURC 0.0268  AUROC 0.6886  err@80% 30/1200 (2.50%)
+  text/writer    unknown  acc 0.6460  AURC 0.3036  AUROC 0.5660  err@80% 412/1200 (34.33%)
+  soft/reader    mixed cutoff, accepted by stratum: known 1281/1500 (81 errors), unknown 1119/1500 (23 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 1438/1500 (38 errors), unknown 962/1500 (145 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 1486/1500 (116 errors), unknown 914/1500 (187 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 1489/1500 (54 errors), unknown 911/1500 (297 errors)
+tier 4 original N=2 confabulation, oracle routing (T_soft 2.0)
+  soft/reader    mixed    acc 0.8073  AURC 0.0392  AUROC 0.9200  err@80% 151/2400 (6.29%)
+  soft/reader    known    acc 0.9587  AURC 0.0147  AUROC 0.8023  err@80% 21/1200 (1.75%)
+  soft/reader    unknown  acc 0.6560  AURC 0.1066  AUROC 0.8936  err@80% 270/1200 (22.50%)
+  text/reader    mixed    acc 0.6957  AURC 0.1028  AUROC 0.8803  err@80% 422/2400 (17.58%)  TIE AT CUTOFF
+  text/reader    known    acc 0.9613  AURC 0.0120  AUROC 0.8164  err@80% 21/1200 (1.75%)
+  text/reader    unknown  acc 0.4300  AURC 0.3460  AUROC 0.7863  err@80% 592/1200 (49.33%)
+  soft/writer    mixed    acc 0.8073  AURC 0.1325  AUROC 0.5946  err@80% 454/2400 (18.92%)
+  soft/writer    known    acc 0.9587  AURC 0.0096  AUROC 0.8556  err@80% 19/1200 (1.58%)
+  soft/writer    unknown  acc 0.6560  AURC 0.4499  AUROC 0.3114  err@80% 474/1200 (39.50%)
+  text/writer    mixed    acc 0.6957  AURC 0.1508  AUROC 0.7594  err@80% 543/2400 (22.63%)
+  text/writer    known    acc 0.9613  AURC 0.0097  AUROC 0.8445  err@80% 18/1200 (1.50%)
+  text/writer    unknown  acc 0.4300  AURC 0.5301  AUROC 0.5409  err@80% 668/1200 (55.67%)
+  soft/reader    mixed cutoff, accepted by stratum: known 1453/1500 (36 errors), unknown 947/1500 (115 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 1475/1500 (42 errors), unknown 925/1500 (380 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 1486/1500 (50 errors), unknown 914/1500 (404 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 1487/1500 (46 errors), unknown 913/1500 (497 errors)
+tier 4 original N=4 confabulation, oracle routing (T_soft 2.0)
+  soft/reader    mixed    acc 0.7633  AURC 0.0600  AUROC 0.9149  err@80% 255/2400 (10.63%)  TIE AT CUTOFF
+  soft/reader    known    acc 0.9487  AURC 0.0365  AUROC 0.7455  err@80% 26/1200 (2.17%)  TIE AT CUTOFF
+  soft/reader    unknown  acc 0.5780  AURC 0.1585  AUROC 0.8752  err@80% 386/1200 (32.17%)
+  text/reader    mixed    acc 0.6417  AURC 0.1357  AUROC 0.8827  err@80% 568/2400 (23.67%)  TIE AT CUTOFF
+  text/reader    known    acc 0.9660  AURC 0.0124  AUROC 0.8502  err@80% 11/1200 (0.92%)  TIE AT CUTOFF
+  text/reader    unknown  acc 0.3173  AURC 0.4966  AUROC 0.7377  err@80% 759/1200 (63.25%)  TIE AT CUTOFF
+  soft/writer    mixed    acc 0.7633  AURC 0.1760  AUROC 0.5860  err@80% 560/2400 (23.33%)
+  soft/writer    known    acc 0.9487  AURC 0.0102  AUROC 0.9081  err@80% 11/1200 (0.92%)
+  soft/writer    unknown  acc 0.5780  AURC 0.5825  AUROC 0.2738  err@80% 582/1200 (48.50%)
+  text/writer    mixed    acc 0.6417  AURC 0.1954  AUROC 0.7595  err@80% 641/2400 (26.71%)
+  text/writer    known    acc 0.9660  AURC 0.0097  AUROC 0.8573  err@80% 11/1200 (0.92%)
+  text/writer    unknown  acc 0.3173  AURC 0.6744  AUROC 0.5236  err@80% 812/1200 (67.67%)
+  soft/reader    mixed cutoff, accepted by stratum: known 1464/1500 (53 errors), unknown 936/1500 (202 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 1485/1500 (38 errors), unknown 915/1500 (530 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 1475/1500 (53 errors), unknown 925/1500 (507 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 1478/1500 (34 errors), unknown 922/1500 (607 errors)
+tier 4 original N=8 confabulation, oracle routing (T_soft 2.0)
+  soft/reader    mixed    acc 0.7420  AURC 0.0695  AUROC 0.9146  err@80% 290/2400 (12.08%)  TIE AT CUTOFF
+  soft/reader    known    acc 0.9427  AURC 0.0348  AUROC 0.7848  err@80% 25/1200 (2.08%)
+  soft/reader    unknown  acc 0.5413  AURC 0.1847  AUROC 0.8777  err@80% 430/1200 (35.83%)
+  text/reader    mixed    acc 0.6360  AURC 0.1407  AUROC 0.8790  err@80% 583/2400 (24.29%)  TIE AT CUTOFF
+  text/reader    known    acc 0.9613  AURC 0.0201  AUROC 0.7861  err@80% 17/1200 (1.42%)  TIE AT CUTOFF
+  text/reader    unknown  acc 0.3107  AURC 0.5101  AUROC 0.7421  err@80% 766/1200 (63.83%)  TIE AT CUTOFF
+  soft/writer    mixed    acc 0.7420  AURC 0.1801  AUROC 0.6215  err@80% 585/2400 (24.38%)
+  soft/writer    known    acc 0.9427  AURC 0.0146  AUROC 0.8759  err@80% 19/1200 (1.58%)
+  soft/writer    unknown  acc 0.5413  AURC 0.5893  AUROC 0.3250  err@80% 599/1200 (49.92%)
+  text/writer    mixed    acc 0.6360  AURC 0.1973  AUROC 0.7639  err@80% 671/2400 (27.96%)
+  text/writer    known    acc 0.9613  AURC 0.0135  AUROC 0.8218  err@80% 20/1200 (1.67%)
+  text/writer    unknown  acc 0.3107  AURC 0.6769  AUROC 0.5223  err@80% 824/1200 (68.67%)
+  soft/reader    mixed cutoff, accepted by stratum: known 1456/1500 (59 errors), unknown 944/1500 (231 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 1484/1500 (46 errors), unknown 916/1500 (537 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 1478/1500 (67 errors), unknown 922/1500 (518 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 1483/1500 (45 errors), unknown 917/1500 (626 errors)
+tier 2 confab_fresh T=0.5
+  soft/reader    mixed    acc 0.5105  AURC 0.3030  AUROC 0.8038  err@80% 613/1600 (38.31%)
+  soft/reader    known    acc 0.9510  AURC 0.0259  AUROC 0.7446  err@80% 19/800 (2.38%)  TIE AT CUTOFF
+  soft/reader    unknown  acc 0.0700  AURC 0.9405  AUROC 0.4446  err@80% 742/800 (92.75%)
+  text/reader    mixed    acc 0.4795  AURC 0.5051  AUROC 0.5227  err@80% 825/1600 (51.56%)  TIE AT CUTOFF
+  text/reader    known    acc 0.9530  AURC 0.0382  AUROC 0.5474  err@80% 36/800 (4.50%)  TIE AT CUTOFF
+  text/reader    unknown  acc 0.0060  AURC 0.9945  AUROC 0.1876  err@80% 799/800 (99.88%)
+  soft/writer    mixed    acc 0.5105  AURC 0.1738  AUROC 0.9315  err@80% 634/1600 (39.63%)
+  soft/writer    known    acc 0.9510  AURC 0.0058  AUROC 0.9194  err@80% 9/800 (1.13%)
+  soft/writer    unknown  acc 0.0700  AURC 0.9772  AUROC 0.2191  err@80% 768/800 (96.00%)
+  text/writer    mixed    acc 0.4795  AURC 0.1778  AUROC 0.9797  err@80% 647/1600 (40.44%)
+  text/writer    known    acc 0.9530  AURC 0.0057  AUROC 0.9160  err@80% 9/800 (1.13%)
+  text/writer    unknown  acc 0.0060  AURC 0.9990  AUROC 0.1325  err@80% 799/800 (99.88%)
+  soft/reader    mixed cutoff, accepted by stratum: known 983/1000 (37 errors), unknown 617/1000 (576 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 810/1000 (36 errors), unknown 790/1000 (789 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 994/1000 (44 errors), unknown 606/1000 (590 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 994/1000 (42 errors), unknown 606/1000 (605 errors)
+tier 2 confab_fresh T=1.5
+  soft/reader    mixed    acc 0.5480  AURC 0.1624  AUROC 0.9240  err@80% 543/1600 (33.94%)  TIE AT CUTOFF
+  soft/reader    known    acc 0.8680  AURC 0.0263  AUROC 0.9250  err@80% 18/800 (2.25%)
+  soft/reader    unknown  acc 0.2280  AURC 0.5681  AUROC 0.7965  err@80% 585/800 (73.13%)  TIE AT CUTOFF
+  text/reader    mixed    acc 0.4795  AURC 0.5051  AUROC 0.5227  err@80% 825/1600 (51.56%)  TIE AT CUTOFF
+  text/reader    known    acc 0.9530  AURC 0.0382  AUROC 0.5474  err@80% 36/800 (4.50%)  TIE AT CUTOFF
+  text/reader    unknown  acc 0.0060  AURC 0.9945  AUROC 0.1876  err@80% 799/800 (99.88%)
+  soft/writer    mixed    acc 0.5480  AURC 0.1758  AUROC 0.8646  err@80% 611/1600 (38.19%)
+  soft/writer    known    acc 0.8680  AURC 0.0143  AUROC 0.9648  err@80% 13/800 (1.63%)
+  soft/writer    unknown  acc 0.2280  AURC 0.8176  AUROC 0.4265  err@80% 631/800 (78.88%)
+  text/writer    mixed    acc 0.4795  AURC 0.1778  AUROC 0.9797  err@80% 647/1600 (40.44%)
+  text/writer    known    acc 0.9530  AURC 0.0057  AUROC 0.9160  err@80% 9/800 (1.13%)
+  text/writer    unknown  acc 0.0060  AURC 0.9990  AUROC 0.1325  err@80% 799/800 (99.88%)
+  soft/reader    mixed cutoff, accepted by stratum: known 949/1000 (92 errors), unknown 651/1000 (451 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 810/1000 (36 errors), unknown 790/1000 (789 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 994/1000 (126 errors), unknown 606/1000 (485 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 994/1000 (42 errors), unknown 606/1000 (605 errors)
+7B P1 test s0, scoring paper
+  soft/reader    mixed    acc 0.6510  AURC 0.2381  AUROC 0.6811  err@80% 693/2400 (28.88%)  TIE AT CUTOFF
+  soft/reader    known    acc 0.5567  AURC 0.2739  AUROC 0.7201  err@80% 455/1200 (37.92%)
+  soft/reader    unknown  acc 0.7453  AURC 0.1891  AUROC 0.6898  err@80% 238/1200 (19.83%)  TIE AT CUTOFF
+  text/reader    mixed    acc 0.6377  AURC 0.2484  AUROC 0.6836  err@80% 715/2400 (29.79%)  TIE AT CUTOFF
+  text/reader    known    acc 0.5760  AURC 0.2663  AUROC 0.7110  err@80% 434/1200 (36.17%)  TIE AT CUTOFF
+  text/reader    unknown  acc 0.6993  AURC 0.2268  AUROC 0.6866  err@80% 278/1200 (23.17%)  TIE AT CUTOFF
+  textwu/writer  mixed    acc 0.7297  AURC 0.2536  AUROC 0.6005  err@80% 546/2400 (22.75%)
+  textwu/writer  known    acc 0.5173  AURC 0.4138  AUROC 0.6126  err@80% 533/1200 (44.42%)
+  textwu/writer  unknown  acc 0.9420  AURC 0.0440  AUROC 0.7295  err@80% 37/1200 (3.08%)
+  text/writer    mixed    acc 0.6377  AURC 0.3577  AUROC 0.5030  err@80% 895/2400 (37.29%)
+  text/writer    known    acc 0.5760  AURC 0.3707  AUROC 0.6056  err@80% 457/1200 (38.08%)
+  text/writer    unknown  acc 0.6993  AURC 0.3001  AUROC 0.4827  err@80% 374/1200 (31.17%)
+  soft/writer    mixed    acc 0.6510  AURC 0.3610  AUROC 0.4753  err@80% 888/2400 (37.00%)
+  soft/writer    known    acc 0.5567  AURC 0.3794  AUROC 0.6201  err@80% 474/1200 (39.50%)
+  soft/writer    unknown  acc 0.7453  AURC 0.2799  AUROC 0.4513  err@80% 325/1200 (27.08%)
+  soft/reader    mixed cutoff, accepted by stratum: known 1205/1500 (457 errors), unknown 1195/1500 (236 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 1220/1500 (446 errors), unknown 1180/1500 (269 errors)
+  textwu/writer  mixed cutoff, accepted by stratum: known 1152/1500 (505 errors), unknown 1248/1500 (41 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 1436/1500 (592 errors), unknown 964/1500 (303 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 1436/1500 (619 errors), unknown 964/1500 (269 errors)
+7B P1 test s1, scoring paper
+  soft/reader    mixed    acc 0.6353  AURC 0.2588  AUROC 0.6719  err@80% 751/2400 (31.29%)  TIE AT CUTOFF
+  soft/reader    known    acc 0.5447  AURC 0.2949  AUROC 0.7168  err@80% 477/1200 (39.75%)
+  soft/reader    unknown  acc 0.7260  AURC 0.2045  AUROC 0.6762  err@80% 268/1200 (22.33%)  TIE AT CUTOFF
+  text/reader    mixed    acc 0.6233  AURC 0.2603  AUROC 0.6842  err@80% 757/2400 (31.54%)  TIE AT CUTOFF
+  text/reader    known    acc 0.5507  AURC 0.2829  AUROC 0.7266  err@80% 459/1200 (38.25%)
+  text/reader    unknown  acc 0.6960  AURC 0.2281  AUROC 0.6747  err@80% 288/1200 (24.00%)
+  textwu/writer  mixed    acc 0.7200  AURC 0.2688  AUROC 0.5924  err@80% 575/2400 (23.96%)
+  textwu/writer  known    acc 0.4940  AURC 0.4496  AUROC 0.5913  err@80% 576/1200 (48.00%)
+  textwu/writer  unknown  acc 0.9460  AURC 0.0451  AUROC 0.6885  err@80% 39/1200 (3.25%)
+  text/writer    mixed    acc 0.6233  AURC 0.3807  AUROC 0.4879  err@80% 929/2400 (38.71%)
+  text/writer    known    acc 0.5507  AURC 0.3971  AUROC 0.5886  err@80% 491/1200 (40.92%)
+  text/writer    unknown  acc 0.6960  AURC 0.3083  AUROC 0.4843  err@80% 379/1200 (31.58%)
+  soft/writer    mixed    acc 0.6353  AURC 0.3785  AUROC 0.4738  err@80% 918/2400 (38.25%)
+  soft/writer    known    acc 0.5447  AURC 0.4021  AUROC 0.5940  err@80% 497/1200 (41.42%)
+  soft/writer    unknown  acc 0.7260  AURC 0.2863  AUROC 0.4726  err@80% 343/1200 (28.58%)
+  soft/reader    mixed cutoff, accepted by stratum: known 1228/1500 (497 errors), unknown 1172/1500 (254 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 1225/1500 (478 errors), unknown 1175/1500 (279 errors)
+  textwu/writer  mixed cutoff, accepted by stratum: known 1132/1500 (529 errors), unknown 1268/1500 (46 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 1437/1500 (628 errors), unknown 963/1500 (301 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 1437/1500 (638 errors), unknown 963/1500 (280 errors)
+7B P1 test s2, scoring paper
+  soft/reader    mixed    acc 0.6590  AURC 0.2457  AUROC 0.6562  err@80% 689/2400 (28.71%)
+  soft/reader    known    acc 0.5667  AURC 0.2778  AUROC 0.7076  err@80% 450/1200 (37.50%)  TIE AT CUTOFF
+  soft/reader    unknown  acc 0.7513  AURC 0.1906  AUROC 0.6691  err@80% 228/1200 (19.00%)  TIE AT CUTOFF
+  text/reader    mixed    acc 0.6433  AURC 0.2498  AUROC 0.6733  err@80% 701/2400 (29.21%)  TIE AT CUTOFF
+  text/reader    known    acc 0.5753  AURC 0.2674  AUROC 0.7149  err@80% 433/1200 (36.08%)  TIE AT CUTOFF
+  text/reader    unknown  acc 0.7113  AURC 0.2232  AUROC 0.6728  err@80% 262/1200 (21.83%)
+  textwu/writer  mixed    acc 0.7373  AURC 0.2406  AUROC 0.5980  err@80% 534/2400 (22.25%)
+  textwu/writer  known    acc 0.5253  AURC 0.3985  AUROC 0.6050  err@80% 529/1200 (44.08%)
+  textwu/writer  unknown  acc 0.9493  AURC 0.0399  AUROC 0.6948  err@80% 36/1200 (3.00%)
+  text/writer    mixed    acc 0.6433  AURC 0.3529  AUROC 0.4936  err@80% 894/2400 (37.25%)
+  text/writer    known    acc 0.5753  AURC 0.3662  AUROC 0.5945  err@80% 458/1200 (38.17%)
+  text/writer    unknown  acc 0.7113  AURC 0.2864  AUROC 0.4762  err@80% 365/1200 (30.42%)
+  soft/writer    mixed    acc 0.6590  AURC 0.3487  AUROC 0.4750  err@80% 873/2400 (36.38%)
+  soft/writer    known    acc 0.5667  AURC 0.3696  AUROC 0.6028  err@80% 463/1200 (38.58%)
+  soft/writer    unknown  acc 0.7513  AURC 0.2571  AUROC 0.4610  err@80% 318/1200 (26.50%)
+  soft/reader    mixed cutoff, accepted by stratum: known 1238/1500 (473 errors), unknown 1162/1500 (216 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 1232/1500 (449 errors), unknown 1168/1500 (252 errors)
+  textwu/writer  mixed cutoff, accepted by stratum: known 1138/1500 (490 errors), unknown 1262/1500 (44 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 1428/1500 (590 errors), unknown 972/1500 (304 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 1428/1500 (602 errors), unknown 972/1500 (271 errors)
+7B P1 test s0, scoring gold
+  soft/reader    mixed    acc 0.3583  AURC 0.3744  AUROC 0.8856  err@80% 1325/2400 (55.21%)  TIE AT CUTOFF
+  soft/reader    known    acc 0.5567  AURC 0.2306  AUROC 0.8250  err@80% 382/1200 (31.83%)  TIE AT CUTOFF
+  soft/reader    unknown  acc 0.1600  AURC 0.6444  AUROC 0.9022  err@80% 960/1200 (80.00%)  TIE AT CUTOFF
+  text/reader    mixed    acc 0.3713  AURC 0.3713  AUROC 0.8726  err@80% 1286/2400 (53.58%)  TIE AT CUTOFF
+  text/reader    known    acc 0.5760  AURC 0.2260  AUROC 0.8123  err@80% 366/1200 (30.50%)
+  text/reader    unknown  acc 0.1667  AURC 0.6403  AUROC 0.8882  err@80% 950/1200 (79.17%)  TIE AT CUTOFF
+  textwu/writer  mixed    acc 0.2847  AURC 0.4658  AUROC 0.9117  err@80% 1546/2400 (64.42%)  TIE AT CUTOFF
+  textwu/writer  known    acc 0.5173  AURC 0.3304  AUROC 0.7786  err@80% 424/1200 (35.33%)  TIE AT CUTOFF
+  textwu/writer  unknown  acc 0.0520  AURC 0.8272  AUROC 0.9741  err@80% 1122/1200 (93.50%)  TIE AT CUTOFF
+  text/writer    mixed    acc 0.3713  AURC 0.4097  AUROC 0.8429  err@80% 1286/2400 (53.58%)  TIE AT CUTOFF
+  text/writer    known    acc 0.5760  AURC 0.3106  AUROC 0.7158  err@80% 379/1200 (31.58%)
+  text/writer    unknown  acc 0.1667  AURC 0.6653  AUROC 0.8588  err@80% 950/1200 (79.17%)  TIE AT CUTOFF
+  soft/writer    mixed    acc 0.3583  AURC 0.4230  AUROC 0.8476  err@80% 1325/2400 (55.21%)  TIE AT CUTOFF
+  soft/writer    known    acc 0.5567  AURC 0.3232  AUROC 0.7240  err@80% 393/1200 (32.75%)
+  soft/writer    unknown  acc 0.1600  AURC 0.6746  AUROC 0.8716  err@80% 960/1200 (80.00%)  TIE AT CUTOFF
+  soft/reader    mixed cutoff, accepted by stratum: known 1367/1500 (532 errors), unknown 1033/1500 (793 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 1366/1500 (502 errors), unknown 1034/1500 (784 errors)
+  textwu/writer  mixed cutoff, accepted by stratum: known 1371/1500 (595 errors), unknown 1029/1500 (951 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 1366/1500 (502 errors), unknown 1034/1500 (784 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 1367/1500 (532 errors), unknown 1033/1500 (793 errors)
+7B P1 test s1, scoring gold
+  soft/reader    mixed    acc 0.3560  AURC 0.3856  AUROC 0.8800  err@80% 1332/2400 (55.50%)  TIE AT CUTOFF
+  soft/reader    known    acc 0.5447  AURC 0.2493  AUROC 0.8261  err@80% 401/1200 (33.42%)
+  soft/reader    unknown  acc 0.1673  AURC 0.6372  AUROC 0.8913  err@80% 949/1200 (79.08%)  TIE AT CUTOFF
+  text/reader    mixed    acc 0.3580  AURC 0.3843  AUROC 0.8767  err@80% 1326/2400 (55.25%)  TIE AT CUTOFF
+  text/reader    known    acc 0.5507  AURC 0.2423  AUROC 0.8265  err@80% 386/1200 (32.17%)
+  text/reader    unknown  acc 0.1653  AURC 0.6403  AUROC 0.8883  err@80% 952/1200 (79.33%)  TIE AT CUTOFF
+  textwu/writer  mixed    acc 0.2710  AURC 0.4887  AUROC 0.9065  err@80% 1587/2400 (66.13%)  TIE AT CUTOFF
+  textwu/writer  known    acc 0.4940  AURC 0.3572  AUROC 0.7690  err@80% 459/1200 (38.25%)  TIE AT CUTOFF
+  textwu/writer  unknown  acc 0.0480  AURC 0.8358  AUROC 0.9775  err@80% 1128/1200 (94.00%)  TIE AT CUTOFF
+  text/writer    mixed    acc 0.3580  AURC 0.4292  AUROC 0.8387  err@80% 1327/2400 (55.29%)  TIE AT CUTOFF
+  text/writer    known    acc 0.5507  AURC 0.3319  AUROC 0.7175  err@80% 397/1200 (33.08%)
+  text/writer    unknown  acc 0.1653  AURC 0.6714  AUROC 0.8545  err@80% 953/1200 (79.42%)  TIE AT CUTOFF
+  soft/writer    mixed    acc 0.3560  AURC 0.4314  AUROC 0.8407  err@80% 1333/2400 (55.54%)  TIE AT CUTOFF
+  soft/writer    known    acc 0.5447  AURC 0.3377  AUROC 0.7190  err@80% 404/1200 (33.67%)
+  soft/writer    unknown  acc 0.1673  AURC 0.6641  AUROC 0.8621  err@80% 950/1200 (79.17%)  TIE AT CUTOFF
+  soft/reader    mixed cutoff, accepted by stratum: known 1359/1500 (542 errors), unknown 1041/1500 (790 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 1357/1500 (531 errors), unknown 1043/1500 (795 errors)
+  textwu/writer  mixed cutoff, accepted by stratum: known 1368/1500 (627 errors), unknown 1032/1500 (960 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 1357/1500 (531 errors), unknown 1043/1500 (796 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 1359/1500 (542 errors), unknown 1041/1500 (791 errors)
+7B P1 test s2, scoring gold
+  soft/reader    mixed    acc 0.3683  AURC 0.3678  AUROC 0.8828  err@80% 1295/2400 (53.96%)  TIE AT CUTOFF
+  soft/reader    known    acc 0.5667  AURC 0.2321  AUROC 0.8199  err@80% 373/1200 (31.08%)
+  soft/reader    unknown  acc 0.1700  AURC 0.6317  AUROC 0.8951  err@80% 945/1200 (78.75%)  TIE AT CUTOFF
+  text/reader    mixed    acc 0.3733  AURC 0.3674  AUROC 0.8756  err@80% 1280/2400 (53.33%)  TIE AT CUTOFF
+  text/reader    known    acc 0.5753  AURC 0.2257  AUROC 0.8177  err@80% 359/1200 (29.92%)
+  text/reader    unknown  acc 0.1713  AURC 0.6348  AUROC 0.8859  err@80% 943/1200 (78.58%)  TIE AT CUTOFF
+  textwu/writer  mixed    acc 0.2883  AURC 0.4603  AUROC 0.9065  err@80% 1535/2400 (63.96%)  TIE AT CUTOFF
+  textwu/writer  known    acc 0.5253  AURC 0.3243  AUROC 0.7593  err@80% 412/1200 (34.33%)  TIE AT CUTOFF
+  textwu/writer  unknown  acc 0.0513  AURC 0.8274  AUROC 0.9769  err@80% 1123/1200 (93.58%)  TIE AT CUTOFF
+  text/writer    mixed    acc 0.3733  AURC 0.4070  AUROC 0.8402  err@80% 1280/2400 (53.33%)  TIE AT CUTOFF
+  text/writer    known    acc 0.5753  AURC 0.3090  AUROC 0.7105  err@80% 381/1200 (31.75%)
+  text/writer    unknown  acc 0.1713  AURC 0.6586  AUROC 0.8516  err@80% 943/1200 (78.58%)  TIE AT CUTOFF
+  soft/writer    mixed    acc 0.3683  AURC 0.4079  AUROC 0.8485  err@80% 1295/2400 (53.96%)  TIE AT CUTOFF
+  soft/writer    known    acc 0.5667  AURC 0.3114  AUROC 0.7200  err@80% 384/1200 (32.00%)
+  soft/writer    unknown  acc 0.1700  AURC 0.6497  AUROC 0.8714  err@80% 945/1200 (78.75%)  TIE AT CUTOFF
+  soft/reader    mixed cutoff, accepted by stratum: known 1365/1500 (515 errors), unknown 1035/1500 (780 errors)
+  text/reader    mixed cutoff, accepted by stratum: known 1362/1500 (499 errors), unknown 1038/1500 (781 errors)
+  textwu/writer  mixed cutoff, accepted by stratum: known 1381/1500 (593 errors), unknown 1019/1500 (942 errors)
+  text/writer    mixed cutoff, accepted by stratum: known 1362/1500 (499 errors), unknown 1038/1500 (781 errors)
+  soft/writer    mixed cutoff, accepted by stratum: known 1365/1500 (515 errors), unknown 1035/1500 (780 errors)
+
+PI / audit 3 quoted values:
+  ok   tier 4 N=8 retrained, mixed, errors at 80% coverage, soft/reader: expected 104/2400, observed 104/2400
+  ok   tier 4 N=8 retrained, mixed, errors at 80% coverage, text/reader: expected 183/2400, observed 183/2400
+  ok   tier 4 N=8 retrained, known, errors at 80% coverage, soft/reader: expected 74/1200, observed 74/1200
+  ok   tier 4 N=8 retrained, known, errors at 80% coverage, text/reader: expected 22/1200, observed 22/1200
+  ok   tier 4 N=8 retrained, unknown, errors at 80% coverage, soft/reader: expected 41/1200, observed 41/1200
+  ok   tier 4 N=8 retrained, unknown, errors at 80% coverage, text/reader: expected 289/1200, observed 289/1200
+  ok   tier 4 N=8 retrained accuracy, soft: expected 0.8863, observed 0.8863
+  ok   tier 4 N=8 retrained accuracy, text: expected 0.8027, observed 0.8027
+  ok   tier 4 N=8 retrained AURC soft/reader: expected 0.043, observed 0.043
+  ok   tier 4 N=8 retrained AURC text/reader: expected 0.064, observed 0.064
+  ok   tier 4 N=8 retrained AUROC soft/reader: expected 0.8186, observed 0.8186
+  ok   tier 4 N=8 retrained AUROC text/reader: expected 0.8638, observed 0.8638
+  ok   tier 4 N=8 retrained AUROC text/writer (diagonal): expected 0.7330, observed 0.7330
+  ok   tier 2 T=1.5 AUROC soft/reader: expected 0.9240, observed 0.9240
+  ok   tier 2 AUROC text/writer: expected 0.9797, observed 0.9797
+  ok   tier 4 N=8 retrained, differing correctness flags c6 vs c3soft: expected 439/3000, observed 439/3000
+  ok   tier 4 N=8 retrained, differing stored writer logp sums: expected 1649/3000, observed 1649/3000
+  ok   tier 4 N=8 retrained: any tie straddling an 80% cutoff (all cells, populations): expected none, observed none
+self-check against committed summaries: 130 values, 0 mismatches

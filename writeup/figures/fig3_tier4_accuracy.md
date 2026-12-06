@@ -1,40 +1,82 @@
-**Figure 3 data.** Tier 4 2-hop test accuracy (joint_test2) across N. Composed = text handoff (C6), original specialist set; generalists = each checkpoint selected by its run's rule, one point per seed.
+**Figure 3 data.** Tier 4 2-hop test accuracy (joint_test2) against N and, at N = 8, against training cost. Composed = text handoff (C6) and soft handoff (C3-soft) over frozen specialists, both specialist sets, oracle and trained routing. Generalists = one row per evaluated checkpoint, with the rule that chose it; these are not all checkpoints of the generalist runs. Training GPU-h is the whole run that produced the row (composed: specialists plus router, S(N); oracle rows: specialists only), on RTX 6000 hardware (one card per run).
 
-| arm | N | seed | 2-hop test | n | source |
+**The four N = 8 budget points.**
+
+| point | checkpoint | 2-hop test | training GPU-h | selection criterion | one-hop recall bar | source |
+|---|---|---|---|---|---|---|
+| (a) | 4B, matched budget, seed 42 | 0.6810 | 2.108 | matched budget: checkpoint saved at S(8) = 2.1074 GPU-h (step 2,866), no selection | FAIL d0,d1,d2,d3,d4,d5,d6,d7 | `freeze/tier4/reduced/c1calib_4b_gpuh_n8_s42.reduced.json` |
+| (b) | 4B, selected checkpoint, seed 42 | 0.9885 | 9.000 | selected checkpoint: best joint_val, step 11,000 of 11,797 in the 9.0 GPU-h run | FAIL d0,d1,d2,d3,d4,d5,d6,d7 | `freeze/tier4/compose/c1calib_4b_n8_s42.json` |
+| (c) | 1.7B constant epoch, first observed crossing, seed 44 | 0.8880 | 1.716 prorated (1.7251 measured in the rerun) | first observed crossing of the recall bar on the monitored recall files: step 7,000 of 11,500 (evaluations every 1,000 steps); post hoc rerun | pass | `experiments/tier4/cross7000/c1calib_e_n8_s44_step7000.json` |
+| (d) | 1.7B constant epoch, selected endpoint, seed 44 | 0.9535 | 2.819 | selected endpoint: recall-first selection, step 11,500 of 11,500 (bar passed) | pass | `freeze/tier4/compose/c1calib_e_n8_s44.json` |
+| - | composed text (C6), original set, trained router, 3 router seeds | 0.9510-0.9635 | 2.107 | none (one specialist seed per set) | n/a (sets the bar) | rows below |
+| - | composed text (C6), retrained set, trained router, 3 router seeds | 0.9470-0.9600 | 2.562 | none (one specialist seed per set) | n/a (sets the bar) | rows below |
+| - | composed soft (C3-soft), original set, trained router, 3 router seeds | 0.9325-0.9445 | 2.107 | none (one specialist seed per set) | n/a (sets the bar) | rows below |
+| - | composed soft (C3-soft), retrained set, trained router, 3 router seeds | 0.9155-0.9280 | 2.562 | none (one specialist seed per set) | n/a (sets the bar) | rows below |
+
+**All rows.**
+
+| arm | N | seed | 2-hop test | n | training GPU-h | selection criterion | one-hop recall bar | source |
+|---|---|---|---|---|---|---|---|---|
+| composed text (C6), original, oracle | 2 | - | 0.9789 | 1656 | 0.496 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); oracle routing (no router trained) | n/a (sets the bar) | `freeze/tier4/compose/rc_oracle_n2.json` |
+| composed soft (C3-soft), original, oracle | 2 | - | 0.9746 | 1656 | 0.496 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); oracle routing (no router trained) | n/a (sets the bar) | `freeze/tier4/compose/rc_oracle_n2.json` |
+| composed text (C6), original, trained router | 2 | 42 | 0.9777 | 1656 | 0.555 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose/rc_router-n2-tier4-s42.json` |
+| composed soft (C3-soft), original, trained router | 2 | 42 | 0.9728 | 1656 | 0.555 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose/rc_router-n2-tier4-s42.json` |
+| composed text (C6), original, oracle | 4 | - | 0.9770 | 2000 | 0.877 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); oracle routing (no router trained) | n/a (sets the bar) | `freeze/tier4/compose/rc_oracle_n4.json` |
+| composed soft (C3-soft), original, oracle | 4 | - | 0.9705 | 2000 | 0.877 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); oracle routing (no router trained) | n/a (sets the bar) | `freeze/tier4/compose/rc_oracle_n4.json` |
+| composed text (C6), original, trained router | 4 | 42 | 0.9760 | 2000 | 1.080 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose/rc_router-n4-tier4-s42.json` |
+| composed soft (C3-soft), original, trained router | 4 | 42 | 0.9690 | 2000 | 1.080 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose/rc_router-n4-tier4-s42.json` |
+| composed text (C6), original, oracle | 8 | - | 0.9680 | 2000 | 1.404 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); oracle routing (no router trained) | n/a (sets the bar) | `freeze/tier4/compose/rc_oracle_n8.json` |
+| composed soft (C3-soft), original, oracle | 8 | - | 0.9500 | 2000 | 1.404 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); oracle routing (no router trained) | n/a (sets the bar) | `freeze/tier4/compose/rc_oracle_n8.json` |
+| composed text (C6), original, trained router | 8 | 42 | 0.9565 | 2000 | 2.107 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose/rc_router-n8-tier4-s42.json` |
+| composed soft (C3-soft), original, trained router | 8 | 42 | 0.9375 | 2000 | 2.107 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose/rc_router-n8-tier4-s42.json` |
+| composed text (C6), original, trained router | 8 | 43 | 0.9510 | 2000 | 2.107 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose/rc_router-n8-tier4-s43.json` |
+| composed soft (C3-soft), original, trained router | 8 | 43 | 0.9325 | 2000 | 2.107 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose/rc_router-n8-tier4-s43.json` |
+| composed text (C6), original, trained router | 8 | 44 | 0.9635 | 2000 | 2.107 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose/rc_router-n8-tier4-s44.json` |
+| composed soft (C3-soft), original, trained router | 8 | 44 | 0.9445 | 2000 | 2.107 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose/rc_router-n8-tier4-s44.json` |
+| composed text (C6), retrained, oracle | 2 | - | 0.9656 | 1656 | 0.550 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); oracle routing (no router trained) | n/a (sets the bar) | `freeze/tier4/compose_u/rc_oracle_n2.json` |
+| composed soft (C3-soft), retrained, oracle | 2 | - | 0.9601 | 1656 | 0.550 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); oracle routing (no router trained) | n/a (sets the bar) | `freeze/tier4/compose_u/rc_oracle_n2.json` |
+| composed text (C6), retrained, trained router | 2 | 42 | 0.9650 | 1656 | 0.608 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose_u/rc_router-n2-tier4-s42.json` |
+| composed soft (C3-soft), retrained, trained router | 2 | 42 | 0.9595 | 1656 | 0.608 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose_u/rc_router-n2-tier4-s42.json` |
+| composed text (C6), retrained, oracle | 4 | - | 0.9775 | 2000 | 1.044 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); oracle routing (no router trained) | n/a (sets the bar) | `freeze/tier4/compose_u/rc_oracle_n4.json` |
+| composed soft (C3-soft), retrained, oracle | 4 | - | 0.9735 | 2000 | 1.044 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); oracle routing (no router trained) | n/a (sets the bar) | `freeze/tier4/compose_u/rc_oracle_n4.json` |
+| composed text (C6), retrained, trained router | 4 | 42 | 0.9770 | 2000 | 1.247 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose_u/rc_router-n4-tier4-s42.json` |
+| composed soft (C3-soft), retrained, trained router | 4 | 42 | 0.9730 | 2000 | 1.247 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose_u/rc_router-n4-tier4-s42.json` |
+| composed text (C6), retrained, oracle | 8 | - | 0.9650 | 2000 | 1.859 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); oracle routing (no router trained) | n/a (sets the bar) | `freeze/tier4/compose_u/rc_oracle_n8.json` |
+| composed soft (C3-soft), retrained, oracle | 8 | - | 0.9320 | 2000 | 1.859 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); oracle routing (no router trained) | n/a (sets the bar) | `freeze/tier4/compose_u/rc_oracle_n8.json` |
+| composed text (C6), retrained, trained router | 8 | 42 | 0.9540 | 2000 | 2.562 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose_u/rc_router-n8-tier4-s42.json` |
+| composed soft (C3-soft), retrained, trained router | 8 | 42 | 0.9230 | 2000 | 2.562 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose_u/rc_router-n8-tier4-s42.json` |
+| composed text (C6), retrained, trained router | 8 | 43 | 0.9470 | 2000 | 2.562 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose_u/rc_router-n8-tier4-s43.json` |
+| composed soft (C3-soft), retrained, trained router | 8 | 43 | 0.9155 | 2000 | 2.562 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose_u/rc_router-n8-tier4-s43.json` |
+| composed text (C6), retrained, trained router | 8 | 44 | 0.9600 | 2000 | 2.562 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose_u/rc_router-n8-tier4-s44.json` |
+| composed soft (C3-soft), retrained, trained router | 8 | 44 | 0.9280 | 2000 | 2.562 | specialists early-stopped at inline_test >= 0.95 and id_test >= 0.85 (cap 0.6 GPU-h); router seed as listed | n/a (sets the bar) | `freeze/tier4/compose_u/rc_router-n8-tier4-s44.json` |
+| 4B, matched budget | 8 | 42 | 0.6810 | 2000 | 2.108 | matched budget: checkpoint saved at S(8) = 2.1074 GPU-h (step 2,866), no selection | FAIL d0,d1,d2,d3,d4,d5,d6,d7 | `freeze/tier4/reduced/c1calib_4b_gpuh_n8_s42.reduced.json` |
+| 4B, selected checkpoint | 8 | 42 | 0.9885 | 2000 | 9.000 | selected checkpoint: best joint_val, step 11,000 of 11,797 in the 9.0 GPU-h run | FAIL d0,d1,d2,d3,d4,d5,d6,d7 | `freeze/tier4/compose/c1calib_4b_n8_s42.json` |
+| 1.7B constant epoch | 2 | 42 | 0.9789 | 1656 | 0.706 | constant epochs (run c1cot17ee: the rerun at the same epoch count with a full schedule); recall-first selection (bar never passed) | FAIL d0,d1 | `freeze/tier4/compose/c1calib_e_n2_s42.json` |
+| 1.7B constant epoch | 4 | 42 | 0.9765 | 2000 | 1.385 | constant epochs; recall-first selection (bar never passed) | FAIL d0 | `freeze/tier4/compose/c1calib_e_n4_s42.json` |
+| 1.7B constant epoch | 4 | 43 | 0.6805 | 2000 | 1.366 | constant epochs; recall-first selection (bar never passed) | FAIL d0,d1,d2,d3 | `freeze/tier4/compose/c1calib_e_n4_s43.json` |
+| 1.7B constant epoch | 4 | 44 | 0.9755 | 2000 | 1.406 | constant epochs; recall-first selection (bar never passed) | FAIL d0,d1,d2,d3 | `freeze/tier4/compose/c1calib_e_n4_s44.json` |
+| 1.7B constant epoch | 8 | 42 | 0.9615 | 2000 | 2.943 | constant epochs; recall-first selection (bar never passed) | FAIL d0,d1,d2,d3,d4,d5,d6,d7 | `freeze/tier4/compose/c1calib_e_n8_s42.json` |
+| 1.7B constant epoch | 8 | 43 | 0.7660 | 2000 | 2.848 | constant epochs; recall-first selection (bar never passed) | FAIL d0,d1,d2,d3,d4,d5,d6,d7 | `freeze/tier4/compose/c1calib_e_n8_s43.json` |
+| 1.7B constant epoch, first observed crossing | 8 | 44 | 0.8880 | 2000 | 1.716 prorated (1.7251 measured in the rerun) | first observed crossing of the recall bar on the monitored recall files: step 7,000 of 11,500 (evaluations every 1,000 steps); post hoc rerun | pass | `experiments/tier4/cross7000/c1calib_e_n8_s44_step7000.json` |
+| 1.7B constant epoch, selected endpoint | 8 | 44 | 0.9535 | 2000 | 2.819 | selected endpoint: recall-first selection, step 11,500 of 11,500 (bar passed) | pass | `freeze/tier4/compose/c1calib_e_n8_s44.json` |
+| 1.7B matched budget | 2 | 42 | 0.9028 | 1656 | 0.555 | matched budget S(N); checkpoint with the best joint_val | FAIL d0,d1 | `freeze/tier4/compose/c1calib_n2_s42.json` |
+| 1.7B matched budget | 4 | 42 | 0.9185 | 2000 | 1.080 | matched budget S(N); checkpoint with the best joint_val | FAIL d0,d1,d2,d3 | `freeze/tier4/compose/c1calib_n4_s42.json` |
+| 1.7B matched budget | 8 | 42 | 0.8970 | 2000 | 2.107 | matched budget S(N); checkpoint with the best joint_val | FAIL d0,d1,d2,d3,d4,d5,d6,d7 | `freeze/tier4/compose/c1calib_n8_s42.json` |
+| 1.7B matched budget | 8 | 43 | 0.8895 | 2000 | 2.107 | matched budget S(N); checkpoint with the best joint_val | FAIL d0,d1,d2,d3,d4,d5,d6 | `freeze/tier4/compose/c1calib_n8_s43.json` |
+| 1.7B matched budget | 8 | 44 | 0.8980 | 2000 | 2.107 | matched budget S(N); checkpoint with the best joint_val | FAIL d0,d1,d2,d3,d4,d5,d6,d7 | `freeze/tier4/compose/c1calib_n8_s44.json` |
+| 1.7B matched, recall-first | 2 | 42 | 0.5888 | 1656 | 0.555 | matched budget S(N); recall-first selection (bar never passed) | FAIL d0,d1 | `freeze/tier4/compose/c1calib_r_n2_s42.json` |
+| 1.7B matched, recall-first | 4 | 42 | 0.8495 | 2000 | 1.080 | matched budget S(N); recall-first selection (bar never passed) | FAIL d0,d1,d2,d3 | `freeze/tier4/compose/c1calib_r_n4_s42.json` |
+| 1.7B matched, recall-first | 8 | 42 | 0.8235 | 2000 | 2.139 | matched budget S(N); recall-first selection (bar never passed) | FAIL d0,d1,d2,d3,d4,d5,d6,d7 | `freeze/tier4/compose/c1calib_r_n8_s42.json` |
+| 1.7B matched, recall-first | 8 | 43 | 0.8895 | 2000 | 2.140 | matched budget S(N); recall-first selection (bar never passed) | FAIL d0,d1,d2,d3,d4,d5,d6 | `freeze/tier4/compose/c1calib_r_n8_s43.json` |
+| 1.7B matched, recall-first | 8 | 44 | 0.8150 | 2000 | 2.141 | matched budget S(N); recall-first selection (bar never passed) | FAIL d0,d1,d2,d3,d4,d5,d6,d7 | `freeze/tier4/compose/c1calib_r_n8_s44.json` |
+
+**Recall-only runs** (in the recall table of `experiments/tier4/results.md`, no 2-hop chain-test file; not plotted):
+
+| run | N | seed | training GPU-h | one-hop recall bar | 2-hop test |
 |---|---|---|---|---|---|
-| composed C6, original, oracle | 2 | - | 0.9789 | 1656 | `freeze/tier4/compose/rc_oracle_n2.json` |
-| composed C6, original, trained router | 2 | 42 | 0.9777 | 1656 | `freeze/tier4/compose/rc_router-n2-tier4-s42.json` |
-| composed C6, original, oracle | 4 | - | 0.9770 | 2000 | `freeze/tier4/compose/rc_oracle_n4.json` |
-| composed C6, original, trained router | 4 | 42 | 0.9760 | 2000 | `freeze/tier4/compose/rc_router-n4-tier4-s42.json` |
-| composed C6, original, oracle | 8 | - | 0.9680 | 2000 | `freeze/tier4/compose/rc_oracle_n8.json` |
-| composed C6, original, trained router | 8 | 42 | 0.9565 | 2000 | `freeze/tier4/compose/rc_router-n8-tier4-s42.json` |
-| composed C6, original, trained router | 8 | 43 | 0.9510 | 2000 | `freeze/tier4/compose/rc_router-n8-tier4-s43.json` |
-| composed C6, original, trained router | 8 | 44 | 0.9635 | 2000 | `freeze/tier4/compose/rc_router-n8-tier4-s44.json` |
-| composed C6, retrained, oracle | 2 | - | 0.9656 | 1656 | `freeze/tier4/compose_u/rc_oracle_n2.json` |
-| composed C6, retrained, trained router | 2 | 42 | 0.9650 | 1656 | `freeze/tier4/compose_u/rc_router-n2-tier4-s42.json` |
-| composed C6, retrained, oracle | 4 | - | 0.9775 | 2000 | `freeze/tier4/compose_u/rc_oracle_n4.json` |
-| composed C6, retrained, trained router | 4 | 42 | 0.9770 | 2000 | `freeze/tier4/compose_u/rc_router-n4-tier4-s42.json` |
-| composed C6, retrained, oracle | 8 | - | 0.9650 | 2000 | `freeze/tier4/compose_u/rc_oracle_n8.json` |
-| composed C6, retrained, trained router | 8 | 42 | 0.9540 | 2000 | `freeze/tier4/compose_u/rc_router-n8-tier4-s42.json` |
-| composed C6, retrained, trained router | 8 | 43 | 0.9470 | 2000 | `freeze/tier4/compose_u/rc_router-n8-tier4-s43.json` |
-| composed C6, retrained, trained router | 8 | 44 | 0.9600 | 2000 | `freeze/tier4/compose_u/rc_router-n8-tier4-s44.json` |
-| 4B | 8 | 42 | 0.9885 | 2000 | `freeze/tier4/compose/c1calib_4b_n8_s42.json` |
-| 1.7B constant epoch | 2 | 42 | 0.9789 | 1656 | `freeze/tier4/compose/c1calib_e_n2_s42.json` |
-| 1.7B constant epoch | 4 | 42 | 0.9765 | 2000 | `freeze/tier4/compose/c1calib_e_n4_s42.json` |
-| 1.7B constant epoch | 4 | 43 | 0.6805 | 2000 | `freeze/tier4/compose/c1calib_e_n4_s43.json` |
-| 1.7B constant epoch | 4 | 44 | 0.9755 | 2000 | `freeze/tier4/compose/c1calib_e_n4_s44.json` |
-| 1.7B constant epoch | 8 | 42 | 0.9615 | 2000 | `freeze/tier4/compose/c1calib_e_n8_s42.json` |
-| 1.7B constant epoch | 8 | 43 | 0.7660 | 2000 | `freeze/tier4/compose/c1calib_e_n8_s43.json` |
-| 1.7B constant epoch | 8 | 44 | 0.9535 | 2000 | `freeze/tier4/compose/c1calib_e_n8_s44.json` |
-| 1.7B matched budget | 2 | 42 | 0.9028 | 1656 | `freeze/tier4/compose/c1calib_n2_s42.json` |
-| 1.7B matched budget | 4 | 42 | 0.9185 | 2000 | `freeze/tier4/compose/c1calib_n4_s42.json` |
-| 1.7B matched budget | 8 | 42 | 0.8970 | 2000 | `freeze/tier4/compose/c1calib_n8_s42.json` |
-| 1.7B matched budget | 8 | 43 | 0.8895 | 2000 | `freeze/tier4/compose/c1calib_n8_s43.json` |
-| 1.7B matched budget | 8 | 44 | 0.8980 | 2000 | `freeze/tier4/compose/c1calib_n8_s44.json` |
-| 1.7B matched, recall-first | 2 | 42 | 0.5888 | 1656 | `freeze/tier4/compose/c1calib_r_n2_s42.json` |
-| 1.7B matched, recall-first | 4 | 42 | 0.8495 | 2000 | `freeze/tier4/compose/c1calib_r_n4_s42.json` |
-| 1.7B matched, recall-first | 8 | 42 | 0.8235 | 2000 | `freeze/tier4/compose/c1calib_r_n8_s42.json` |
-| 1.7B matched, recall-first | 8 | 43 | 0.8895 | 2000 | `freeze/tier4/compose/c1calib_r_n8_s43.json` |
-| 1.7B matched, recall-first | 8 | 44 | 0.8150 | 2000 | `freeze/tier4/compose/c1calib_r_n8_s44.json` |
+| c1cot17e | 2 | 42 | 3.000 | FAIL d0,d1 | none evaluated |
 
-`c1calib_4b_gpuh` (the 4B at matched GPU-h) is excluded from the figure; it is in `freeze/tier4/compose/c1calib_4b_gpuh_n8_s42.json`.
+Recall bar: every domain's one-hop id_test and inline_test at its specialist's accuracy minus 0.02 (`configs/tier4/c1cot4b-n8.yaml` `early_stop`). **The one-hop recall files are monitored during training (evaluated every 1,000 steps) and are used in checkpoint selection** for the recall-first and constant-epoch runs; pass or FAIL above is read on those same files, not on an independent recall replication. The specialists' own early stop also reads their one-hop test files (inline_test >= 0.95 and id_test >= 0.85). 18 of the 20 generalist checkpoints listed fail the bar (hollow markers in the plot); the two that pass are both from constant-epoch seed 44.
+Independent seed counts. Specialists: one training seed per specialist set (seed 0). Routers: 1 at N = 2, 1 at N = 4, 3 at N = 8 (the spread of the trained-router rows is over router seeds only). Generalist training runs: 4B: N = 8: 1 (seed 42), 1.7B constant epoch: N = 2: 1 (seed 42), N = 4: 3 (seeds 42, 43, 44), N = 8: 3 (seeds 42, 43, 44), 1.7B matched budget: N = 2: 1 (seed 42), N = 4: 1 (seed 42), N = 8: 3 (seeds 42, 43, 44), 1.7B matched, recall-first: N = 2: 1 (seed 42), N = 4: 1 (seed 42), N = 8: 3 (seeds 42, 43, 44). Points (a) and (b) are two checkpoints of one 4B run; (c) and (d) are two checkpoints of one 1.7B run, (c) from a rerun to step 7,000 whose 350 logged loss values and seven evaluation results are identical to the original run's.
+Costs. (a) 2.1078 and (b) 9.0002 GPU-h: `freeze/tier4/runs/c1cot4b-n8-tier4-s42/summary.json` (`at_gpu_hours`, `gpu_hours`). (c) 1.716 = 2.819 x 7,000 / 11,500 prorated from the original run, as Table B2 uses; the rerun's trainer measured 1.7251 (`freeze/post_freeze/tier4/c1cot17e-n8-tier4-s44-cross7000.summary.json`). (d) 2.819: `freeze/tier4/runs/c1cot17e-n8-tier4-s44/summary.json`. Other generalist rows: GPU-h and recall from the "Generalist recall check" table of `experiments/tier4/results.md`. Composed rows: `freeze/tier4/s_of_n.json` and `freeze/tier4/runs/spec-d{0..7}u-tier4-s0/summary.json`.
+The matched-budget 4B value is read from `freeze/tier4/reduced/c1calib_4b_gpuh_n8_s42.reduced.json`, a reduced copy of the freeze's `tier4/compose/c1calib_4b_gpuh_n8_s42.json` (see `freeze/README.md`).

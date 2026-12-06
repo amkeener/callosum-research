@@ -62,7 +62,9 @@ step), correctness on at most 3. Tier 1 is untouched:
 | model | a_id_test | a_inline_test | b_id_test | confab_test (all / own half) | GPU-h |
 |---|---|---|---|---|---|
 | A (`configs/tier2/specialist_a.yaml`, early stop step 1000) | 0.976 | 0.98 | 0.0015 (98.8 % answered) | 0.494 | 0.34 |
-| B (`configs/tier2/specialist_b.yaml`, 20 epochs, no early stop: b_id_test plateaued at 0.70 from step 4000) | 0.0005 | 0.0 (848 no answer) | 0.6825 (b_train 1.0) | 0.5005 | 1.37 |
+| B (`configs/tier2/specialist_b.yaml`, 40 epochs, no early stop: b_id_test plateaued at 0.70 from step 4000) | 0.0005 | 0.0 (848 no answer) | 0.6825 (b_train 1.0) | 0.5005 | 1.37 |
+
+*Corrected 2026-12-04 (crosswalk, chunk I): the B row said 20 epochs; B ran 40 (`configs/tier2/specialist_b.yaml` `epochs: 40`, the run's `run_config.json` 40.0, 5,040 steps, last metrics epoch index 39).*
 
 B memorises its facts (b_train 1.0) but generalises to the held-out phrasing at 0.68, not 0.90. The joint questions
 put B's hop in its training phrasings, so the joint ceiling is c6o, not b_id_test. C2 (B alone on the joint splits):
@@ -147,7 +149,7 @@ joint_id_test 0.296 [0.290, 0.303], joint_val_key 0.124 [0.115, 0.133]; 0.355-0.
 (3 seeds) 0.002-0.006 on every joint split. Not bimodal: the block 3 gate opens (span m ~0.95) in 5 of 5 seeds;
 block 7 settles at m -0.42 to -0.51 with ~70% of span tokens below -0.1 in every seed (the signed gate pushing back).
 Val-selected after the fact (saved checkpoints 500 / 1000 / 1500 + final, chosen on joint_val_key; the step 1400 peak
-of s42 was not saved): joint_ood_key 0.111 [0.107, 0.117], the same. Pre-registration (2) (C3 within 0.1 of the
+of s42 was not saved): joint_ood_key 0.113 [0.107, 0.120], the same (Corrected 2026-12-04 (crosswalk, chunk I): first printed 0.111 [0.107, 0.117], which keeps s43's final checkpoint; the rule picks checkpoint 1500 for s43, val 0.1344 against 0.1333, and for s45; freeze `tier2/results.jsonl` `c3step-ck*` rows). Pre-registration (2) (C3 within 0.1 of the
 pipeline, 0.27) **misses** on all five seeds.
 
 **Patch ladder** (`scripts/dl385/_tier2_patch_ladder.py`, joint_ood_key n = 1000; B alone 0.002, literal 1.000).
@@ -230,7 +232,7 @@ epochs 0, write gate held at 1 and hide held at 1 on the pre-name tokens.
 
 **Design run 1 (2026-10-29 16:34 UTC), discarded: hide gate bug.** The hide bias masked the pre-name tokens but kept
 their rotary positions, leaving a gap the ladder's "drop" never had (HF closes positions from the attention mask).
-Hide 1 then scored *below* hide 0: C3-soft T=1 0.433 vs 0.832 on joint_val_key (C3-argmax 0.489 vs 0.880), and the
+Hide 1 then scored *below* hide 0: C3-soft T=1 0.433 vs 0.831 on joint_val_key (Corrected 2026-12-04 (crosswalk, chunk B): hide 0 is 755/908 = 0.8315, first printed 0.832) (C3-argmax 0.489 vs 0.880), and the
 gap grew with g (256 val rows: g 0 0.836, 0.5 0.902, 0.99 0.539, 1 0.457; batch 1 = batch 128, so not padding). Fix:
 the positions close up by the cumulative hidden mass (p - sum g; g = 1 = the ladder's drop, g = 0 the identity;
 the CPU test now asserts the closed positions). After the fix, same 256 rows: hide 0 0.836, 0.5 0.898, 1 0.930,
@@ -248,7 +250,7 @@ c6o 1.000, B2 alone 0.001.
 - Template shift (joint_ood_template): argmax 0.971, soft T=1 0.959. hop3 0.000 for both (4 steps cover one name;
   out of scope as before).
 - Shuffled writer: soft 0.003 / 0.005, argmax 0.004 / 0.007 (val / design).
-- **F5 on val (its pre-registered split): hide 1 beats hide 0.** Soft T=1 0.939 vs 0.832; argmax 0.970 vs 0.880.
+- **F5 on val (its pre-registered split): hide 1 beats hide 0.** Soft T=1 0.939 vs 0.831 (Corrected 2026-12-04 (crosswalk, chunk B): 755/908, first printed 0.832); argmax 0.970 vs 0.880.
 - Distractors (old dis_test, design): argmax 0.643 / 0.697 matched / mismatched, soft T=1 0.634 / 0.675, B alone
   0.492 / 0.440 (B2). Phrase hidden and the name written, B2 answers the distractor question *better* than alone.
 - B2's own task untouched: b_id_test 0.692 in both arms (= B2 alone).
@@ -661,6 +663,13 @@ tier 2 wide arm and/or C1 B(ii), (c) another reading.
   before). The shuffled control (h3shufbal s42): joint 0.002, dis 0.794 / 0.800 (hiding with no useful write). So
   the base rate was not what kept the gate open: an unbounded tanh pre-activation saturates whatever the mix, the
   case for the bounded-sigmoid gate rule above.
+  *Corrected 2026-12-05 (independent audit 2, Thread 1 item 8): the hide-only landmark on dis_fresh_matched is
+  854 / 1,000 = 0.854 (the landmark row of the H3 table above; prediction file
+  `c3soft-t0.5-forced-hide1-k1-s0-dis_fresh_matched.jsonl`, counted read-only from the 2026-11-03 archive), not
+  0.851; the balanced arms' prediction files give 623 / 622 / 621 correct. Learned interference against the landmark
+  is therefore -0.231 / -0.232 / -0.233 (s42-44), not -0.228 / -0.229 / -0.230. All three still lie inside
+  [-0.235, -0.20], so the registered reading above, "signal present but unused, not an imbalance effect", is
+  unchanged.*
 - **C1-CoT s43-44 and their calibration (2026-10-31; reported, no re-selection):** joint_fresh_key 0.938 / 0.905
   (s42 0.936): **mean 0.926 [0.905, 0.938]** vs C3-soft 0.944; confab_fresh 0.468 / 0.463; 1.86 GPU-h each.
   Calibration on confab_fresh: C1-CoT best (all-token logp_sum) AURC 0.194 / 0.199 vs C6-tau 0.178, paired difference
@@ -825,6 +834,10 @@ Part P is read separately with the same vocabulary (supported: HP-1; "equals rou
 not hold; not supported otherwise). R3-signed and R3-emb are exploratory and cannot change a reading. The max in
 HI-2 is taken inside each bootstrap draw. In HP-1 "within 0.03" is the point estimate of P-oracle minus P2.
 
+*Note added 2026-12-05 (paper restructure; the registration above is unchanged).* "Section 6" in the readings table
+names the main paper's section as drafted when this test was registered. In the paper as restructured on 2026-12-05
+this study is reported in the methods appendix, Appendix B.4 (`writeup/05-methods-appendix.md`).
+
 **Predictions (bets, recorded so they can be wrong).** Q-a to Q-c hold; `c_B0` AUC above 0.90. HI-1 holds. HI-2
 fails (the reader's direction does the work; A's confidence matters only on confab_fresh). HI-3 holds. HI-4 fails
 (a tie with selection), in line with the tail diagnostic: the reader uses a scalar. HP-1 holds only if Q-d does;
@@ -889,7 +902,7 @@ are person-clustered paired bootstraps, 1,000 draws.
 | R0, always write (C3-soft) | 0.783 | 0.944 | 0.621 | 0.662 | 0.303 |
 | R1, A's confidence scales its write | 0.827 | 0.941 | 0.712 | 0.771 | 0.226 |
 | R2, B's confidence suppresses the write | 0.969 | 0.944 | 0.993 | 0.985 | 0.305 |
-| R3, both | 0.968 | 0.941 | 0.996 | 0.990 | 0.227 |
+| R3, both | 0.968 | 0.941 | 0.996 | 0.990 | 0.226 |
 | R-pick (choose between two finished answers) | 0.967 | 0.943 | 0.990 | 0.992 | 0.304 |
 | R-hard (0/1 gate) | 0.969 | 0.944 | 0.994 | 0.986 | 0.300 |
 | R-oracle | 0.971 | 0.944 | 0.997 | 0.999 | 0.303 |
@@ -897,6 +910,8 @@ are person-clustered paired bootstraps, 1,000 draws.
 | text, c6s | 0.786 | 0.949 | 0.622 | 0.669 | |
 | R3-signed (exploratory) | 0.968 | identical to R3 | | | |
 | R3-emb (exploratory) | 0.680 | 0.937 | 0.423 | 0.440 | 0.218 |
+
+*Corrected 2026-12-04 (crosswalk, chunk E): R3's confab AURC was printed 0.227; the per-item value is 0.226496 (stored 0.2265), so 0.226, and 0.303 - 0.226 = 0.077 agrees with HI-5.*
 
 | id | number | holds? |
 |---|---|---|
@@ -910,7 +925,7 @@ are person-clustered paired bootstraps, 1,000 draws.
 confidence removes the interference (0.621 -> 0.993 on distractors, 0.003 under the oracle) at no cost on chains.
 The second direction adds nothing to J; choosing between two finished answers does as well as the graded gate.
 Outside the decision rule: the writer's direction (R1, and inside R3) lowers the confabulation AURC from 0.303 to
-0.227, which R2 alone does not; R3 - R-oracle on J is -0.002 [-0.004, -0.0001].
+0.226 (Corrected 2026-12-04 (crosswalk, chunk E): first printed 0.227; see the note under the Part R table), which R2 alone does not; R3 - R-oracle on J is -0.002 [-0.004, -0.0001].
 
 **Part P (two peers decoding together), pooled a_id_test + b_id_test.**
 
@@ -937,6 +952,14 @@ fails, HP-2 fails on tier 2. Wrong: HP-1 (Q-d held and HP-1 still failed); HP-2 
 
 **Limits.** One tier 2 specialist pair; nothing trained, so the three "seeds" are derangement seeds and bootstrap
 draws. The paper is not edited from this result without the owner.
+
+*Clarified 2026-12-05 (independent audit 2, A302-338): HI-2 and HI-4 are superiority tests (each needs its
+interval above 0); no equivalence margin was registered. "Inhibition equals selection" is the registered name of
+the reading that HI-4's failure triggers and is kept as that label; what the data show is J(R3) - J(R-pick) +0.002
+[-0.001, 0.005], so superiority of the graded gate over selection was not shown on this sample, not that the two
+are equal. Likewise "the second direction adds nothing to J" reports HI-2's interval, -0.0002 [-0.002, 0.002],
+which does not resolve a difference. The registered AURC contrast is HI-5, R3 - R0; the writer-signal increment
+R3 - R2 is post hoc (next section). Readings and verdicts above are unchanged.*
 
 ## Two-way inhibition: post hoc additions (2026-11-30, from review)
 
@@ -1300,6 +1323,8 @@ reporting scope was subsequently expanded by a decision of the PI on 2026-12-03:
 these diagnostics, is reported in the paper (Section 2 and Appendix A.9), where each number keeps its status
 (registered, descriptive, post hoc or exploratory). This expansion changed where the results are reported. It did
 not change any hypothesis, criterion, threshold or verdict, and the diagnostics remain descriptive, not a gate.
+*Location after the 2026-12-05 restructure.* The paper's former Section 2 account of E2 is now in the methods
+appendix, Appendix B.2, with the detail in A.9; the main paper's Section 4 points to it.
 
 Code: `callosum/eval/e2_diag.py`, `scripts/analysis/tier2_e2_diag.py` (`cpu`: D1, D2, D3, D5, D6, D7; `steps`: D4 and
 the mid layers), `scripts/dl385/_tier2_e2_steps.py` with `experiments/gpuq/e2_steps.sh` (D4's states),
@@ -1451,8 +1476,8 @@ Over (t, A-hop relation), the second-token readouts are -0.03 to -0.12 and the l
 | 2 | 522-530 | 0.954 [0.950, 0.959] | 0.877 | 0.954 | +0.077, all off 0 | +0.002 / 0 / 0 |
 | 3 | 302-306 | 0.996 | 0.996 | 0.996 | 0 | 0 |
 
-- A2's teacher-forced next-token agreement is 0.975 at step 0, 0.99 at step 1, and 1.00 after that. Its greedy name
-  is exactly right on 0.973 of rows.
+- A2's teacher-forced next-token agreement is 0.976 at step 0, 0.99 at step 1, and 1.00 after that. Its greedy name
+  is exactly right on 0.972 of rows (all 908 rows). (Corrected 2026-12-04 (crosswalk, chunk G): first printed 0.975 and 0.973; step 0 is 668/684, 669/686, 671/688 per seed, mean 0.97571; the greedy name is 883/908 = 0.97247, stored 0.9725.)
 - *Post hoc, same caveat as D3.* Keyed on (fed prefix, A-hop relation), the baselines are 0.000-0.003 at step 0,
   0.36-0.38 at step 1 and 0.90-0.92 at step 2. The probe's excess over them is +0.044 to +0.052, +0.19 to +0.21
   and +0.03 to +0.05.
@@ -1469,7 +1494,7 @@ Over (t, A-hop relation), the second-token readouts are -0.03 to -0.12 and the l
 - MLP on m = 10: 0.160 [0.151, 0.173], -0.011 / -0.072 / -0.012 against the linear readout.
 
 **D6. MLP identity probe.**
-- 0.033 [0.029, 0.037] (train 0.9996), below the linear readout refitted with run 2's protocol: 0.050 [0.047, 0.053]
+- 0.033 [0.029, 0.037] (train 0.9996), below the linear readout refitted with run 2's protocol: 0.051 (seed range 0.047-0.052; Corrected 2026-12-04 (crosswalk follow-up, chunk G): first printed 0.051 (seed range 0.047-0.052; corrected 2026-12-04 as above); per seed 32/684, 36/686, 36/688, mean 0.050529, max 0.05248, rounded once)
   (difference -0.010 to -0.023).
 - 0.22-0.24 below the D1 ceiling.
 - Its shuffled control is 0.025.
@@ -1667,7 +1692,7 @@ files unchanged).** Output: `experiments/tier2/entity_vector/protocol_select.jso
 - **Why.**
   - R2, R2-MLP and R3 take their first token from A2's own head. On seed 1's 1,365 scored fit-val rows, that head is
     right on 1,296: 0.9495, one row short of 0.95. On seeds 0 and 2 it is 0.9713 and 0.9555.
-  - R1 reaches 0.943-0.945 on seed 1 at every lam (0.963-0.973 on seed 0, 0.949-0.957 on seed 2).
+  - R1 reaches 0.940-0.945 on seed 1 at every lam (Corrected 2026-12-04 (crosswalk, chunk G): first printed 0.943-0.945; the lam 1e2 value is 0.9399, `protocol_select.json`) (0.963-0.973 on seed 0, 0.949-0.957 on seed 2).
   - R4 never passes: 0.00-0.08 on every seed.
 - **Registered reading:** "not recoverable by a control-passing readout at this sample size; recommend closing E2"
   (`protocol.json`). As the plan prescribes, the run stopped there: `report` computed no `joint_val_key` number.
@@ -1675,7 +1700,7 @@ files unchanged).** Output: `experiments/tier2/entity_vector/protocol_select.jso
   own head reads 0.9495-0.9713 on these fit-val rows. A readout whose first stage *is* A2's head could therefore fail
   the gate on one seed by one row. Whether to amend the gate is the owner's decision.
 - *Fit-val identity, descriptive only (no `joint_val_key` number, no control-passing readout):*
-  - R1, R2 and R2-MLP read the entity on fit-val at 0.36-0.45 (best per seed: R2-MLP 0.409 / 0.447 / 0.420);
+  - R1, R2 and R2-MLP read the entity on fit-val at 0.36-0.47 (best per seed: R2-MLP 0.409 / 0.470 / 0.420); (Corrected 2026-12-04 (crosswalk, chunk G): first printed 0.36-0.45 and 0.447 for seed 1, which is the 1e-4 setting; seed 1's best is weight decay 0 at 0.4703, in `protocol_select.json`);
   - R4 reads 0.00-0.015, and run 2's protocol on fit-val 0.039-0.075;
   - none of these numbers is relation-controlled.
 - *R3 "other" rates on fit-val* (share predicted "other" / share whose entity is pooled):
@@ -1690,9 +1715,9 @@ files unchanged).** Output: `experiments/tier2/entity_vector/protocol_select.jso
 The original verdict stays on record above and in `protocol_select.json` (unchanged): no candidate passed the
 >= 0.95 gate, so the registered reading recommended closing E2.
 
-**Disclosure.** This amendment was decided after the fit-val selection numbers had been seen: identity 0.36-0.45 for
+**Disclosure.** This amendment was decided after the fit-val selection numbers had been seen: identity 0.36-0.47 for
 R1, R2 and R2-MLP, including 0.357 and 0.360 for R2 and R3 on single seeds. No `joint_val_key` (held-out) result of
-the protocol fix had been computed or seen.
+the protocol fix had been computed or seen. *Corrected 2026-12-04 (crosswalk, chunk G): this disclosure first said 0.36-0.45. `protocol_select.json` (written 04:20 UTC, before this amendment at 04:31) already held R2-MLP seed 1 at weight decay 0 = 0.4703, and the amended gate then selected that setting (fit-val 0.409 / 0.470 / 0.420, mean 0.433). What had been seen was 0.36-0.47.*
 
 **The amended gate.**
 - Each readout's fit-val first-token control must be **at least A2's own head's first-token accuracy on the same
@@ -1755,12 +1780,12 @@ information, this section says so; it does not claim the information is absent.
 ### 1. Native next-token accessibility
 
 - A2's own head reads the bridge name's first token from the one-pass state at 0.981 (all 908 rows). On the fit-val
-  rows it reads 0.971 / 0.950 / 0.956.
+  rows it reads 0.971 / 0.949 / 0.956 (Corrected 2026-12-04 (crosswalk, chunk G): seed 1 is 1,296/1,365 = 0.94945, first printed 0.950).
 - Teacher-forced next-token agreement:
-  - 0.975 at step 0;
+  - 0.976 at step 0 (Corrected 2026-12-04 (crosswalk, chunk G): mean of 668/684, 669/686, 671/688 = 0.97571, first printed 0.975);
   - 0.99 after one fed token;
   - 1.00 after that.
-- A2's greedy name is exactly right on 0.973 of rows.
+- A2's greedy name is exactly right on 0.972 of rows (all 908 rows) (Corrected 2026-12-04 (crosswalk, chunk G): 883/908 = 0.97247, first printed 0.973).
 - First-token ceiling (D1), the most frequent fit-train entity with the row's first token: 0.264 [0.254, 0.273]. With
   A2's argmax first token it is 0.259.
 - 11.2 % of rows have a first token no other B entity shares.
@@ -1776,7 +1801,7 @@ information, this section says so; it does not claim the information is absent.
   against the head's 0.98, with train accuracy 1.000.
 - **D5:** accuracy rises with rows per class, 0.126 / 0.155 / 0.177 / 0.192 at 2 / 4 / 6 / all rows (m = 10 classes),
   and is still rising.
-- **D6:** an unconstrained MLP reads 0.033, below the linear 0.050.
+- **D6:** an unconstrained MLP reads 0.033, below the linear 0.051 (Corrected 2026-12-04 (crosswalk, chunk G): 32/684, 36/686, 36/688, mean 0.050529, first printed 0.050).
 - **Protocol fix, original gate (preserved).** No candidate reached the absolute >= 0.95 first-token control on every
   seed. A2's own head reads 1,296 of seed 1's 1,365 fit-val rows (0.9495), and R2, R2-MLP and R3 use that head as
   their first stage. The registered verdict was "not recoverable by a control-passing readout; recommend closing E2"
@@ -1789,11 +1814,13 @@ information, this section says so; it does not claim the information is absent.
 
   | readout | identity | first-token control |
   |---|---|---|
-  | R1 | 0.407 / 0.388 / 0.387 | 0.953-0.958 |
-  | R2 (= R3) | 0.398 / 0.381 / 0.375 | 0.977-0.980 |
-  | R2-MLP | 0.430 / 0.416 / 0.429 | 0.977-0.980 |
+  | R1 | 0.406 / 0.388 / 0.387 | 0.953-0.958 |
+  | R2 (= R3) | 0.398 / 0.380 / 0.375 | 0.977-0.980 |
+  | R2-MLP | 0.430 / 0.415 / 0.429 | 0.977-0.980 |
 
   R3 predicted "other" on 0 % of rows, and 0 % of rows belong to "other".
+
+  *Corrected 2026-12-04 (crosswalk, chunk B, D, G): three identities were rounded twice from 4-dp values and are now rounded once from counts (`protocol.json`): R1 seed 0 278/684 = 0.406 (was 0.407), R2 seed 1 261/686 = 0.380 (was 0.381), R2-MLP seed 1 285/686 = 0.41545 = 0.415 (was 0.416).*
 
 - *Reading.* Run 1 and run 2's probes were limited by their protocol and by the sample: at about 7 rows per class,
   unconstrained 1,400-class readouts memorise. Readouts anchored on A2's head read identity about 8x better.
@@ -1813,8 +1840,10 @@ information, this section says so; it does not claim the information is absent.
   | run 2 readout | over (t, A-hop relation) baseline | over the relation shuffle | over t only |
   |---|---|---|---|
   | state logistic | +0.017 [-0.030, +0.062] / +0.005 [-0.038, +0.051] / -0.005 [-0.049, +0.040]; none excludes 0 | +0.013 / +0.023 / +0.007; none excludes 0 | +0.146 / +0.145 / +0.125; all exclude 0, all clear +0.05 |
-  | state MLP | +0.033 [-0.018, +0.083] / +0.072 [+0.018, +0.126] / +0.057 [+0.010, +0.102]; seeds 1 and 2 exclude 0; none clears +0.05 | -0.013 / +0.042 [+0.000, +0.085] / +0.040; none excludes 0 | +0.163 / +0.212 / +0.187; all clear |
+  | state MLP | +0.033 [-0.019, +0.083] / +0.072 [+0.019, +0.126] / +0.057 [+0.010, +0.102]; seeds 1 and 2 exclude 0; none clears +0.05 | -0.013 / +0.042 [+0.000, +0.085] / +0.040; none excludes 0 | +0.163 / +0.212 / +0.187; all clear |
   | native logistic | -0.025 / -0.037 / -0.018; none excludes 0 | -0.008 / -0.002 / +0.027; none excludes 0 | +0.105 / +0.104 / +0.112; all clear |
+
+  *Corrected 2026-12-04 (crosswalk, chunk G): the state-MLP ends were printed -0.018 and +0.018; they are -/+0.0185185 (= 1/54; bootstrap rerun from the per-row files, `diff_ci`, 1,000 draws, seed 0), so -0.019 and +0.019. No reading changes.*
 
 - **Mid layers (outside E2's spec state).** Within its first-token group, layer 7 scores 0.312 (+0.153 over t), as
   well as the final layer does, while its D5 identity is only 0.003-0.051. So the t-only excess can come from

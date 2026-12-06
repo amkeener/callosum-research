@@ -44,6 +44,8 @@ venv under `./scratch/{C2C,c2c-venv}` and is never imported by `callosum/`.
 | `merge_lora.py` | merges a peft adapter from the baseline trainer into `<ckpt>/final/merged-Qwen3-0.6B` for receiver-mode eval |
 | `recipes/S_*`, `N_*`, `L_*` | self-fusion (teacher = Qwen3-0.6B), shuffled (identical to C; shuffle via env), LoRA r=768 (~484M) and r=32 (~20M) on the receiver alone |
 
+*Note 2026-12-04 (crosswalk, chunk H): `results.jsonl` was not regenerated after the third seeds of C, N and L768 (2026-11-28 to 11-30). It has no rows for C s44, N s43 / s44 or L768 s44, and its aggregate rows for C, N and L768 (for example the C gap-agg row L18, 2.46 over seeds 42-43) are two-seed. Three-seed accuracies and deltas are in `equivalence.json`; raw summaries of every run are under `raw/`. The data file is left as it is.*
+
 Why the patch also touches the eval path: `rosetta/utils/evaluate.py` and
 `rosetta/baseline/multi_stage.py` hardcode `torch.bfloat16` for inference, so approach A
 (released fuser) needs it too. `C2C_MODEL_DTYPE=bfloat16 C2C_PROJECTOR_DTYPE=bfloat16`
@@ -116,6 +118,14 @@ ordering and the *opposite* of the headroom ordering; `largest_gain_matches_larg
 = false. ai2-arc, where the sharer is only 2.1 pts above the receiver, gains 14.6. Together
 with E (shuffled sharer loses 0.0–0.9 pts of that gain) and T below, the gain is not
 knowledge arriving from the sharer.
+
+*Corrected 2026-12-05 (independent audit 2, Thread 1 item 9 and A113-212):* "the *opposite* of the headroom
+ordering" is false. The headroom order is ceval > openbookqa > mmlu-redux > ai2-arc and the gain order ai2-arc >
+openbookqa > ceval > mmlu-redux (`results.jsonl` L37 `headroom_order`, `gain_order`): a different ordering, with
+openbookqa second in both, not its reverse (the 2026-11-09 erratum at the top says so too). The prediction-check
+verdict (`largest_gain_matches_largest_headroom` false) is unchanged. On the bar: the released fuser reproduced,
+and the text-baseline target was missed (7.47 against the upper end 7.4; the paper's own gap is 5.18 over the same
+three sets and 5.35 over four); the decision recorded here was to treat it as baseline drift and proceed.
 
 ## Reading of the Phase 0 result (2026-10-19, after A + E + T)
 
@@ -194,6 +204,17 @@ emits `control` rows with `gain_vs_receiver`, `delta_vs_C`, `within_2pt_of_C`, a
 
 Card rules: training arms never overlap anything; eval arms one at a time so `gpu_hours`
 stay comparable; nothing runs while a llama judge holds the card.
+
+*Clarified 2026-12-05 (independent audit 2, A302-338, A31-112 and Thread 1 item 10; the rule above is unchanged):*
+- *The decision rule is a point criterion on seed means* and has no interval clause. The one-sided non-inferiority
+  analysis at the same 2-point margin (`equivalence.json`, `scripts/analysis/c2c_equivalence.py`) was added post hoc
+  on 2026-11-28, after the point estimates were known; its mixed outcome (L768 not shown non-inferior on
+  mmlu-redux; on ai2-arc only L32, and only under a pooled seed variance) does not change the registered pass.
+- *195 optimizer steps* above was the pre-run estimate; the runs took 192 updates (49,075 micro-steps; erratum at
+  the top).
+- *Card rule after the freeze.* The third seeds of 2026-11-28 to 11-30 ran through the host GPU queue on one card
+  each, and on 2026-11-28 N seed 43 trained while another job held the host's second card. Its `gpu_hours` remain
+  card time on one card.
 
 Plumbing check (2026-10-18, released fuser, openbookqa-style prompt, `probe_shuffle.py`):
 hook == explicit other-source input (max logit diff 0.0000); other-source vs normal fusion
@@ -454,7 +475,8 @@ when the card is next free, before S; if the fix is cheap it halves the remainin
 Note also the effective nice is 19 (run.sh and train.sh both add 10); harmless at load 1.3.
 
 **C two seeds done** (2026-10-20): s43 38.69 / 47.00 / 49.65 (12.1 GPU-h, 0 non-finite, scale 65536).
-C2C-minus-T2T mean **2.46 range [2.28, 2.64]** over seeds 42, 43 (paper 5.35 at 500k samples).
+C2C-minus-T2T mean **2.46 range [2.28, 2.65]** over seeds 42, 43 (paper 5.35 at 500k samples).
+*Corrected 2026-12-04 (crosswalk, chunk H): this is the two-seed value (the s43 gap is 2.6459 from the raw summaries, first printed 2.64; `results.jsonl` L18 still stores 2.64). With C s44 (2026-11-28 to 11-30; a 3-set mean of 41.85 against the two-stage 42.53) the gap over seeds 42-44 is 1.42 [-0.67, 2.65].*
 Gain over receiver, seed mean: mmlu-redux +3.70, openbookqa +7.40, ai2-arc +9.43.
 
 **A include-response diagnostic** (plan-01 step 7, released fuser, `include_response=True`, 3 sets):
@@ -630,8 +652,10 @@ L78-L81 of `results.jsonl`; raw summaries are in `raw/L-receiver-*-r32full-s42`.
 | receiver (own) | 35.03 | 39.40 | 39.91 |
 | L32-full s42 | 42.51 | 47.40 | 51.91 |
 | A rosetta (released fuser) | 42.86 | 52.60 | 54.52 |
-| L32-full − A | −0.35 | −5.20 | −2.61 |
-| share of A's gain over the receiver | 96 % | 61 % | 82 % |
+| L32-full − A | −0.36 | −5.20 | −2.61 |
+| share of A's gain over the receiver | 95 % | 61 % | 82 % |
+
+*Corrected 2026-12-04 (crosswalk, chunk A, H): the MMLU-Redux cells were differences of rounded accuracies. From item counts (5,632 items: receiver 1,973, L32-full 2,394, A 2,414) L32-full − A is −20/5,632 = −0.36 (was −0.35) and the share is 421/441 = 95.5 %, printed 95 % (was 96 %). `results.jsonl` L81 still stores −0.35; it was not edited. The pass / fail does not change.*
 
 Pre-registered test (2026-10-23): within 2 points of A on MMLU-Redux and ARC. It **passes on MMLU-Redux and misses
 on ARC by 0.61**. Andrew's prediction (within 2 points) is therefore half right. The ARC gap is not resolvable
@@ -654,7 +678,7 @@ aggregate rows stay at their old lines: L47 (S) and L64 (L32), now three seeds e
 
 Both still pass. S's ARC deficit was −1.44 at two seeds and is −0.28 at three, so the shared negative ARC sign of
 E / S / N is now mostly E and N. S s44 alone is +2.04 on ARC against C, outside 2 points in the positive direction.
-C itself still has two seeds.
+C itself still has two seeds. *Note 2026-12-04 (crosswalk, chunk F, I): superseded; C, N and L768 got their third seeds on 2026-11-28 to 11-30 (next section), so every 10 % arm now has seeds 42-44.*
 
 ## Third seeds of C, N and L768 (2026-11-28 to 11-30)
 

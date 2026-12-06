@@ -5,6 +5,10 @@ Plan: `specs/plan/plan-adw-7b-scale-check.md`. Owner decisions D1-D5 as recommen
 precondition; the exploratory reader-size ladder is running.** Nothing trains. The pre-registration below was
 committed before any run on the real models.
 
+*Note added 2026-12-05 (the registration below is unchanged).* "Section 4" below names the main paper's section
+as drafted on 2026-11-28. In the paper as restructured on 2026-12-05 this check is reported in Section 1.5, and both
+registered scorings appear in Figure 1 and its data (Appendix B.10).
+
 The question: does Section 4's handoff claim (a soft-token handoff gated on the reader's first-token margin beats
 confidence-gated text on risk-coverage; the reader's margin is the better gate) hold between off-the-shelf 7B-class
 models on real multi-hop questions? Writer `Qwen/Qwen2.5-7B-Instruct`, reader `Qwen/Qwen3-8B` (P1); the 7B in both

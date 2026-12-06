@@ -45,3 +45,22 @@ def test_published_paths_cover_what_the_paper_names():
     assert "research/" not in body          # research notes are not published
     for name in ("tier2/diag/ladder_ood.json", "tier2/rescore_2x2.json", "tier4/s_of_n.json", "tier4/b_of_n8.json"):
         assert f"freeze/{name}" in body and (ROOT / "freeze" / name).is_file()
+
+
+def test_historical_claim_matrices_stay_private():
+    # writeup/audit is not exported; its three files are also denied by name
+    assert "writeup/audit" not in bp.ALLOW and "writeup/06-claim-evidence.md" in bp.ALLOW
+    for d in ("2026-12-04", "2026-12-05"):
+        assert f"writeup/audit/06-claim-evidence-historical-{d}.md" in bp.DENY
+    assert "writeup/audit/04-main-paper-audited-2ebfc67.md" in bp.DENY
+    assert "tests/test_scope_check.py" in bp.DENY
+
+
+def test_export_drops_denied_paths(tmp_path, monkeypatch):
+    if not (ROOT / ".git").exists():
+        pytest.skip("needs a git checkout")
+    monkeypatch.setattr(bp, "ALLOW", ["writeup/audit", "tests", "scripts/remote"])
+    out = tmp_path / "out"
+    bp.export("HEAD", out)
+    assert not list((out / "writeup/audit").glob("*.md")) if (out / "writeup/audit").exists() else True
+    assert not (out / "tests/test_scope_check.py").exists()

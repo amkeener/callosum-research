@@ -18,13 +18,13 @@ under "Verification result" below.
 
 | files | rows | paper | committed summary it reproduces |
 |---|---|---|---|
-| `tier2/confab_fresh.jsonl.gz`, `tier2/joint_fresh_key.jsonl.gz` | 34,236 | Table 3 (tier 2 2x2); Section 4 "The baseline that matters" (C6-tau 0.178, soft at T = 0.5 0.303, +0.125 [+0.105, +0.146]) and "The temperature was the confound" (0.162 against 0.178, [-0.033, +0.001]) | `freeze/tier2/rescore_2x2.json` |
-| `tier4/retrained/rc_oracle_n{2,4,8}.jsonl.gz` | 51,840 | Section 4 table "Across N", retrained rows (the headline 0.05-0.06 edge); Figure 2; "The 2x2" paragraph; accuracy 0.932 / 0.889 against 0.965 / 0.946 at N = 8 | `freeze/tier4/compose_u/rc_oracle_n{N}.json` |
-| `tier4/original/rc_oracle_n{2,4,8}.jsonl.gz` | 51,840 | the same table and figure, original (pre-registered) rows | `freeze/tier4/compose/rc_oracle_n{N}.json` |
-| `tier4/{original,retrained}/rc_router-n{N}-tier4-s{seed}.jsonl.gz` (five per set) | 117,120 | Section 5.1 and 5.4: the same arms under trained routers (N = 2, 4 seed 42; N = 8 seeds 42-44); Figure 3's composed points | `freeze/tier4/compose{,_u}/rc_router-*.json` |
-| `tier4/generalist/c1calib*.jsonl.gz` (18 runs) | 105,840 | Section 4, third bullet: the generalist's own confidence against C6-tau and against the soft arm (0.196 [0.116, 0.340] at N = 4, 0.201 [0.155, 0.268] at N = 8); Figure 3's generalist points | `freeze/tier4/compose/c1calib*.json` |
-| `tier4/entropy_diag/n{2,4,8}.jsonl.gz` | 29,312 | Section 4 "What the reader takes from the distribution" (tail permuted / flattened) | `experiments/tier4/entropy_diag.json` |
-| `scale7b/p1/test-s{0,1,2}.jsonl.gz` | 36,000 | Section 4, the 7B table and D / G_text / G_soft (Qwen2.5-7B-Instruct to Qwen3-8B on MuSiQue 2-hop, held-out test, three data seeds) | `experiments/scale7b/results/p1/curves-test-s{0,1,2}.json` |
+| `tier2/confab_fresh.jsonl.gz`, `tier2/joint_fresh_key.jsonl.gz` | 34,236 | main paper Table 2 (tier 2 2x2; `writeup/figures/table3_tier2_2x2.md`); Section 1.3 "Tier 2 at the registered temperature" (C6-tau 0.178, soft at T = 0.5 0.303, +0.125 [+0.105, +0.146]) and "Exploratory: a cross-fitted temperature" (0.162 against 0.178, [-0.033, +0.001]); the tier 2 row of Figure 1 (Section 1.2) | `freeze/tier2/rescore_2x2.json` |
+| `tier4/retrained/rc_oracle_n{2,4,8}.jsonl.gz` | 51,840 | main paper Section 1.2, the central comparison (Figure 1 and Table 1; recomputed by `scripts/analysis/revision_2026_12_05b/central_comparison.py`); Section 1.4 table "Across N", retrained rows (the 0.053-0.063 difference from C6-tau); Figure 2; "The 2x2" paragraph; accuracy 0.932 / 0.889 against 0.965 / 0.946 at N = 8 | `freeze/tier4/compose_u/rc_oracle_n{N}.json` |
+| `tier4/original/rc_oracle_n{2,4,8}.jsonl.gz` | 51,840 | the same table and figure, original (pre-registered) rows; the original-set rows of the Figure 1 data (Appendix B.10) | `freeze/tier4/compose/rc_oracle_n{N}.json` |
+| `tier4/{original,retrained}/rc_router-n{N}-tier4-s{seed}.jsonl.gz` (five per set) | 117,120 | main paper Sections 3.1 and 3.4: the same arms under trained routers (N = 2, 4 seed 42; N = 8 seeds 42-44); Figure 3's composed points | `freeze/tier4/compose{,_u}/rc_router-*.json` |
+| `tier4/generalist/c1calib*.jsonl.gz` (18 runs) | 105,840 | main paper Section 1.4, third bullet: the generalist's own confidence against C6-tau and against the soft arm (0.195, seed range 0.116-0.340, at N = 4; 0.201, seed range 0.155-0.267, at N = 8); Figure 3's generalist points | `freeze/tier4/compose/c1calib*.json` |
+| `tier4/entropy_diag/n{2,4,8}.jsonl.gz` | 29,312 | methods appendix (`writeup/05-methods-appendix.md`) Appendix B.11 "What the reader takes from the distribution" (tail permuted / flattened), moved from main paper Section 1.4 on 2026-12-05 | `experiments/tier4/entropy_diag.json` |
+| `scale7b/p1/test-s{0,1,2}.jsonl.gz` | 36,000 | main paper Section 1.5, the 7B table and D / G_text / G_soft, and the 7B rows of Figure 1 (both registered scorings) (Qwen2.5-7B-Instruct to Qwen3-8B on MuSiQue 2-hop, held-out test, three data seeds) | `experiments/scale7b/results/p1/curves-test-s{0,1,2}.json` |
 
 `MANIFEST.json` lists every file with its row count, size, SHA-256 (of the `.gz` and of the JSONL inside), the
 summary it backs and the per-row source files it was built from, named relative to the results freeze
@@ -77,7 +77,7 @@ source records them so (they rank last).
 
 | experiment | `arm` | what it is |
 |---|---|---|
-| tier 2 | `text` | C3-argmax's answers, which are the text channel at tier 2 (argmax is text, Section 3). Gated on `w_logp_sum` it is C6-tau; gated on `r_margin` it is text/reader. |
+| tier 2 | `text` | C3-argmax's answers, which are the text channel at tier 2 (argmax is text; main paper Section 1.1). Gated on `w_logp_sum` it is C6-tau; gated on `r_margin` it is text/reader. |
 | tier 2 | `soft` | C3-soft at temperature `T`; all eight values of the sweep (0.1 to 2) are present, so the cross-fit choice of T* can be redone |
 | tier 4 | `c6` | text handoff (the writer's argmax name pasted as text). `c6` gated on `w_logp_sum` is C6-tau. |
 | tier 4 | `c3argmax` | the argmax token's embedding written into the reader's input |
@@ -104,8 +104,12 @@ retrained with three times the "unknown" rows), `router` (`oracle`, or the train
 | `handoff_ok` | per handoff, whether it was the true intermediate entity |
 | `stopped` | null, or why the chain ended early (`route-none@h`: the router declined at hop h and the answer is a forced "unknown") |
 
-The writer scores are identical across `c6`, `c3argmax` and `c3soft` on a row under the same router: one writer
-pass serves all three.
+On 2-hop chains the writer scores are identical across `c6`, `c3argmax` and `c3soft` on a row under the same
+router: one writer pass serves all three. On 3-hop chains they are not, because the second writer hop reads the
+channel's own handoff: in `tier4/retrained/rc_oracle_n8.jsonl.gz`, split `n8_confab`, the stored `w_logp_sum` of `c6`
+and `c3soft` is identical on all 1,348 2-hop chains and differs on 1,649 of the 1,652 3-hop chains. There the writer
+score is a fixed formula, not a fixed set of numbers. (Corrected 2026-12-05 after independent audit 3; the earlier
+text said one writer pass served all three on every row.)
 
 **Generalist rows** have no writer or reader; their twelve scores are `g_<segment>_<statistic>` over the tokens of
 the generalist's own output, segment in `hop1` (the first intermediate it names), `hop2` (the second, 3-hop rows
@@ -185,9 +189,18 @@ distinct clusters), weight each row by the product of its clusters' counts, reco
 use the same draws. The code is `scripts/dl385/_tier2_risk_coverage.py` (`curve`, `aurc`, `boot`), which the
 verifier imports.
 
-Example, the retrained N = 8 row of the Section 4 table: `tier4/retrained/rc_oracle_n8.jsonl.gz`, split
+Example, the retrained N = 8 row of the tier 4 table (main paper, Section 1.4): `tier4/retrained/rc_oracle_n8.jsonl.gz`, split
 `n8_confab`; `c3soft` by `r_margin` gives 0.0433, `c6` by `w_logp_sum` gives 0.1001, paired difference
 [-0.0712, -0.0425].
+
+**Ties at a coverage cutoff.** A selective count at a fixed coverage (for example errors among the accepted rows at
+80%) depends on how rows with equal scores are ordered when such a tie straddles the cutoff; the stable sort above
+then falls back to id order. In the retrained N = 8 cells of the main paper's central comparison no tie straddles the
+80% cutoff, but ties do in other cells (for example tier 4 retrained N = 2 soft gated on `r_margin`, the original set
+at N = 4 and 8, tier 2, and most 7B cells), and under the 7B gold-only scoring (S-gold) every mixed cell ties at the
+cutoff, because abstentions share the score -inf. `experiments/revision_2026_12_05b/central_comparison.json` records
+this per cell (`cov80.tie_at_cutoff`). AURC itself is unaffected by the order inside a tie only when the tied rows
+have the same correctness.
 
 ## Verification result
 
@@ -230,7 +243,7 @@ doubles and could in principle collide at nine digits, which the verifier would 
 
 - **Prompts, questions, passages and contexts**: by design. The tier 2 and tier 4 questions can be regenerated
   from the data generators (`callosum/data/`); the 7B questions are MuSiQue's, keyed by `id`.
-- **Tier 2, three numbers of Section 4 outside Table 3**: the gap with a second writer seed ([+0.108, +0.150]),
+- **Tier 2, three numbers of the main paper's Section 1.3 outside Table 2**: the gap with a second writer seed ([+0.108, +0.150]),
   with the reader B3r ([+0.200, +0.251]) and the weaker-of-two-signals gate ([+0.084, +0.106]). Their per-row
   files exist in the freeze, but their summaries (`risk_coverage*.json`) are not among the committed files, so
   there is nothing here to verify them against and they were left out. The confabulation rates and the AUC of
@@ -242,7 +255,7 @@ doubles and could in principle collide at nine digits, which the verifier would 
   true-intermediate landmarks (`c2`, `c6o`), the post hoc writer-unknown arm, the N = 8 upgrade check.
 - **Generalists**: the retrained-set comparison (one seed; its generalist rows are byte-identical to the ones
   here, but its summaries are not committed), the 4B run at matched GPU-hours (`c1calib_4b_gpuh`), the step-7,000
-  rerun of Section 5.1, and the generalists' full generations (dropped for size; `pred` is kept).
+  rerun of the main paper's Section 3.1, and the generalists' full generations (dropped for size; `pred` is kept).
 - **Per-hop writer scores** on 3-hop chains: only the chain-level aggregate the paper gates on.
 - **7B and the ladder**: on test, the unselected grid points and the landmark and control arms (`argmax`, `c6o`,
   `c2`, `cb`, `c1ctx`, `shuftext`, `shufsoft`); on cal, `c1ctx` and the shuffled-soft control away from the selected

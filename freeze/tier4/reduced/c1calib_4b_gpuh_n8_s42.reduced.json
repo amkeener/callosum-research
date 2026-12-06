@@ -1,0 +1,28 @@
+{
+ "_provenance": {
+  "reduced_from": "2026-11-03 results freeze, tier4/compose/c1calib_4b_gpuh_n8_s42.json",
+  "sha256_of_original": "f0284092499d26beb58c01f126acdfbabde91b5e3b7fee30367bbd8a9dec0b97",
+  "kept": "condition, seed, sub, n, router, T; per file n and generalist_accuracy (the fields writeup/make_figures.py reads)",
+  "dropped": "the run path, curves, intervals, timing and the composed arms' blocks"
+ },
+ "condition": "c1cot4b-n8",
+ "seed": 42,
+ "sub": "gpuh-2.1074",
+ "n": 8,
+ "router": "oracle",
+ "T": 2.0,
+ "files": {
+  "n8_confab": {
+   "n": 3000,
+   "generalist_accuracy": 0.3713
+  },
+  "n8_joint_test2": {
+   "n": 2000,
+   "generalist_accuracy": 0.681
+  },
+  "n8_joint_test3": {
+   "n": 1000,
+   "generalist_accuracy": 0.617
+  }
+ }
+}
